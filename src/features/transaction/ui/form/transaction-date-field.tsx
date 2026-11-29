@@ -1,5 +1,7 @@
 "use client";
 
+import "@/app/heroui-date-picker.css";
+
 import { useState } from "react";
 import { Calendar, DateField, DatePicker, I18nProvider } from "@heroui/react";
 import { getLocalTimeZone, parseDate, today } from "@internationalized/date";
@@ -76,7 +78,7 @@ export function TransactionDateField({ value, onChange }: TransactionDateFieldPr
               </DatePicker.Trigger>
             </DateField.Suffix>
           </DateField.Group>
-          <DatePicker.Popover className="pointer-events-auto">
+          <DatePicker.Popover className="pointer-events-auto max-h-none! overflow-visible">
             <PickerCalendar label={t("date.calendar")} />
           </DatePicker.Popover>
         </DatePicker>
