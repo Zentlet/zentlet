@@ -1,0 +1,8 @@
+/* Estilos HeroUI sólo para el selector de fecha de transacciones. */
+@reference "./globals.css";
+@import "@heroui/styles/components/popover.css" layer(components);
+@import "@heroui/styles/components/date-field.css" layer(components);
+@import "@heroui/styles/components/date-input-group.css" layer(components);
+@import "@heroui/styles/components/date-picker.css" layer(components);
+@import "@heroui/styles/components/calendar.css" layer(components);
+@import "@heroui/styles/components/calendar-year-picker.css" layer(components);
