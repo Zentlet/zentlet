@@ -6,7 +6,8 @@ import {
 } from '../../../domain/auth.errors';
 import { LEGAL_VERSION } from '../../../domain/legal-consent';
 import { PasswordHasher } from '../../../domain/credentials/password-hasher';
-import { UserRepository } from '../../../domain/user/user.repository';
+import { UserRepository } from '../../../../users/domain/user/user.repository';
+import { NewUserOnboardingService } from '../../services/new-user-onboarding.service';
 import type { SignUpWithPasswordInput } from './sign-up-with-password.input';
 import type { SignUpWithPasswordOutput } from './sign-up-with-password.output';
 
@@ -18,6 +19,7 @@ export class SignUpWithPasswordUseCase {
     private readonly userRepository: UserRepository,
     private readonly accountRepository: AccountRepository,
     private readonly passwordHasher: PasswordHasher,
+    private readonly newUserOnboarding: NewUserOnboardingService,
   ) {}
 
   async execute(
@@ -44,16 +46,23 @@ export class SignUpWithPasswordUseCase {
       updatedAt: now,
     });
 
-    const passwordHash = await this.passwordHasher.hash(input.password);
-    await this.accountRepository.create({
-      id: crypto.randomUUID(),
-      accountId: user.id,
-      providerId: CREDENTIAL_PROVIDER_ID,
-      userId: user.id,
-      password: passwordHash,
-      createdAt: now,
-      updatedAt: now,
-    });
+    try {
+      const passwordHash = await this.passwordHasher.hash(input.password);
+      await this.accountRepository.create({
+        id: crypto.randomUUID(),
+        accountId: user.id,
+        providerId: CREDENTIAL_PROVIDER_ID,
+        userId: user.id,
+        password: passwordHash,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      await this.newUserOnboarding.onboard(user.id, input.acceptedLegalVersion);
+    } catch (error) {
+      await this.newUserOnboarding.discard(user.id);
+      throw error;
+    }
 
     return { user };
   }

@@ -25,6 +25,8 @@ describe('SignOutUseCase', () => {
     const sessionRepository = new InMemorySessionRepository();
     const useCase = new SignOutUseCase(sessionRepository);
 
-    await expect(useCase.execute({ token: 'unknown-token' })).resolves.toBeUndefined();
+    await expect(
+      useCase.execute({ token: 'unknown-token' }),
+    ).resolves.toBeUndefined();
   });
 });

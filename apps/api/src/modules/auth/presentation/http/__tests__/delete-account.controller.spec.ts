@@ -1,10 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SignUpWithPasswordUseCase } from '../../application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
-import { LEGAL_VERSION } from '../../domain/legal-consent';
-import { UserRepository } from '../../domain/user/user.repository';
-import { buildAuthTestApp } from '../../testing/auth-test-app';
+import { SignUpWithPasswordUseCase } from '../../../application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
+import { LEGAL_VERSION } from '../../../domain/legal-consent';
+import { UserRepository } from '../../../../users/domain/user/user.repository';
+import { buildAuthTestApp } from '../../../testing/auth-test-app';
 
 const EMAIL = 'customer@example.com';
 const PASSWORD = 'correct-password';

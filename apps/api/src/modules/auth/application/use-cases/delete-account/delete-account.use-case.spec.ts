@@ -7,7 +7,8 @@ import {
 } from '../../../domain/auth.errors';
 import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
 import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
-import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../../../users/infrastructure/user/in-memory-user.repository';
+import { DeleteUserUseCase } from '../../../../users/application/use-cases/delete-user/delete-user.use-case';
 import { DeleteAccountUseCase } from './delete-account.use-case';
 
 const HOUR = 60 * 60 * 1000;
@@ -17,10 +18,8 @@ async function build(options: { withPassword: boolean }) {
   const accountRepository = new InMemoryAccountRepository();
   const passwordHasher = new NodePasswordHasher();
   const calls: string[] = [];
-  const useCase = new DeleteAccountUseCase(
+  const deleteUser = new DeleteUserUseCase(
     userRepository,
-    accountRepository,
-    passwordHasher,
     {
       execute: async () => {
         calls.push('cancel');
@@ -32,6 +31,11 @@ async function build(options: { withPassword: boolean }) {
         calls.push('hand-over');
       },
     } as unknown as HandOverTransactionListsUseCase,
+  );
+  const useCase = new DeleteAccountUseCase(
+    accountRepository,
+    passwordHasher,
+    deleteUser,
   );
 
   const now = new Date();

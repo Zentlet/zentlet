@@ -1,4 +1,4 @@
-import type { User } from './user/user';
+import type { User } from '../../users/domain/user/user';
 
 export class EmailAlreadyRegisteredError extends Error {
   constructor(email: string) {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { SessionRepository } from '../../../domain/session/session.repository';
-import { UserRepository } from '../../../domain/user/user.repository';
+import { UserRepository } from '../../../../users/domain/user/user.repository';
 import type { GetSessionInput } from './get-session.input';
 import type { GetSessionOutput } from './get-session.output';
 

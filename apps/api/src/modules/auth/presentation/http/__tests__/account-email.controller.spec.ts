@@ -1,12 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { Email } from '../../../../shared/infrastructure/email/email';
-import { LEGAL_VERSION } from '../../domain/legal-consent';
-import { AccountRepository } from '../../domain/account/account.repository';
-import { UserRepository } from '../../domain/user/user.repository';
-import { LEGAL_CONSENT_HEADER } from './auth.controller';
-import { buildAuthTestApp, tokenFrom } from '../../testing/auth-test-app';
+import type { Email } from '../../../../../shared/infrastructure/email/email';
+import { LEGAL_VERSION } from '../../../domain/legal-consent';
+import { AccountRepository } from '../../../domain/account/account.repository';
+import { UserRepository } from '../../../../users/domain/user/user.repository';
+import { LEGAL_CONSENT_HEADER } from '../../auth.constants';
+import { buildAuthTestApp, tokenFrom } from '../../../testing/auth-test-app';
 
 const PASSWORD = 'correct-password';
 const NEW_PASSWORD = 'brand-new-password';

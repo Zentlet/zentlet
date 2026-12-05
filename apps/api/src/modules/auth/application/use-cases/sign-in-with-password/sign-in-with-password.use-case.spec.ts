@@ -5,8 +5,9 @@ import {
 } from '../../../domain/auth.errors';
 import { LEGAL_VERSION } from '../../../domain/legal-consent';
 import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
-import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../../../users/infrastructure/user/in-memory-user.repository';
 import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
+import { buildFakeOnboarding } from '../../services/new-user-onboarding.fake';
 import { SignUpWithPasswordUseCase } from '../sign-up-with-password/sign-up-with-password.use-case';
 import { SignInWithPasswordUseCase } from './sign-in-with-password.use-case';
 
@@ -18,6 +19,7 @@ function buildUseCases() {
     userRepository,
     accountRepository,
     passwordHasher,
+    buildFakeOnboarding(userRepository).service,
   );
   const signIn = new SignInWithPasswordUseCase(
     userRepository,

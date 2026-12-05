@@ -5,6 +5,7 @@ import { AcceptTransactionListInviteUseCase } from './application/use-cases/acce
 import { CreateTransactionListUseCase } from './application/use-cases/create-transaction-list/create-transaction-list.use-case';
 import { CreateTransactionUseCase } from './application/use-cases/create-transaction/create-transaction.use-case';
 import { DeleteTransactionUseCase } from './application/use-cases/delete-transaction/delete-transaction.use-case';
+import { EnsurePrivateTransactionListUseCase } from './application/use-cases/ensure-private-transaction-list/ensure-private-transaction-list.use-case';
 import { HandOverTransactionListsUseCase } from './application/use-cases/hand-over-transaction-lists/hand-over-transaction-lists.use-case';
 import { InviteToTransactionListUseCase } from './application/use-cases/invite-to-transaction-list/invite-to-transaction-list.use-case';
 import { ListTransactionListMembersUseCase } from './application/use-cases/list-transaction-list-members/list-transaction-list-members.use-case';
@@ -40,6 +41,7 @@ import { PrismaTransactionRepository } from './infrastructure/transaction/prisma
     RemoveTransactionListMemberUseCase,
     TransferTransactionListOwnershipUseCase,
     HandOverTransactionListsUseCase,
+    EnsurePrivateTransactionListUseCase,
     ListPlacementService,
     InviteTokenService,
     { provide: TransactionRepository, useClass: PrismaTransactionRepository },
@@ -62,6 +64,7 @@ import { PrismaTransactionRepository } from './infrastructure/transaction/prisma
     RemoveTransactionListMemberUseCase,
     TransferTransactionListOwnershipUseCase,
     HandOverTransactionListsUseCase,
+    EnsurePrivateTransactionListUseCase,
   ],
 })
 export class TransactionModule {}

@@ -5,20 +5,29 @@ import {
 } from '../../../domain/auth.errors';
 import { LEGAL_VERSION } from '../../../domain/legal-consent';
 import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
-import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../../../users/infrastructure/user/in-memory-user.repository';
 import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
+import { buildFakeOnboarding } from '../../services/new-user-onboarding.fake';
 import { SignUpWithPasswordUseCase } from './sign-up-with-password.use-case';
 
 function buildUseCase() {
   const userRepository = new InMemoryUserRepository();
   const accountRepository = new InMemoryAccountRepository();
   const passwordHasher = new NodePasswordHasher();
+  const onboarding = buildFakeOnboarding(userRepository);
   const useCase = new SignUpWithPasswordUseCase(
     userRepository,
     accountRepository,
     passwordHasher,
+    onboarding.service,
   );
-  return { useCase, userRepository, accountRepository, passwordHasher };
+  return {
+    useCase,
+    userRepository,
+    accountRepository,
+    passwordHasher,
+    onboarding,
+  };
 }
 
 describe('SignUpWithPasswordUseCase', () => {
@@ -117,4 +126,72 @@ describe('SignUpWithPasswordUseCase', () => {
       ).resolves.toBeNull();
     },
   );
+
+  describe('onboarding the new account', () => {
+    const input = {
+      email: 'new-user@example.com',
+      password: 'super-secret',
+      name: 'New User',
+      acceptedLegalVersion: LEGAL_VERSION,
+    };
+
+    it('records the acceptance of the terms and the privacy policy for that version', async () => {
+      const { useCase, onboarding } = buildUseCase();
+
+      const { user } = await useCase.execute(input);
+
+      expect(onboarding.legalConsents.rows).toEqual([
+        { userId: user.id, document: 'terms', version: LEGAL_VERSION },
+        { userId: user.id, document: 'privacy', version: LEGAL_VERSION },
+      ]);
+    });
+
+    it('creates the private list', async () => {
+      const { useCase, onboarding } = buildUseCase();
+
+      const { user } = await useCase.execute(input);
+
+      expect(onboarding.privateLists.created).toEqual([user.id]);
+    });
+
+    it('does not keep the account when its consent cannot be recorded', async () => {
+      const { useCase, userRepository, onboarding } = buildUseCase();
+      onboarding.legalConsents.failWith = new Error('database down');
+
+      await expect(useCase.execute(input)).rejects.toThrow('database down');
+
+      expect(await userRepository.findByEmail(input.email)).toBeNull();
+    });
+
+    it('still signs up when the private list cannot be created, it is made on first use', async () => {
+      const { useCase, userRepository, onboarding } = buildUseCase();
+      onboarding.privateLists.failWith = new Error('list down');
+
+      await useCase.execute(input);
+
+      expect(await userRepository.findByEmail(input.email)).not.toBeNull();
+    });
+  });
+
+  describe('a sign-up that fails after the user was created', () => {
+    it('removes the user so the email is not left blocked', async () => {
+      const { useCase, userRepository, accountRepository } = buildUseCase();
+      accountRepository.create = async () => {
+        throw new Error('database down');
+      };
+
+      await expect(
+        useCase.execute({
+          email: 'new-user@example.com',
+          password: 'super-secret',
+          name: 'New User',
+          acceptedLegalVersion: LEGAL_VERSION,
+        }),
+      ).rejects.toThrow('database down');
+
+      expect(
+        await userRepository.findByEmail('new-user@example.com'),
+      ).toBeNull();
+    });
+  });
 });

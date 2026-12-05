@@ -4,17 +4,21 @@ import {
   OAuthLinkRequiresVerifiedEmailError,
   OAuthSignUpDisabledError,
 } from '../../../domain/auth.errors';
-import type { User } from '../../../domain/user/user';
+import { LEGAL_VERSION } from '../../../domain/legal-consent';
+import type { User } from '../../../../users/domain/user/user';
 import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
-import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../../../users/infrastructure/user/in-memory-user.repository';
+import { buildFakeOnboarding } from '../../services/new-user-onboarding.fake';
 import { ResolveOAuthAccountUseCase } from './resolve-oauth-account.use-case';
 
 function build() {
   const userRepository = new InMemoryUserRepository();
   const accountRepository = new InMemoryAccountRepository();
+  const onboarding = buildFakeOnboarding(userRepository);
   const useCase = new ResolveOAuthAccountUseCase(
     userRepository,
     accountRepository,
+    onboarding.service,
   );
 
   const addUser = async (overrides: Partial<User> = {}) => {
@@ -31,7 +35,7 @@ function build() {
     });
   };
 
-  return { useCase, userRepository, accountRepository, addUser };
+  return { useCase, userRepository, accountRepository, addUser, onboarding };
 }
 
 const profile = {
@@ -208,6 +212,73 @@ describe('ResolveOAuthAccountUseCase', () => {
       await expect(
         useCase.execute({ ...profile, allowSignUp: true }),
       ).rejects.toThrow('database down');
+    });
+  });
+
+  describe('onboarding a user created by the sign-up', () => {
+    it('records the consent for the current legal version and creates the private list', async () => {
+      const { useCase, onboarding } = build();
+
+      const { user } = await useCase.execute({ ...profile, allowSignUp: true });
+
+      expect(onboarding.legalConsents.rows.map((row) => row.userId)).toEqual([
+        user.id,
+        user.id,
+      ]);
+      expect(onboarding.legalConsents.rows[0]?.version).toBe(LEGAL_VERSION);
+      expect(onboarding.privateLists.created).toEqual([user.id]);
+    });
+
+    it('does not record anything when an existing user signs in or is linked', async () => {
+      const { useCase, addUser, onboarding } = build();
+      await addUser();
+
+      await useCase.execute(profile);
+
+      expect(onboarding.legalConsents.rows).toEqual([]);
+      expect(onboarding.privateLists.created).toEqual([]);
+    });
+
+    it('does not keep the user when the consent cannot be recorded', async () => {
+      const { useCase, userRepository, onboarding } = build();
+      onboarding.legalConsents.failWith = new Error('database down');
+
+      await expect(
+        useCase.execute({ ...profile, allowSignUp: true }),
+      ).rejects.toThrow('database down');
+
+      expect(await userRepository.findByEmail(profile.email)).toBeNull();
+    });
+  });
+
+  describe('a sign-up that fails after the user was created', () => {
+    it('removes the user instead of retrying into an account with no consent', async () => {
+      const { useCase, userRepository, accountRepository, onboarding } =
+        build();
+      accountRepository.create = async () => {
+        throw new Error('database down');
+      };
+
+      await expect(
+        useCase.execute({ ...profile, allowSignUp: true }),
+      ).rejects.toThrow('database down');
+
+      expect(await userRepository.findByEmail(profile.email)).toBeNull();
+      expect(onboarding.legalConsents.rows).toEqual([]);
+    });
+
+    it('reports the consent failure even when removing the user fails too', async () => {
+      const { useCase, userRepository, onboarding } = build();
+      onboarding.legalConsents.failWith = new Error('consent down');
+      userRepository.delete = async () => {
+        throw new Error('delete down');
+      };
+
+      await expect(
+        useCase.execute({ ...profile, allowSignUp: true }),
+      ).rejects.toThrow('consent down');
+
+      expect(onboarding.logger.errors).toContain('sign_up.discard_failed');
     });
   });
 });

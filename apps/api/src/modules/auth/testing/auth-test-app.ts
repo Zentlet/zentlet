@@ -16,21 +16,26 @@ import { RateLimitService } from '../../../shared/infrastructure/rate-limit/rate
 import { CancelSubscriptionUseCase } from '../../billing/application/use-cases/cancel-subscription/cancel-subscription.use-case';
 import { HandOverTransactionListsUseCase } from '../../transaction/application/use-cases/hand-over-transaction-lists/hand-over-transaction-lists.use-case';
 import { DeleteAccountUseCase } from '../application/use-cases/delete-account/delete-account.use-case';
+import { DeleteUserUseCase } from '../../users/application/use-cases/delete-user/delete-user.use-case';
 import { CaptchaVerifier } from '../domain/captcha/captcha-verifier';
+import { NewUserOnboardingService } from '../application/services/new-user-onboarding.service';
+import { LegalConsentRepository } from '../domain/consent/legal-consent.repository';
+import { InMemoryLegalConsentRepository } from '../infrastructure/consent/in-memory-legal-consent.repository';
+import { EnsurePrivateTransactionListUseCase } from '../../transaction/application/use-cases/ensure-private-transaction-list/ensure-private-transaction-list.use-case';
 import { ResolveOAuthAccountUseCase } from '../application/use-cases/resolve-oauth-account/resolve-oauth-account.use-case';
 import { SignInWithPasswordUseCase } from '../application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
 import { SignUpWithPasswordUseCase } from '../application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
 import { buildAuthenticationOptions } from '../authentication-options';
 import { AccountRepository } from '../domain/account/account.repository';
 import { PasswordHasher } from '../domain/credentials/password-hasher';
-import { UserRepository } from '../domain/user/user.repository';
+import { UserRepository } from '../../users/domain/user/user.repository';
 import { EmailVerificationMailer } from '../infrastructure/auth-email/email-verification.mailer';
 import { PasswordResetMailer } from '../infrastructure/auth-email/password-reset.mailer';
 import { InMemoryAccountRepository } from '../infrastructure/account/in-memory-account.repository';
 import { FakeLogger } from '../../../shared/infrastructure/logger/fake-logger';
 import { OidcAccountLinker } from '../infrastructure/oidc/oidc-account-linker';
 import { NodePasswordHasher } from '../infrastructure/credentials/node-password-hasher';
-import { InMemoryUserRepository } from '../infrastructure/user/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../users/infrastructure/user/in-memory-user.repository';
 import { SessionAuth } from '../presentation/http/session-auth.provider';
 import { AuthController } from '../presentation/http/auth.controller';
 import { EmailVerificationController } from '../presentation/http/email-verification.controller';
@@ -171,6 +176,11 @@ export async function buildAuthTestApp({
       },
     },
   };
+  const legalConsents = new InMemoryLegalConsentRepository();
+  const privateLists = {
+    created: [] as string[],
+    execute: async (userId: string) => void privateLists.created.push(userId),
+  };
   const rateLimiter = new CountingRateLimitService();
 
   const moduleRef = await Test.createTestingModule({
@@ -190,6 +200,10 @@ export async function buildAuthTestApp({
       SignInWithPasswordUseCase,
       SignUpWithPasswordUseCase,
       DeleteAccountUseCase,
+      DeleteUserUseCase,
+      NewUserOnboardingService,
+      { provide: LegalConsentRepository, useValue: legalConsents },
+      { provide: EnsurePrivateTransactionListUseCase, useValue: privateLists },
       {
         provide: CancelSubscriptionUseCase,
         useValue: accountCleanup.cancelSubscription,
@@ -216,7 +230,16 @@ export async function buildAuthTestApp({
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   await app.init();
 
-  return { app, outbox, idp: fake.idp, captcha, rateLimiter, accountCleanup };
+  return {
+    app,
+    outbox,
+    idp: fake.idp,
+    captcha,
+    rateLimiter,
+    accountCleanup,
+    legalConsents,
+    privateLists,
+  };
 }
 
 export const tokenFrom = (email: Email | undefined): string => {

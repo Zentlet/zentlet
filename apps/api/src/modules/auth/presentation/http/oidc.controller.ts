@@ -14,7 +14,8 @@ import { OidcService, Public } from '@nestjs/authentication';
 import appConfig from '../../../../config/app/app.config';
 import { LEGAL_VERSION } from '../../domain/legal-consent';
 import { parseOAuthProviderName } from '../../domain/credentials/oauth-provider';
-import { RateLimit, RateLimitGuard } from './rate-limit.guard';
+import { RateLimitGuard } from '../guard/rate-limit.guard';
+import { RateLimit } from '../guard/rate-limit.types';
 import { oauthLoginQuerySchema, type OAuthLoginQuery } from './auth.schemas';
 
 const GENERIC_ERROR_CODE = 'oauth_failed';

@@ -5,8 +5,10 @@ import {
   OAuthLinkRequiresVerifiedEmailError,
   OAuthSignUpDisabledError,
 } from '../../../domain/auth.errors';
-import type { User } from '../../../domain/user/user';
-import { UserRepository } from '../../../domain/user/user.repository';
+import type { User } from '../../../../users/domain/user/user';
+import { UserRepository } from '../../../../users/domain/user/user.repository';
+import { LEGAL_VERSION } from '../../../domain/legal-consent';
+import { NewUserOnboardingService } from '../../services/new-user-onboarding.service';
 import type { ResolveOAuthAccountInput } from './resolve-oauth-account.input';
 import type { ResolveOAuthAccountOutput } from './resolve-oauth-account.output';
 
@@ -15,6 +17,7 @@ export class ResolveOAuthAccountUseCase {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly accountRepository: AccountRepository,
+    private readonly newUserOnboarding: NewUserOnboardingService,
   ) {}
 
   async execute(
@@ -52,16 +55,25 @@ export class ResolveOAuthAccountUseCase {
     email: string,
     input: ResolveOAuthAccountInput,
   ): Promise<ResolveOAuthAccountOutput> {
+    let user: User;
     try {
-      const user = await this.createUser(email, input);
-      await this.linkIdentity(user.id, input);
-      return { user };
+      user = await this.createUser(email, input);
     } catch (error) {
       // A concurrent first sign-in of the same identity may have won the race: resolve against it
       // once, without allowing another sign-up, instead of failing the customer.
       if (!(await this.userRepository.findByEmail(email))) throw error;
       return this.execute({ ...input, allowSignUp: false });
     }
+
+    try {
+      await this.linkIdentity(user.id, input);
+      // The `-signup` provider only reaches this point after the sign-up page asserted the current texts.
+      await this.newUserOnboarding.onboard(user.id, LEGAL_VERSION);
+    } catch (error) {
+      await this.newUserOnboarding.discard(user.id);
+      throw error;
+    }
+    return { user };
   }
 
   private createUser(

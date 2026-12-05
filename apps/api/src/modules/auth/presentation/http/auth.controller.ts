@@ -32,7 +32,7 @@ import {
   LegalConsentRequiredError,
   SessionNotFreshError,
 } from '../../domain/auth.errors';
-import type { User } from '../../domain/user/user';
+import type { User } from '../../../users/domain/user/user';
 import {
   deleteAccountSchema,
   signInSchema,
@@ -41,14 +41,11 @@ import {
   type SignInBody,
   type SignUpBody,
 } from './auth.schemas';
-import { CaptchaGuard, RequireCaptcha } from './captcha.guard';
-import {
-  EmailRateLimitGuard,
-  RateLimit,
-  RateLimitGuard,
-} from './rate-limit.guard';
-
-export const LEGAL_CONSENT_HEADER = 'x-legal-consent';
+import { CaptchaGuard, RequireCaptcha } from '../guard/captcha.guard';
+import { RateLimitGuard } from '../guard/rate-limit.guard';
+import { EmailRateLimitGuard } from '../guard/email-rate-limit.guard';
+import { RateLimit } from '../guard/rate-limit.types';
+import { LEGAL_CONSENT_HEADER } from '../auth.constants';
 
 @UseGuards(RateLimitGuard, CaptchaGuard, EmailRateLimitGuard)
 @Controller()

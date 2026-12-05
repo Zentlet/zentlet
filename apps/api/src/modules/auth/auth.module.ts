@@ -8,7 +8,6 @@ import { AccountRepository } from './domain/account/account.repository';
 import { AppleIdentityVerifier } from './domain/credentials/apple-identity-verifier';
 import { PasswordHasher } from './domain/credentials/password-hasher';
 import { SessionRepository } from './domain/session/session.repository';
-import { UserRepository } from './domain/user/user.repository';
 import { JoseAppleIdentityVerifier } from './infrastructure/credentials/jose-apple-identity-verifier';
 import { PrismaAuthSessionStore } from './infrastructure/session/prisma-auth-session.store';
 import { EmailVerificationMailer } from './infrastructure/auth-email/email-verification.mailer';
@@ -25,15 +24,17 @@ import { SessionAuth } from './presentation/http/session-auth.provider';
 import { CaptchaVerifier } from './domain/captcha/captcha-verifier';
 import { TurnstileCaptchaVerifier } from './infrastructure/captcha/turnstile-captcha-verifier';
 import { DeleteAccountUseCase } from './application/use-cases/delete-account/delete-account.use-case';
-import { BillingModule } from '../billing/billing.module';
+import { NewUserOnboardingService } from './application/services/new-user-onboarding.service';
+import { LegalConsentRepository } from './domain/consent/legal-consent.repository';
+import { PrismaLegalConsentRepository } from './infrastructure/consent/prisma-legal-consent.repository';
 import { TransactionModule } from '../transaction/transaction.module';
+import { UsersModule } from '../users/users.module';
 import { NodePasswordHasher } from './infrastructure/credentials/node-password-hasher';
 import { PrismaAccountRepository } from './infrastructure/account/prisma-account.repository';
 import { PrismaSessionRepository } from './infrastructure/session/prisma-session.repository';
-import { PrismaUserRepository } from './infrastructure/user/prisma-user.repository';
 
 @Module({
-  imports: [BillingModule, TransactionModule],
+  imports: [UsersModule, TransactionModule],
   controllers: [
     AuthController,
     EmailVerificationController,
@@ -53,9 +54,10 @@ import { PrismaUserRepository } from './infrastructure/user/prisma-user.reposito
     SignInWithPasswordUseCase,
     SignInWithAppleUseCase,
     DeleteAccountUseCase,
+    NewUserOnboardingService,
+    { provide: LegalConsentRepository, useClass: PrismaLegalConsentRepository },
     GetSessionUseCase,
     SignOutUseCase,
-    { provide: UserRepository, useClass: PrismaUserRepository },
     { provide: SessionRepository, useClass: PrismaSessionRepository },
     { provide: AccountRepository, useClass: PrismaAccountRepository },
     { provide: PasswordHasher, useClass: NodePasswordHasher },

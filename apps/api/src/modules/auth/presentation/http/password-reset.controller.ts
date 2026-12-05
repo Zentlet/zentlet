@@ -13,12 +13,10 @@ import {
   type EmailBody,
   type ResetPasswordBody,
 } from './auth.schemas';
-import { CaptchaGuard, RequireCaptcha } from './captcha.guard';
-import {
-  EmailRateLimitGuard,
-  RateLimit,
-  RateLimitGuard,
-} from './rate-limit.guard';
+import { CaptchaGuard, RequireCaptcha } from '../guard/captcha.guard';
+import { RateLimitGuard } from '../guard/rate-limit.guard';
+import { EmailRateLimitGuard } from '../guard/email-rate-limit.guard';
+import { RateLimit } from '../guard/rate-limit.types';
 
 @UseGuards(RateLimitGuard, CaptchaGuard, EmailRateLimitGuard)
 @Public()

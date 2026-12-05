@@ -1,13 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { CancelSubscriptionUseCase } from '../../../../billing/application/use-cases/cancel-subscription/cancel-subscription.use-case';
-import { HandOverTransactionListsUseCase } from '../../../../transaction/application/use-cases/hand-over-transaction-lists/hand-over-transaction-lists.use-case';
+import { DeleteUserUseCase } from '../../../../users/application/use-cases/delete-user/delete-user.use-case';
 import { AccountRepository } from '../../../domain/account/account.repository';
 import {
   InvalidPasswordError,
   SessionNotFreshError,
 } from '../../../domain/auth.errors';
 import { PasswordHasher } from '../../../domain/credentials/password-hasher';
-import { UserRepository } from '../../../domain/user/user.repository';
 import type { DeleteAccountInput } from './delete-account.input';
 
 const FRESH_SESSION_MS = 24 * 60 * 60 * 1000;
@@ -15,21 +13,14 @@ const FRESH_SESSION_MS = 24 * 60 * 60 * 1000;
 @Injectable()
 export class DeleteAccountUseCase {
   constructor(
-    private readonly userRepository: UserRepository,
     private readonly accountRepository: AccountRepository,
     private readonly passwordHasher: PasswordHasher,
-    private readonly cancelSubscription: CancelSubscriptionUseCase,
-    private readonly handOverLists: HandOverTransactionListsUseCase,
+    private readonly deleteUser: DeleteUserUseCase,
   ) {}
 
   async execute(input: DeleteAccountInput): Promise<void> {
     await this.confirmOwnership(input);
-
-    // Cancelling comes first and is not swallowed: an account that is gone but keeps charging is worse
-    // than an account that could not be deleted yet.
-    await this.cancelSubscription.execute(input.userId, 'system');
-    await this.handOverLists.execute(input.userId);
-    await this.userRepository.delete(input.userId);
+    await this.deleteUser.execute(input.userId);
   }
 
   // With a password, it is asked for again; without one (Google, GitHub or Apple only), the session

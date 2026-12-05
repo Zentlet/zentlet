@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { buildAuthTestApp, type FakeCaptchaVerifier } from '../../testing/auth-test-app';
+import { buildAuthTestApp, type FakeCaptchaVerifier } from '../../../testing/auth-test-app';
 
 describe('abuse protection on the authentication routes', () => {
   let app: INestApplication;

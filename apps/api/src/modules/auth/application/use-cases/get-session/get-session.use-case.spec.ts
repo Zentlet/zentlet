@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { InMemorySessionRepository } from '../../../infrastructure/session/in-memory-session.repository';
-import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../../../users/infrastructure/user/in-memory-user.repository';
 import { GetSessionUseCase } from './get-session.use-case';
 
 const BASE_USER = {
@@ -35,7 +35,10 @@ describe('GetSessionUseCase', () => {
   });
 
   it('returns null for an unknown token', async () => {
-    const useCase = new GetSessionUseCase(new InMemorySessionRepository(), new InMemoryUserRepository());
+    const useCase = new GetSessionUseCase(
+      new InMemorySessionRepository(),
+      new InMemoryUserRepository(),
+    );
 
     expect(await useCase.execute({ token: 'unknown-token' })).toBeNull();
   });
