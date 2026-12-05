@@ -5,4 +5,5 @@ export type AppConfig = {
   logLevel: string | undefined;
   trustedOrigins: string[];
   appUrl: string;
+  trustProxyHops: number;
 };

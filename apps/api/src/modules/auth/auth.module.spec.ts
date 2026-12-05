@@ -9,13 +9,15 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import appConfig from '../../config/app/app.config';
+import turnstileConfig from '../../config/turnstile/turnstile.config';
+import { RateLimitService } from '../../shared/infrastructure/rate-limit/rate-limit.service';
 import { EmailService } from '../../shared/infrastructure/email/email.service';
 import { Logger } from '../../shared/infrastructure/logger/logger';
 import { PrismaService } from '../../shared/infrastructure/prisma/prisma.service';
-import { AppleIdentityVerifier } from './domain/apple/apple-identity-verifier';
+import { AppleIdentityVerifier } from './domain/credentials/apple-identity-verifier';
 import { AuthModule } from './auth.module';
 import { buildAuthenticationOptions } from './authentication-options';
-import { FakeLogger } from './infrastructure/fake-logger';
+import { FakeLogger } from '../../shared/infrastructure/logger/fake-logger';
 
 const none = { clientId: undefined, clientSecret: undefined };
 
@@ -29,9 +31,21 @@ const none = { clientId: undefined, clientSecret: undefined };
       useValue: { isConfigured: () => false, send: async () => true },
     },
     { provide: Logger, useClass: FakeLogger },
+    {
+      provide: RateLimitService,
+      useValue: { hit: async () => ({ allowed: true, count: 0 }) },
+    },
+    { provide: turnstileConfig.KEY, useValue: { secretKey: undefined } },
     { provide: appConfig.KEY, useValue: { appUrl: 'https://app.example.com' } },
   ],
-  exports: [PrismaService, EmailService, Logger, appConfig.KEY],
+  exports: [
+    RateLimitService,
+    turnstileConfig.KEY,
+    PrismaService,
+    EmailService,
+    Logger,
+    appConfig.KEY,
+  ],
 })
 class InfrastructureStubModule {}
 
@@ -77,6 +91,7 @@ describe('AuthModule (production wiring)', () => {
     ['sign-out', 'post', '/auth/sign-out'],
     ['email verification', 'post', '/auth/email/verify'],
     ['password reset', 'post', '/auth/password/forgot'],
+    ['account deletion', 'delete', '/me'],
     ['oauth login', 'get', '/auth/oidc/google/login'],
     ['oauth callback', 'get', '/auth/oidc/google/callback'],
   ] as const)('exposes the %s route', async (_name, method, path) => {

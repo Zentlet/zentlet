@@ -7,17 +7,20 @@ import {
   Param,
   Query,
   Redirect,
+  UseGuards,
 } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { OidcService, Public } from '@nestjs/authentication';
 import appConfig from '../../../../config/app/app.config';
 import { LEGAL_VERSION } from '../../domain/legal-consent';
-import { parseOAuthProviderName } from '../../domain/oauth-provider';
+import { parseOAuthProviderName } from '../../domain/credentials/oauth-provider';
+import { RateLimit, RateLimitGuard } from './rate-limit.guard';
 import { oauthLoginQuerySchema, type OAuthLoginQuery } from './auth.schemas';
 
 const GENERIC_ERROR_CODE = 'oauth_failed';
 const NOT_FOUND = 404;
 
+@UseGuards(RateLimitGuard)
 @Public()
 @Controller('auth/oidc')
 export class OidcController {
@@ -27,6 +30,7 @@ export class OidcController {
     private readonly config: ConfigType<typeof appConfig>,
   ) {}
 
+  @RateLimit({ name: 'oidc-login', limit: 20, windowSeconds: 60 })
   @Get(':provider/login')
   @Redirect()
   login(
@@ -56,7 +60,7 @@ export class OidcController {
       if (!(error instanceof HttpException) || error.getStatus() === NOT_FOUND)
         throw error;
       return {
-        url: `${this.config.appUrl}/login?error=${this.errorCodeOf(error)}`,
+        url: `${this.config.appUrl}/login?error=${encodeURIComponent(this.errorCodeOf(error))}`,
       };
     }
   }

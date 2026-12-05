@@ -21,6 +21,10 @@ export class PrismaUserRepository extends UserRepository {
     return this.prisma.user.create({ data: user });
   }
 
+  async delete(id: string): Promise<void> {
+    await this.prisma.user.deleteMany({ where: { id } });
+  }
+
   async markEmailVerified(id: string, email: string): Promise<boolean> {
     const { count } = await this.prisma.user.updateMany({
       where: { id, email },

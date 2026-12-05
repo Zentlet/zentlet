@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
 import { InMemorySessionRepository } from '../../../infrastructure/session/in-memory-session.repository';
 import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
-import { FakeAppleIdentityVerifier } from '../../../infrastructure/apple/fake-apple-identity-verifier';
+import { FakeAppleIdentityVerifier } from '../../../infrastructure/credentials/fake-apple-identity-verifier';
 import { SignInWithAppleUseCase } from './sign-in-with-apple.use-case';
 
 function buildUseCase() {

@@ -5,15 +5,15 @@ import { SignInWithPasswordUseCase } from './application/use-cases/sign-in-with-
 import { SignOutUseCase } from './application/use-cases/sign-out/sign-out.use-case';
 import { SignUpWithPasswordUseCase } from './application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
 import { AccountRepository } from './domain/account/account.repository';
-import { AppleIdentityVerifier } from './domain/apple/apple-identity-verifier';
-import { PasswordHasher } from './domain/password/password-hasher';
+import { AppleIdentityVerifier } from './domain/credentials/apple-identity-verifier';
+import { PasswordHasher } from './domain/credentials/password-hasher';
 import { SessionRepository } from './domain/session/session.repository';
 import { UserRepository } from './domain/user/user.repository';
-import { JoseAppleIdentityVerifier } from './infrastructure/apple/jose-apple-identity-verifier';
+import { JoseAppleIdentityVerifier } from './infrastructure/credentials/jose-apple-identity-verifier';
 import { PrismaAuthSessionStore } from './infrastructure/session/prisma-auth-session.store';
-import { EmailVerificationMailer } from './infrastructure/account-email/email-verification.mailer';
-import { PasswordResetMailer } from './infrastructure/account-email/password-reset.mailer';
-import { PrismaEmailTokenStore } from './infrastructure/email-token/prisma-email-token.store';
+import { EmailVerificationMailer } from './infrastructure/auth-email/email-verification.mailer';
+import { PasswordResetMailer } from './infrastructure/auth-email/password-reset.mailer';
+import { PrismaEmailTokenStore } from './infrastructure/auth-email/prisma-email-token.store';
 import { OidcAccountLinker } from './infrastructure/oidc/oidc-account-linker';
 import { PrismaOidcStateStore } from './infrastructure/oidc/prisma-oidc-state.store';
 import { ResolveOAuthAccountUseCase } from './application/use-cases/resolve-oauth-account/resolve-oauth-account.use-case';
@@ -21,13 +21,19 @@ import { AuthController } from './presentation/http/auth.controller';
 import { OidcController } from './presentation/http/oidc.controller';
 import { EmailVerificationController } from './presentation/http/email-verification.controller';
 import { PasswordResetController } from './presentation/http/password-reset.controller';
-import { SessionAuth } from './presentation/session-auth.provider';
-import { NodePasswordHasher } from './infrastructure/password/node-password-hasher';
+import { SessionAuth } from './presentation/http/session-auth.provider';
+import { CaptchaVerifier } from './domain/captcha/captcha-verifier';
+import { TurnstileCaptchaVerifier } from './infrastructure/captcha/turnstile-captcha-verifier';
+import { DeleteAccountUseCase } from './application/use-cases/delete-account/delete-account.use-case';
+import { BillingModule } from '../billing/billing.module';
+import { TransactionModule } from '../transaction/transaction.module';
+import { NodePasswordHasher } from './infrastructure/credentials/node-password-hasher';
 import { PrismaAccountRepository } from './infrastructure/account/prisma-account.repository';
 import { PrismaSessionRepository } from './infrastructure/session/prisma-session.repository';
 import { PrismaUserRepository } from './infrastructure/user/prisma-user.repository';
 
 @Module({
+  imports: [BillingModule, TransactionModule],
   controllers: [
     AuthController,
     EmailVerificationController,
@@ -46,12 +52,14 @@ import { PrismaUserRepository } from './infrastructure/user/prisma-user.reposito
     SignUpWithPasswordUseCase,
     SignInWithPasswordUseCase,
     SignInWithAppleUseCase,
+    DeleteAccountUseCase,
     GetSessionUseCase,
     SignOutUseCase,
     { provide: UserRepository, useClass: PrismaUserRepository },
     { provide: SessionRepository, useClass: PrismaSessionRepository },
     { provide: AccountRepository, useClass: PrismaAccountRepository },
     { provide: PasswordHasher, useClass: NodePasswordHasher },
+    { provide: CaptchaVerifier, useClass: TurnstileCaptchaVerifier },
     { provide: AppleIdentityVerifier, useClass: JoseAppleIdentityVerifier },
   ],
   exports: [

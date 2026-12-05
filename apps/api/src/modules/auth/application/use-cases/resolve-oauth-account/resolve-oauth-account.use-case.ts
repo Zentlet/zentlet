@@ -45,9 +45,23 @@ export class ResolveOAuthAccountUseCase {
 
     if (!input.allowSignUp) throw new OAuthSignUpDisabledError();
 
-    const user = await this.createUser(email, input);
-    await this.linkIdentity(user.id, input);
-    return { user };
+    return this.signUp(email, input);
+  }
+
+  private async signUp(
+    email: string,
+    input: ResolveOAuthAccountInput,
+  ): Promise<ResolveOAuthAccountOutput> {
+    try {
+      const user = await this.createUser(email, input);
+      await this.linkIdentity(user.id, input);
+      return { user };
+    } catch (error) {
+      // A concurrent first sign-in of the same identity may have won the race: resolve against it
+      // once, without allowing another sign-up, instead of failing the customer.
+      if (!(await this.userRepository.findByEmail(email))) throw error;
+      return this.execute({ ...input, allowSignUp: false });
+    }
   }
 
   private createUser(

@@ -1,0 +1,226 @@
+import {
+  AuthenticationModule,
+  type AuthenticationModuleOptions,
+  type OidcProviderConfig,
+} from '@nestjs/authentication';
+import {
+  type INestApplication,
+  StandardSchemaValidationPipe,
+} from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import appConfig from '../../../config/app/app.config';
+import type { Email } from '../../../shared/infrastructure/email/email';
+import { EmailService } from '../../../shared/infrastructure/email/email.service';
+import { Logger } from '../../../shared/infrastructure/logger/logger';
+import { RateLimitService } from '../../../shared/infrastructure/rate-limit/rate-limit.service';
+import { CancelSubscriptionUseCase } from '../../billing/application/use-cases/cancel-subscription/cancel-subscription.use-case';
+import { HandOverTransactionListsUseCase } from '../../transaction/application/use-cases/hand-over-transaction-lists/hand-over-transaction-lists.use-case';
+import { DeleteAccountUseCase } from '../application/use-cases/delete-account/delete-account.use-case';
+import { CaptchaVerifier } from '../domain/captcha/captcha-verifier';
+import { ResolveOAuthAccountUseCase } from '../application/use-cases/resolve-oauth-account/resolve-oauth-account.use-case';
+import { SignInWithPasswordUseCase } from '../application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
+import { SignUpWithPasswordUseCase } from '../application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
+import { buildAuthenticationOptions } from '../authentication-options';
+import { AccountRepository } from '../domain/account/account.repository';
+import { PasswordHasher } from '../domain/credentials/password-hasher';
+import { UserRepository } from '../domain/user/user.repository';
+import { EmailVerificationMailer } from '../infrastructure/auth-email/email-verification.mailer';
+import { PasswordResetMailer } from '../infrastructure/auth-email/password-reset.mailer';
+import { InMemoryAccountRepository } from '../infrastructure/account/in-memory-account.repository';
+import { FakeLogger } from '../../../shared/infrastructure/logger/fake-logger';
+import { OidcAccountLinker } from '../infrastructure/oidc/oidc-account-linker';
+import { NodePasswordHasher } from '../infrastructure/credentials/node-password-hasher';
+import { InMemoryUserRepository } from '../infrastructure/user/in-memory-user.repository';
+import { SessionAuth } from '../presentation/http/session-auth.provider';
+import { AuthController } from '../presentation/http/auth.controller';
+import { EmailVerificationController } from '../presentation/http/email-verification.controller';
+import { OidcController } from '../presentation/http/oidc.controller';
+import { PasswordResetController } from '../presentation/http/password-reset.controller';
+
+export class FakeCaptchaVerifier extends CaptchaVerifier {
+  isEnabled = false;
+  validToken = 'valid-captcha';
+
+  async verify(token: string | undefined): Promise<boolean> {
+    return token === this.validToken;
+  }
+}
+
+class CountingRateLimitService {
+  enforcing = false;
+  readonly keys: string[] = [];
+  private readonly counts = new Map<string, number>();
+
+  async hit(key: string, limit: number) {
+    this.keys.push(key);
+    if (!this.enforcing) return { allowed: true, count: 0 };
+    const count = (this.counts.get(key) ?? 0) + 1;
+    this.counts.set(key, count);
+    return { allowed: count <= limit, count };
+  }
+}
+
+export const APP_URL = 'https://app.example.com';
+export const API_URL = 'https://api.example.com';
+
+export type FakeIdentity = {
+  sub: string;
+  email?: string;
+  email_verified?: boolean;
+  name?: string;
+  picture?: string;
+};
+
+// An OAuth 2.0 provider whose endpoints answer from memory, standing in for Google and GitHub.
+function fakeIdentityProvider() {
+  const idp: { identity: FakeIdentity } = {
+    identity: { sub: 'idp-subject', email_verified: true },
+  };
+  const json = (body: unknown) =>
+    new Response(JSON.stringify(body), {
+      headers: { 'content-type': 'application/json' },
+    });
+  const fetchStub: typeof fetch = async (input) => {
+    const url = input instanceof Request ? input.url : input.toString();
+    if (url.endsWith('/token'))
+      return json({ access_token: 'access-token', token_type: 'bearer' });
+    if (url.endsWith('/userinfo')) return json(idp.identity);
+    return new Response('not found', { status: 404 });
+  };
+  const config: OidcProviderConfig = {
+    kind: 'oauth2',
+    clientId: 'client-id',
+    clientSecret: 'client-secret',
+    authorizationEndpoint: 'https://idp.example.com/authorize',
+    tokenEndpoint: 'https://idp.example.com/token',
+    userinfoEndpoint: 'https://idp.example.com/userinfo',
+    profile: (user, { provider }) => ({
+      provider,
+      subject: user.sub,
+      email: user.email,
+      emailVerified: user.email_verified === true,
+      name: user.name,
+      picture: user.picture,
+      claims: user,
+    }),
+  };
+  return { idp, fetchStub, config };
+}
+
+function testOptions(
+  oauth: boolean,
+  fake: ReturnType<typeof fakeIdentityProvider>,
+): AuthenticationModuleOptions {
+  const configured = {
+    clientId: oauth ? 'id' : undefined,
+    clientSecret: oauth ? 'secret' : undefined,
+  };
+  const options = buildAuthenticationOptions({
+    trustedOrigins: [],
+    appUrl: APP_URL,
+    apiBaseUrl: API_URL,
+    google: configured,
+    github: { clientId: undefined, clientSecret: undefined },
+  });
+  const providers = oauth
+    ? { google: fake.config, 'google-signup': fake.config }
+    : options.oidc?.providers;
+  return {
+    ...options,
+    session: { ...options.session, cookie: { secure: false } },
+    oidc: options.oidc && {
+      ...options.oidc,
+      providers: providers ?? {},
+      fetch: fake.fetchStub,
+      cookie: { secure: false },
+    },
+  };
+}
+
+export async function buildAuthTestApp({
+  emailConfigured,
+  oauth = false,
+}: {
+  emailConfigured: boolean;
+  oauth?: boolean;
+}) {
+  const outbox: Email[] = [];
+  const emailService = {
+    isConfigured: () => emailConfigured,
+    send: async (email: Email) => {
+      outbox.push(email);
+      return true;
+    },
+  };
+  const fake = fakeIdentityProvider();
+  const captcha = new FakeCaptchaVerifier();
+  const accountCleanup = {
+    calls: [] as string[],
+    failCancel: false,
+    cancelSubscription: {
+      execute: async (userId: string, source: string) => {
+        if (accountCleanup.failCancel) throw new Error('gateway down');
+        accountCleanup.calls.push(`cancel:${userId}:${source}`);
+        return true;
+      },
+    },
+    handOverLists: {
+      execute: async (userId: string) => {
+        accountCleanup.calls.push(`hand-over:${userId}`);
+        return { handedOver: [], deletedListIds: [] };
+      },
+    },
+  };
+  const rateLimiter = new CountingRateLimitService();
+
+  const moduleRef = await Test.createTestingModule({
+    imports: [AuthenticationModule.forRoot(testOptions(oauth, fake))],
+    controllers: [
+      AuthController,
+      EmailVerificationController,
+      PasswordResetController,
+      OidcController,
+    ],
+    providers: [
+      SessionAuth,
+      EmailVerificationMailer,
+      PasswordResetMailer,
+      OidcAccountLinker,
+      ResolveOAuthAccountUseCase,
+      SignInWithPasswordUseCase,
+      SignUpWithPasswordUseCase,
+      DeleteAccountUseCase,
+      {
+        provide: CancelSubscriptionUseCase,
+        useValue: accountCleanup.cancelSubscription,
+      },
+      {
+        provide: HandOverTransactionListsUseCase,
+        useValue: accountCleanup.handOverLists,
+      },
+      { provide: UserRepository, useClass: InMemoryUserRepository },
+      { provide: AccountRepository, useClass: InMemoryAccountRepository },
+      { provide: PasswordHasher, useClass: NodePasswordHasher },
+      { provide: EmailService, useValue: emailService },
+      { provide: Logger, useClass: FakeLogger },
+      { provide: CaptchaVerifier, useValue: captcha },
+      { provide: RateLimitService, useValue: rateLimiter },
+      {
+        provide: appConfig.KEY,
+        useValue: { appUrl: APP_URL, apiBaseUrl: API_URL },
+      },
+    ],
+  }).compile();
+
+  const app: INestApplication = moduleRef.createNestApplication();
+  app.useGlobalPipes(new StandardSchemaValidationPipe());
+  await app.init();
+
+  return { app, outbox, idp: fake.idp, captcha, rateLimiter, accountCleanup };
+}
+
+export const tokenFrom = (email: Email | undefined): string => {
+  const token = email?.text.match(/token=([^\s&"]+)/)?.[1];
+  if (!token) throw new Error('No token link in the email');
+  return token;
+};

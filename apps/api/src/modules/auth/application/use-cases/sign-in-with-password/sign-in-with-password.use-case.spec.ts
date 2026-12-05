@@ -6,7 +6,7 @@ import {
 import { LEGAL_VERSION } from '../../../domain/legal-consent';
 import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
 import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
-import { NodePasswordHasher } from '../../../infrastructure/password/node-password-hasher';
+import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
 import { SignUpWithPasswordUseCase } from '../sign-up-with-password/sign-up-with-password.use-case';
 import { SignInWithPasswordUseCase } from './sign-in-with-password.use-case';
 

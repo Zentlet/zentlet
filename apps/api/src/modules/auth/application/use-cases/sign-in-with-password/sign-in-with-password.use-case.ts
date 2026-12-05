@@ -4,7 +4,7 @@ import {
   EmailNotVerifiedError,
   InvalidCredentialsError,
 } from '../../../domain/auth.errors';
-import { PasswordHasher } from '../../../domain/password/password-hasher';
+import { PasswordHasher } from '../../../domain/credentials/password-hasher';
 import { UserRepository } from '../../../domain/user/user.repository';
 import type { SignInWithPasswordInput } from './sign-in-with-password.input';
 import type { SignInWithPasswordOutput } from './sign-in-with-password.output';

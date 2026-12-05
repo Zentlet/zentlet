@@ -65,6 +65,14 @@ export class InMemoryTransactionListRepository extends TransactionListRepository
     return this.lists.get(listId) ?? null;
   }
 
+  async findOwnedIds(ownerId: string): Promise<string[]> {
+    return [...this.lists.values()].filter((list) => list.ownerId === ownerId).map((list) => list.id);
+  }
+
+  async deleteWithTransactions(listId: string): Promise<void> {
+    this.lists.delete(listId);
+  }
+
   async create(input: NewTransactionList): Promise<TransactionList | 'id_taken'> {
     if (this.lists.has(input.id)) return 'id_taken';
 

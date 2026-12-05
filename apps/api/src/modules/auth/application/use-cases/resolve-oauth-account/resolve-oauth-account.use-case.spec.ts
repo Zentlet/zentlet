@@ -175,4 +175,39 @@ describe('ResolveOAuthAccountUseCase', () => {
       ).rejects.toThrow(OAuthEmailNotVerifiedError);
     });
   });
+
+  describe('two first sign-ins of the same identity at once', () => {
+    it('lets the loser of the race sign in as the winner instead of failing', async () => {
+      const { useCase, userRepository, accountRepository } = build();
+      const create = userRepository.create.bind(userRepository);
+      userRepository.create = async (user) => {
+        await create({ ...user, id: 'winner' });
+        await accountRepository.create({
+          id: 'winner-account',
+          accountId: profile.subject,
+          providerId: profile.provider,
+          userId: 'winner',
+          password: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+        throw new Error('unique constraint violated');
+      };
+
+      const { user } = await useCase.execute({ ...profile, allowSignUp: true });
+
+      expect(user.id).toBe('winner');
+    });
+
+    it('still fails when the error was not caused by a competing sign-up', async () => {
+      const { useCase, userRepository } = build();
+      userRepository.create = async () => {
+        throw new Error('database down');
+      };
+
+      await expect(
+        useCase.execute({ ...profile, allowSignUp: true }),
+      ).rejects.toThrow('database down');
+    });
+  });
 });

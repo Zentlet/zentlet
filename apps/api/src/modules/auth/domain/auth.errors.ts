@@ -48,3 +48,17 @@ export class OAuthSignUpDisabledError extends Error {
     this.name = 'OAuthSignUpDisabledError';
   }
 }
+
+export class InvalidPasswordError extends Error {
+  constructor() {
+    super('Invalid password');
+    this.name = 'InvalidPasswordError';
+  }
+}
+
+export class SessionNotFreshError extends Error {
+  constructor() {
+    super('Sign in again to delete the account');
+    this.name = 'SessionNotFreshError';
+  }
+}

@@ -4,7 +4,7 @@ import {
   type AuthenticationModuleOptions,
   type OidcProviderConfig,
 } from '@nestjs/authentication';
-import { SIGN_UP_PROVIDER_SUFFIX } from './domain/oauth-provider';
+import { SIGN_UP_PROVIDER_SUFFIX } from './domain/credentials/oauth-provider';
 
 type Credentials = {
   clientId: string | undefined;

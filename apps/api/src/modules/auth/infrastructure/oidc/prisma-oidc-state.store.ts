@@ -5,7 +5,7 @@ import {
   type OidcTransaction,
 } from '@nestjs/authentication';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import { keepVerificationBounded } from '../email-token/verification-sweep';
+import { keepVerificationBounded } from '../auth-email/verification-sweep';
 
 const IDENTIFIER_PREFIX = 'auth-oidc:';
 const RECORD_NOT_FOUND = 'P2025';

@@ -79,6 +79,18 @@ export class PrismaTransactionListRepository extends TransactionListRepository {
     return row ? toDomain(row) : null;
   }
 
+  async findOwnedIds(ownerId: string): Promise<string[]> {
+    const rows = await this.prisma.transactionList.findMany({ where: { ownerId }, select: { id: true } });
+    return rows.map((row) => row.id);
+  }
+
+  async deleteWithTransactions(listId: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.transaction.deleteMany({ where: { listId } }),
+      this.prisma.transactionList.deleteMany({ where: { id: listId } }),
+    ]);
+  }
+
   async create(list: NewTransactionList): Promise<TransactionList | 'id_taken'> {
     try {
       const created = await this.prisma.transactionList.create({

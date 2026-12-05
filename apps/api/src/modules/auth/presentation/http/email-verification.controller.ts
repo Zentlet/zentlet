@@ -4,6 +4,7 @@ import {
   Controller,
   HttpCode,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { EmailVerificationService, Public } from '@nestjs/authentication';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
@@ -14,7 +15,14 @@ import {
   type EmailBody,
   type VerifyEmailBody,
 } from './auth.schemas';
+import { CaptchaGuard, RequireCaptcha } from './captcha.guard';
+import {
+  EmailRateLimitGuard,
+  RateLimit,
+  RateLimitGuard,
+} from './rate-limit.guard';
 
+@UseGuards(RateLimitGuard, CaptchaGuard, EmailRateLimitGuard)
 @Public()
 @Controller('auth/email')
 export class EmailVerificationController {
@@ -24,6 +32,7 @@ export class EmailVerificationController {
     private readonly logger: Logger,
   ) {}
 
+  @RateLimit({ name: 'verify-email', limit: 10, windowSeconds: 60 })
   @Post('verify')
   @HttpCode(200)
   async verify(@Body({ schema: verifyEmailSchema }) body: VerifyEmailBody) {
@@ -36,6 +45,13 @@ export class EmailVerificationController {
     return { email: verified.email, emailVerified: true };
   }
 
+  @RequireCaptcha()
+  @RateLimit({
+    name: 'resend-verification',
+    limit: 3,
+    windowSeconds: 600,
+    byEmail: true,
+  })
   @Post('verification')
   @HttpCode(202)
   resend(@Body({ schema: emailSchema }) body: EmailBody) {

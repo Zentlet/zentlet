@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const email = z.email().trim().toLowerCase();
+const email = z.email().max(254).trim().toLowerCase();
 const newPassword = z.string().min(8).max(128);
 
 export const signInSchema = z.object({
@@ -33,3 +33,8 @@ export const oauthLoginQuerySchema = z.object({
   legalConsent: z.string().optional(),
 });
 export type OAuthLoginQuery = z.infer<typeof oauthLoginQuerySchema>;
+
+export const deleteAccountSchema = z
+  .object({ password: z.string().max(128).optional() })
+  .optional();
+export type DeleteAccountBody = z.infer<typeof deleteAccountSchema>;

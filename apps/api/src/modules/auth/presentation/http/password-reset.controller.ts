@@ -4,6 +4,7 @@ import {
   Controller,
   HttpCode,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { PasswordResetService, Public } from '@nestjs/authentication';
 import {
@@ -12,18 +13,33 @@ import {
   type EmailBody,
   type ResetPasswordBody,
 } from './auth.schemas';
+import { CaptchaGuard, RequireCaptcha } from './captcha.guard';
+import {
+  EmailRateLimitGuard,
+  RateLimit,
+  RateLimitGuard,
+} from './rate-limit.guard';
 
+@UseGuards(RateLimitGuard, CaptchaGuard, EmailRateLimitGuard)
 @Public()
 @Controller('auth/password')
 export class PasswordResetController {
   constructor(private readonly passwordResetService: PasswordResetService) {}
 
+  @RequireCaptcha()
+  @RateLimit({
+    name: 'forgot-password',
+    limit: 3,
+    windowSeconds: 600,
+    byEmail: true,
+  })
   @Post('forgot')
   @HttpCode(202)
   forgot(@Body({ schema: emailSchema }) body: EmailBody) {
     this.passwordResetService.request(body.email);
   }
 
+  @RateLimit({ name: 'reset-password', limit: 10, windowSeconds: 60 })
   @Post('reset')
   @HttpCode(200)
   async reset(@Body({ schema: resetPasswordSchema }) body: ResetPasswordBody) {

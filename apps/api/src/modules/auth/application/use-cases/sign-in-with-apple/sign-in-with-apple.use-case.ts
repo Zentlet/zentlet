@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { AccountRepository } from '../../../domain/account/account.repository';
-import { AppleIdentityVerifier } from '../../../domain/apple/apple-identity-verifier';
+import { AppleIdentityVerifier } from '../../../domain/credentials/apple-identity-verifier';
 import { SessionRepository } from '../../../domain/session/session.repository';
 import { UserRepository } from '../../../domain/user/user.repository';
-import { sessionExpiryFrom } from '../../session-ttl';
+import { sessionExpiryFrom } from '../../../domain/session/session-ttl';
 import type { SignInWithAppleInput } from './sign-in-with-apple.input';
 import type { SignInWithAppleOutput } from './sign-in-with-apple.output';
 

@@ -8,6 +8,7 @@ describe('app config', () => {
     delete process.env.NODE_ENV;
     delete process.env.PORT;
     delete process.env.API_BASE_URL;
+    delete process.env.TRUST_PROXY_HOPS;
     delete process.env.LOG_LEVEL;
     delete process.env.TRUSTED_ORIGINS;
     delete process.env.APP_URL;
@@ -86,6 +87,22 @@ describe('app config', () => {
   it('returns APP_URL without a trailing slash', () => {
     process.env.APP_URL = 'https://app.example.com/';
     expect(getAppConfig().appUrl).toBe('https://app.example.com');
+  });
+
+  it('returns API_BASE_URL without a trailing slash', () => {
+    process.env.API_BASE_URL = 'https://api.example.com/';
+    expect(getAppConfig().apiBaseUrl).toBe('https://api.example.com');
+  });
+
+  it('trusts no proxy unless TRUST_PROXY_HOPS says how many to trust', () => {
+    expect(getAppConfig().trustProxyHops).toBe(0);
+    process.env.TRUST_PROXY_HOPS = '1';
+    expect(getAppConfig().trustProxyHops).toBe(1);
+  });
+
+  it('throws when TRUST_PROXY_HOPS is not a number', () => {
+    process.env.TRUST_PROXY_HOPS = 'true';
+    expect(() => getAppConfig()).toThrow('TRUST_PROXY_HOPS');
   });
 
   it('throws when APP_URL is not a url', () => {

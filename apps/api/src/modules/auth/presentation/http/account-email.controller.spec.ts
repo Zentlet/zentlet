@@ -6,7 +6,7 @@ import { LEGAL_VERSION } from '../../domain/legal-consent';
 import { AccountRepository } from '../../domain/account/account.repository';
 import { UserRepository } from '../../domain/user/user.repository';
 import { LEGAL_CONSENT_HEADER } from './auth.controller';
-import { buildAuthTestApp, tokenFrom } from './auth-test-app';
+import { buildAuthTestApp, tokenFrom } from '../../testing/auth-test-app';
 
 const PASSWORD = 'correct-password';
 const NEW_PASSWORD = 'brand-new-password';

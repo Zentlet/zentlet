@@ -29,6 +29,12 @@ const environmentSchema = z
       )
       .pipe(z.array(z.url())),
     APP_URL: z.url().optional(),
+    TRUST_PROXY_HOPS: z
+      .string()
+      .regex(/^\d+$/, 'must be a non-negative integer')
+      .transform(Number)
+      .pipe(z.number().max(10))
+      .optional(),
     LOG_LEVEL: z
       .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent'])
       .optional(),
@@ -49,10 +55,11 @@ export function getAppConfig(): AppConfig {
   return {
     nodeEnv: env.NODE_ENV,
     port: env.PORT ?? DEFAULT_PORT,
-    apiBaseUrl: env.API_BASE_URL,
+    apiBaseUrl: env.API_BASE_URL?.replace(/\/+$/, ''),
     logLevel: env.LOG_LEVEL,
     trustedOrigins: env.TRUSTED_ORIGINS,
     appUrl: (env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, ''),
+    trustProxyHops: env.TRUST_PROXY_HOPS ?? 0,
   };
 }
 

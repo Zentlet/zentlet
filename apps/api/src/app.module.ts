@@ -17,7 +17,7 @@ import { FeatureFlagModule } from './modules/feature-flag/feature-flag.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
 import { InboxModule } from './modules/inbox/inbox.module';
 import { NotificationModule } from './modules/notification/notification.module';
-import { PreferenceModule } from './modules/preference/preference.module';
+import { UserPreferenceModule } from './modules/user-preference/user-preference.module';
 import { RecurringModule } from './modules/recurring/recurring.module';
 import { TransactionModule } from './modules/transaction/transaction.module';
 import { WhatsappModule } from './modules/whatsapp/whatsapp.module';
@@ -26,6 +26,7 @@ import { BackgroundModule } from './shared/infrastructure/background/background.
 import { EmailModule } from './shared/infrastructure/email/email.module';
 import { KvModule } from './shared/infrastructure/kv/kv.module';
 import { LoggerModule } from './shared/infrastructure/logger/logger.module';
+import { RateLimitModule } from './shared/infrastructure/rate-limit/rate-limit.module';
 import { PrismaModule } from './shared/infrastructure/prisma/prisma.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -53,6 +54,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     EmailModule,
     KvModule,
+    RateLimitModule,
     BackgroundModule,
     AiModule,
     AuthModule,
@@ -62,7 +64,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     BudgetModule,
     RecurringModule,
     FeedbackModule,
-    PreferenceModule,
+    UserPreferenceModule,
     FeatureFlagModule,
     NotificationModule,
     InboxModule,

@@ -5,7 +5,7 @@ import {
   LegalConsentRequiredError,
 } from '../../../domain/auth.errors';
 import { LEGAL_VERSION } from '../../../domain/legal-consent';
-import { PasswordHasher } from '../../../domain/password/password-hasher';
+import { PasswordHasher } from '../../../domain/credentials/password-hasher';
 import { UserRepository } from '../../../domain/user/user.repository';
 import type { SignUpWithPasswordInput } from './sign-up-with-password.input';
 import type { SignUpWithPasswordOutput } from './sign-up-with-password.output';

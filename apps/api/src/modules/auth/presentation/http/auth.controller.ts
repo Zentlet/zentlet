@@ -3,38 +3,54 @@ import {
   Body,
   ConflictException,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   Headers,
   HttpCode,
   Post,
   UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
 import {
+  CurrentSession,
   CurrentUser,
   EmailVerificationService,
   Public,
   SignInService,
+  type SessionRecord,
 } from '@nestjs/authentication';
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
+import { DeleteAccountUseCase } from '../../application/use-cases/delete-account/delete-account.use-case';
 import { SignInWithPasswordUseCase } from '../../application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
 import { SignUpWithPasswordUseCase } from '../../application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
 import {
   EmailAlreadyRegisteredError,
   EmailNotVerifiedError,
   InvalidCredentialsError,
+  InvalidPasswordError,
   LegalConsentRequiredError,
+  SessionNotFreshError,
 } from '../../domain/auth.errors';
 import type { User } from '../../domain/user/user';
 import {
+  deleteAccountSchema,
   signInSchema,
   signUpSchema,
+  type DeleteAccountBody,
   type SignInBody,
   type SignUpBody,
 } from './auth.schemas';
+import { CaptchaGuard, RequireCaptcha } from './captcha.guard';
+import {
+  EmailRateLimitGuard,
+  RateLimit,
+  RateLimitGuard,
+} from './rate-limit.guard';
 
 export const LEGAL_CONSENT_HEADER = 'x-legal-consent';
 
+@UseGuards(RateLimitGuard, CaptchaGuard, EmailRateLimitGuard)
 @Controller()
 export class AuthController {
   constructor(
@@ -43,9 +59,12 @@ export class AuthController {
     private readonly signInService: SignInService,
     private readonly emailVerificationService: EmailVerificationService,
     private readonly emailService: EmailService,
+    private readonly deleteAccountUseCase: DeleteAccountUseCase,
   ) {}
 
   @Public()
+  @RequireCaptcha()
+  @RateLimit({ name: 'sign-up', limit: 5, windowSeconds: 60 })
   @Post('auth/sign-up')
   async signUp(
     @Body({ schema: signUpSchema }) body: SignUpBody,
@@ -73,6 +92,8 @@ export class AuthController {
   }
 
   @Public()
+  @RequireCaptcha()
+  @RateLimit({ name: 'sign-in', limit: 5, windowSeconds: 60, byEmail: true })
   @Post('auth/sign-in')
   @HttpCode(200)
   async signIn(@Body({ schema: signInSchema }) body: SignInBody) {
@@ -107,5 +128,35 @@ export class AuthController {
   @Get('me')
   me(@CurrentUser() user: User) {
     return { user };
+  }
+
+  @Delete('me')
+  @HttpCode(204)
+  @RateLimit({ name: 'delete-account', limit: 5, windowSeconds: 60 })
+  async deleteAccount(
+    @CurrentUser() user: User,
+    @CurrentSession() session: SessionRecord,
+    @Body({ schema: deleteAccountSchema }) body: DeleteAccountBody,
+  ) {
+    await this.deleteAccountUseCase
+      .execute({
+        userId: user.id,
+        password: body?.password,
+        sessionCreatedAt: session.createdAt,
+      })
+      .catch((error: unknown) => {
+        if (error instanceof InvalidPasswordError)
+          throw new BadRequestException({
+            code: 'INVALID_PASSWORD',
+            message: error.message,
+          });
+        if (error instanceof SessionNotFreshError)
+          throw new BadRequestException({
+            code: 'SESSION_EXPIRED',
+            message: error.message,
+          });
+        throw error;
+      });
+    await this.signInService.signOut();
   }
 }

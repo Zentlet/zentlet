@@ -12,7 +12,7 @@ import {
   OAuthLinkRequiresVerifiedEmailError,
   OAuthSignUpDisabledError,
 } from '../../domain/auth.errors';
-import { parseOAuthProviderName } from '../../domain/oauth-provider';
+import { parseOAuthProviderName } from '../../domain/credentials/oauth-provider';
 
 export const OAUTH_ERROR_CODES = {
   signUpDisabled: 'signup_disabled',
