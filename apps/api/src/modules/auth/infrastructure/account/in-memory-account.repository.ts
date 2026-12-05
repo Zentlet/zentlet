@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Account } from '../../domain/account/account';
+import { CREDENTIAL_PROVIDER_ID, type Account } from '../../domain/account/account';
 import { AccountRepository } from '../../domain/account/account.repository';
 
 @Injectable()
@@ -22,7 +22,7 @@ export class InMemoryAccountRepository extends AccountRepository {
     return (
       this.accounts.find(
         (account) =>
-          account.userId === userId && account.providerId === 'credential',
+          account.userId === userId && account.providerId === CREDENTIAL_PROVIDER_ID,
       ) ?? null
     );
   }
@@ -38,14 +38,14 @@ export class InMemoryAccountRepository extends AccountRepository {
   ): Promise<void> {
     const index = this.accounts.findIndex(
       (account) =>
-        account.userId === userId && account.providerId === 'credential',
+        account.userId === userId && account.providerId === CREDENTIAL_PROVIDER_ID,
     );
     const now = new Date();
     if (index === -1) {
       this.accounts.push({
         id: crypto.randomUUID(),
         accountId: userId,
-        providerId: 'credential',
+        providerId: CREDENTIAL_PROVIDER_ID,
         userId,
         password: passwordHash,
         createdAt: now,

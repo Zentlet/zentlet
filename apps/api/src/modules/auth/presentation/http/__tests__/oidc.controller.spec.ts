@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
+import { OidcService } from '@nestjs/authentication';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEGAL_VERSION } from '../../../domain/legal-consent';
 import { AccountRepository } from '../../../domain/account/account.repository';
 import { UserRepository } from '../../../../users/domain/user/user.repository';
@@ -260,6 +261,26 @@ describe('OidcController', () => {
         .get('/auth/oidc/google/callback')
         .query({ error: 'access_denied', state });
 
+      expect(errorOf(finished.headers.location)).toBe('oauth_failed');
+    });
+  });
+
+  describe('an unexpected failure during the callback', () => {
+    it('still redirects with a generic error, instead of a raw 500', async () => {
+      const client = request.agent(app.getHttpServer());
+      const started = await login(client, 'google').expect(302);
+      const state = new URL(started.headers.location).searchParams.get(
+        'state',
+      );
+      vi.spyOn(app.get(OidcService), 'finish').mockRejectedValueOnce(
+        new Error('provider unreachable'),
+      );
+
+      const finished = await client
+        .get('/auth/oidc/google/callback')
+        .query({ code: 'code', state });
+
+      expect(finished.status).toBe(302);
       expect(errorOf(finished.headers.location)).toBe('oauth_failed');
     });
   });

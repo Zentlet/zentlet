@@ -1,8 +1,6 @@
-import type { User } from '../../users/domain/user/user';
-
 export class EmailAlreadyRegisteredError extends Error {
-  constructor(email: string) {
-    super(`An account with email "${email}" already exists`);
+  constructor() {
+    super('An account with this email already exists');
     this.name = 'EmailAlreadyRegisteredError';
   }
 }
@@ -22,7 +20,7 @@ export class LegalConsentRequiredError extends Error {
 }
 
 export class EmailNotVerifiedError extends Error {
-  constructor(readonly user: User) {
+  constructor(readonly user: { id: string; email: string }) {
     super('Email is not verified');
     this.name = 'EmailNotVerifiedError';
   }

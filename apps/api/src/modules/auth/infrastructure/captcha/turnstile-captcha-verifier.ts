@@ -23,7 +23,9 @@ export class TurnstileCaptchaVerifier
 
   onModuleInit(): void {
     if (!this.isEnabled && process.env.NODE_ENV === 'production')
-      this.logger.warn({}, 'captcha.disabled: TURNSTILE_SECRET_KEY is not set');
+      throw new Error(
+        'TURNSTILE_SECRET_KEY is not set: refusing to start in production with bot/abuse protection disabled',
+      );
   }
 
   get isEnabled(): boolean {

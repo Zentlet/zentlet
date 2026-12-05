@@ -101,7 +101,10 @@ export class AuthController {
       })
       .catch(async (error: unknown) => {
         if (error instanceof InvalidCredentialsError)
-          throw new UnauthorizedException(error.message);
+          throw new UnauthorizedException({
+            code: 'INVALID_CREDENTIALS',
+            message: error.message,
+          });
         if (error instanceof EmailNotVerifiedError) {
           await this.emailVerificationService.send(error.user);
           throw new ForbiddenException({

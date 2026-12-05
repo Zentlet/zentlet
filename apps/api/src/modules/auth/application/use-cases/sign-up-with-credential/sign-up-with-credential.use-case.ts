@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { CREDENTIAL_PROVIDER_ID } from '../../../domain/account/account';
 import { AccountRepository } from '../../../domain/account/account.repository';
 import {
   EmailAlreadyRegisteredError,
@@ -10,8 +11,6 @@ import { UserRepository } from '../../../../users/domain/user/user.repository';
 import { NewUserOnboardingService } from '../../services/new-user-onboarding.service';
 import type { SignUpWithCredentialInput } from './sign-up-with-credential.input';
 import type { SignUpWithCredentialOutput } from './sign-up-with-credential.output';
-
-const CREDENTIAL_PROVIDER_ID = 'credential';
 
 @Injectable()
 export class SignUpWithCredentialUseCase {
@@ -39,7 +38,7 @@ export class SignUpWithCredentialUseCase {
       // successful one — otherwise response time becomes an enumeration
       // side channel even once the response body is made identical.
       await this.passwordHasher.hash(input.password);
-      throw new EmailAlreadyRegisteredError(input.email);
+      throw new EmailAlreadyRegisteredError();
     }
 
     const now = new Date();

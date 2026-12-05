@@ -54,6 +54,7 @@ describe('AuthController', () => {
 
     const response = await signIn(client, 'wrong-password').expect(401);
 
+    expect(response.body.code).toBe('INVALID_CREDENTIALS');
     expect(response.headers['set-cookie']).toBeUndefined();
   });
 

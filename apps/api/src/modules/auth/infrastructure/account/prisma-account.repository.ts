@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import type { Account } from '../../domain/account/account';
+import { CREDENTIAL_PROVIDER_ID, type Account } from '../../domain/account/account';
 import { AccountRepository } from '../../domain/account/account.repository';
-
-const CREDENTIAL_PROVIDER_ID = 'credential';
 
 @Injectable()
 export class PrismaAccountRepository extends AccountRepository {

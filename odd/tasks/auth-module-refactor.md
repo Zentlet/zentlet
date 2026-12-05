@@ -27,12 +27,14 @@ Not in scope (noted, not actioned): pervasive braceless one-line `if`s across th
 ## Tasks
 
 - [x] T1 (S2): delete dead session/Apple-native subsystem. Route: inline. Risk: none (verified unreachable from any HTTP endpoint; deleting unreachable code). Commit: pending (next commit).
-- [ ] T2 (S4): strip raw email from `EmailAlreadyRegisteredError.message`. Route: inline. Risk: none. Commit: pending.
-- [ ] T3 (S5): narrow `EmailNotVerifiedError.user` to `{id, email}`. Route: inline. Risk: none. Commit: pending.
-- [ ] T4 (S6): add `code: 'INVALID_CREDENTIALS'` to the sign-in controller mapping. Route: inline. Risk: none. Commit: pending.
-- [ ] T5 (S7): OIDC callback catches any error, redirects with generic code. Route: inline. Risk: item 2 (security/auth flow — a wrong catch-all could mask a real failure as success; mitigated by logging the unexpected case and keeping the redirect's error code generic, not claiming success). Commit: pending.
-- [ ] T6 (S8): fail fast at boot in production when `TURNSTILE_SECRET_KEY` is missing. Route: inline. Risk: item 2 (security — a wrong implementation could either still fail open, or crash boot in environments that legitimately don't need captcha; mitigated by scoping the throw to `NODE_ENV === 'production'` only, mirroring the existing warn's own scoping). Commit: pending.
-- [ ] T7 (S9): extract shared `CREDENTIAL_PROVIDER_ID` constant, reuse in the in-memory repo. Route: inline. Risk: none. Commit: pending.
+- [x] T2 (S4): strip raw email from `EmailAlreadyRegisteredError.message`. Route: inline. Risk: none. Commit: pending (next commit).
+- [x] T3 (S5): narrow `EmailNotVerifiedError.user` to `{id, email}`. Route: inline. Risk: none. Commit: pending (next commit).
+- [x] T4 (S6): add `code: 'INVALID_CREDENTIALS'` to the sign-in controller mapping. Route: inline. Risk: none. Commit: pending (next commit).
+- [x] T5 (S7): OIDC callback catches any error, redirects with generic code. Route: inline. Risk: item 2 (security/auth flow — a wrong catch-all could mask a real failure as success; mitigated by logging the unexpected case and keeping the redirect's error code generic, not claiming success). Commit: pending (next commit).
+- [x] T6 (S8): fail fast at boot in production when `TURNSTILE_SECRET_KEY` is missing. Route: inline. Risk: item 2 (security — a wrong implementation could either still fail open, or crash boot in environments that legitimately don't need captcha; mitigated by scoping the throw to `NODE_ENV === 'production'` only, mirroring the existing warn's own scoping). Commit: pending (next commit).
+- [x] T7 (S9): extract shared `CREDENTIAL_PROVIDER_ID` constant, reuse in the in-memory repo. Route: inline. Risk: none. Commit: pending (next commit).
+
+All tasks done. Verification: `npx tsc --noEmit` clean; `npx vitest run src/modules/auth` 129/129; full `npx vitest run` (whole apps/api) 576/576.
 
 ## Log
 
