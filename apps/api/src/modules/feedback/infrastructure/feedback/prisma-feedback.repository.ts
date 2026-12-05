@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Feedback as FeedbackRow, Prisma } from '@repo/database';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { Feedback, FeedbackContext, FeedbackStatus, FeedbackType } from '../../domain/feedback/feedback';
 import { FeedbackRepository } from '../../domain/feedback/feedback.repository';
 

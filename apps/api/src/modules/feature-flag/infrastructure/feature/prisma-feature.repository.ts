@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Feature as FeatureRow } from '@repo/database';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { Feature, FeatureChanges } from '../../domain/feature/feature';
 import { FeatureRepository } from '../../domain/feature/feature.repository';
 import { isRecordNotFound } from '../db-errors';

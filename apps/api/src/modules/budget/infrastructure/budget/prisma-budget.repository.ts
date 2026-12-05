@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Budget as BudgetRow } from '@repo/database';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { Budget, BudgetKind, BudgetPeriodUnit } from '../../domain/budget/budget';
 import { BudgetRepository } from '../../domain/budget/budget.repository';
 import { isUniqueViolation, uniqueViolationTarget } from '../db-errors';

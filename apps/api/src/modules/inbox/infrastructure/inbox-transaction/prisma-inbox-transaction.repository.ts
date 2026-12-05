@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { InboxTransaction as InboxTransactionRow } from '@repo/database';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type {
   AcceptedInboxTransactionDraft,
   DateWindow,

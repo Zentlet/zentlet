@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
 import { BillingPaymentRepository } from '../domain/billing-payment.repository';
 import type { PaymentRecord, Refund } from '../domain/billing-payment';
 import { toPaymentStatus, toPaymentWithSubscription } from './prisma-billing.mapper';

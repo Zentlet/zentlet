@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ListCategoriesUseCase } from '../../category/index';
 import { CreateTransactionUseCase } from '../../transaction/index';
-import { Logger } from '../../../infrastructure/logger/logger';
+import { Logger } from '../../../shared/infrastructure/logger/logger';
 import { WhatsappLedger, type RecordableMovement, type WhatsappCategory } from '../domain/whatsapp-ledger/whatsapp-ledger';
 
 @Injectable()

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
 import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction.errors';
 import type { UpdateTransactionInput } from './update-transaction.input';

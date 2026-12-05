@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UserFeature as UserFeatureRow } from '@repo/database';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { UserFeature } from '../../domain/user-feature/user-feature';
 import { UserFeatureRepository } from '../../domain/user-feature/user-feature.repository';
 import { isForeignKeyViolation } from '../db-errors';

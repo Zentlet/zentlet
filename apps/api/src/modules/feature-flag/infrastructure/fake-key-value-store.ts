@@ -1,4 +1,4 @@
-import { KeyValueStore } from '../../../infrastructure/kv/key-value-store';
+import { KeyValueStore } from '../../../shared/infrastructure/kv/key-value-store';
 
 export class FakeKeyValueStore extends KeyValueStore {
   private readonly values = new Map<string, string>();

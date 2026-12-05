@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@repo/database';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
 import { LIVE_STATUSES } from '../application/rules/subscription-lifecycle.rules';
 import type {
   Cancellation,

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../infrastructure/logger/logger';
+import { Logger } from '../../../shared/infrastructure/logger/logger';
 import { WhatsappMessenger } from '../domain/whatsapp-messenger/whatsapp-messenger';
 import { readWhatsappMessengerConfig, type WhatsappMessengerConfig } from './whatsapp.config';
 

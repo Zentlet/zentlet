@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Logger } from '../../../../infrastructure/logger/logger';
+import type { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { BillingProviderError } from '../../domain/billing-provider';
 import type { WebhookRequest } from '../../domain/billing-provider';
 import { MercadoPagoProvider } from './mercadopago.provider';

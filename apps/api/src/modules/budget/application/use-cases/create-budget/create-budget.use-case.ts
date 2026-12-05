@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
 import type { Budget } from '../../../domain/budget/budget';
 import { BudgetRepository } from '../../../domain/budget/budget.repository';
 import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';

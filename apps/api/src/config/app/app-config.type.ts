@@ -1,0 +1,6 @@
+export type AppConfig = {
+  nodeEnv: 'development' | 'production' | 'test';
+  port: number;
+  apiBaseUrl: string | undefined;
+  logLevel: string | undefined;
+};

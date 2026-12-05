@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../../infrastructure/logger/logger';
+import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { GmailConnectionRepository } from '../../../domain/gmail-connection/gmail-connection.repository';
 import { GmailClient } from '../../../domain/gmail-client';
 import { TokenCipher } from '../../../domain/token-cipher';

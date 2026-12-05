@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { ClaimedDelivery, DeliveryOutcome } from '../../domain/notification-delivery/notification-delivery';
 import { NotificationDeliveryRepository } from '../../domain/notification-delivery/notification-delivery.repository';
 import { toNotification } from '../notification/notification.mapper';

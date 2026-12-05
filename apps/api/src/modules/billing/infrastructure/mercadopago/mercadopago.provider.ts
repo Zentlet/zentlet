@@ -11,7 +11,7 @@ import {
   type WebhookRequest,
   type WebhookResource,
 } from '../../domain/billing-provider';
-import { Logger } from '../../../../infrastructure/logger/logger';
+import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import {
   checkoutBody,
   fromCents,

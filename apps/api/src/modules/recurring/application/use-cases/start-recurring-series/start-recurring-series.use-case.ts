@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
 import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
 import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
 import { nextOccurrenceAfter, toUtcDateOnly } from '../../schedule/schedule';

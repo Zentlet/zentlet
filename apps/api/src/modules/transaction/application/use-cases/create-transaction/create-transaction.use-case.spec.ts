@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import type { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
 import { InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction.errors';
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import { sanitizeStoredUserPreference, type UserPreference } from '../../domain/preference/user-preference';
 import { UserPreferenceRepository } from '../../domain/preference/user-preference.repository';
 

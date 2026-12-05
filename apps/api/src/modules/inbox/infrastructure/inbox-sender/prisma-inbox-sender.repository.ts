@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { InboxSender as InboxSenderRow } from '@repo/database';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { InboxSender } from '../../domain/inbox-sender/inbox-sender';
 import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository';
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
 import { FeatureRepository } from '../../../domain/feature/feature.repository';
 import { fail } from '../../../domain/feature-flag.errors';
 import { isValidRollout } from '../../../domain/feature/resolve-feature';

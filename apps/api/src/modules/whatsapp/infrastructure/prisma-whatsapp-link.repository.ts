@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@repo/database';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
 import type { Conversation } from '../domain/whatsapp-link/whatsapp-link';
 import { WhatsappLinkRepository } from '../domain/whatsapp-link/whatsapp-link.repository';
 import { toWhatsappLink } from './prisma-whatsapp-link.mapper';

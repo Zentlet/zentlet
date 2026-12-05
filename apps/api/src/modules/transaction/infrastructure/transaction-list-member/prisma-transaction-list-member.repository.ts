@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { TransactionListMember as TransactionListMemberRow } from '@repo/database';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { TransactionListRole } from '../../domain/transaction-list/transaction-list';
 import type { TransactionListMember } from '../../domain/transaction-list-member/transaction-list-member';
 import { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository';

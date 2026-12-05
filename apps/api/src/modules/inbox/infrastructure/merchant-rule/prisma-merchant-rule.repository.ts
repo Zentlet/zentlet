@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { MerchantRuleMatch } from '../../domain/merchant-rule/merchant-rule';
 import { MerchantRuleRepository } from '../../domain/merchant-rule/merchant-rule.repository';
 

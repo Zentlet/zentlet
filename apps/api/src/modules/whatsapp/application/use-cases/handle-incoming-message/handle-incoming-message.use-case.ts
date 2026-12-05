@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AiService } from '../../../../../infrastructure/ai/ai.service';
+import { AiService } from '../../../../../shared/infrastructure/ai/ai.service';
 import { generateMovementId } from '../../../domain/whatsapp-ledger/movement-id';
 import { WhatsappLedger, type RecordableMovement, type WhatsappCategory } from '../../../domain/whatsapp-ledger/whatsapp-ledger';
 import {

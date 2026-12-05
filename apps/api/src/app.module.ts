@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
+import { configurations } from './config/registry';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
@@ -15,18 +16,18 @@ import { PreferenceModule } from './modules/preference/preference.module';
 import { RecurringModule } from './modules/recurring/recurring.module';
 import { TransactionModule } from './modules/transaction/transaction.module';
 import { WhatsappModule } from './modules/whatsapp/whatsapp.module';
-import { AiModule } from './infrastructure/ai/ai.module';
-import { BackgroundModule } from './infrastructure/background/background.module';
-import { EmailModule } from './infrastructure/email/email.module';
-import { KvModule } from './infrastructure/kv/kv.module';
-import { LoggerModule } from './infrastructure/logger/logger.module';
-import { PrismaModule } from './infrastructure/prisma/prisma.module';
+import { AiModule } from './shared/infrastructure/ai/ai.module';
+import { BackgroundModule } from './shared/infrastructure/background/background.module';
+import { EmailModule } from './shared/infrastructure/email/email.module';
+import { KvModule } from './shared/infrastructure/kv/kv.module';
+import { LoggerModule } from './shared/infrastructure/logger/logger.module';
+import { PrismaModule } from './shared/infrastructure/prisma/prisma.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ isGlobal: true, load: configurations }),
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
 import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository';
 import { userOverrideKey } from '../../feature-flag-cache.keys';
 import type { RemoveUserFeatureOverrideInput } from './remove-user-feature-override.input';

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
 import { FakeLogger } from '../../../infrastructure/fake-logger';
 import { InMemoryUserFeatureRepository } from '../../../infrastructure/user-feature/in-memory-user-feature.repository';
 import { AssignUserFeatureOverrideUseCase } from './assign-user-feature-override.use-case';

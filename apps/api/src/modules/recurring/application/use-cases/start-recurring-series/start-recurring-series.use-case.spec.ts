@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import type { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
 import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
 import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
 import { StartRecurringSeriesUseCase } from './start-recurring-series.use-case';

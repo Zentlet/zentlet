@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../../infrastructure/logger/logger';
-import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { Logger } from '../../../../../shared/infrastructure/logger/logger';
+import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
 import type { FlagDefinition } from '../../../domain/feature/feature';
 import { FeatureRepository } from '../../../domain/feature/feature.repository';
 import { resolveFeatureFlag, usageCutoff } from '../../../domain/feature/resolve-feature';

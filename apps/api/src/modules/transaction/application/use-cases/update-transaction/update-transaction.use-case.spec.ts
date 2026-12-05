@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import type { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
 import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction.errors';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
 import { UpdateTransactionUseCase } from './update-transaction.use-case';

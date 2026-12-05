@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../../infrastructure/logger/logger';
+import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
 import {
   BillingProviderError,

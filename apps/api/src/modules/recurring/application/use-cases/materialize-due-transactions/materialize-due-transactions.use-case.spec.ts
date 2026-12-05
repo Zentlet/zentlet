@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { LogContext } from '../../../../../infrastructure/logger/logger';
-import { Logger } from '../../../../../infrastructure/logger/logger';
+import type { LogContext } from '../../../../../shared/infrastructure/logger/logger';
+import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import type { RecurringTransaction } from '../../../domain/recurring-transaction/recurring-transaction';
 import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
 import { MaterializeDueTransactionsUseCase } from './materialize-due-transactions.use-case';

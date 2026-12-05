@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
 import { FakeLogger } from '../../../infrastructure/fake-logger';
 import { InMemoryFeatureRepository } from '../../../infrastructure/feature/in-memory-feature.repository';
 import type { Feature } from '../../../domain/feature/feature';

@@ -1,10 +1,12 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module';
+import appConfig from './config/app/app.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
-  await app.listen(process.env.PORT ?? 3001);
+  const config = app.get(appConfig.KEY);
+  await app.listen(config.port);
 }
 void bootstrap();

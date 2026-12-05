@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../../infrastructure/logger/logger';
+import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { NotificationChannelRegistry } from '../../../domain/notification-channel-registry';
 import type { ClaimedDelivery } from '../../../domain/notification-delivery/notification-delivery';
 import { NotificationDeliveryRepository } from '../../../domain/notification-delivery/notification-delivery.repository';
