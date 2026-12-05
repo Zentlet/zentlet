@@ -1,5 +1,5 @@
-import type { RecordableMovement, WhatsappCategory } from '../../domain/whatsapp-ledger/whatsapp-ledger.js';
-import type { MovementType, PendingMovement } from '../../domain/whatsapp-link/whatsapp-link.js';
+import type { RecordableMovement, WhatsappCategory } from '../../domain/whatsapp-ledger/whatsapp-ledger';
+import type { MovementType, PendingMovement } from '../../domain/whatsapp-link/whatsapp-link';
 
 const MAX_AMOUNT = 9_999_999_999;
 const AMOUNT_PATTERN = /(-?\d+(?:[.,]\d{1,2})?)/;

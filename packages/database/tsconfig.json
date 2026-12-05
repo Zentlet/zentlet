@@ -1,0 +1,9 @@
+{
+  "extends": "@repo/typescript-config/base.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src", "prisma.config.ts"]
+}

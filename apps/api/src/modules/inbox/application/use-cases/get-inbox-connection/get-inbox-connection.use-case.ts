@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository.js';
-import { GmailConnectionRepository } from '../../../domain/gmail-connection/gmail-connection.repository.js';
-import { GmailClient } from '../../../domain/gmail-client.js';
-import { InboundMailbox } from '../../../domain/inbound-mailbox.js';
-import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository.js';
-import type { InboxSender } from '../../../domain/inbox-sender/inbox-sender.js';
-import { isTrustedRule } from '../../parsing/sender.js';
-import type { InboxConnection } from './get-inbox-connection.output.js';
+import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository';
+import { GmailConnectionRepository } from '../../../domain/gmail-connection/gmail-connection.repository';
+import { GmailClient } from '../../../domain/gmail-client';
+import { InboundMailbox } from '../../../domain/inbound-mailbox';
+import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository';
+import type { InboxSender } from '../../../domain/inbox-sender/inbox-sender';
+import { isTrustedRule } from '../../parsing/sender';
+import type { InboxConnection } from './get-inbox-connection.output';
 
 const isVisibleSender = (sender: InboxSender): boolean => sender.status === 'blocked' || isTrustedRule(sender);
 

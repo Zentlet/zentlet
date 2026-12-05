@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { CreateNotificationInput, Notification } from '../../domain/notification/notification.js';
-import { NotificationRepository } from '../../domain/notification/notification.repository.js';
+import type { CreateNotificationInput, Notification } from '../../domain/notification/notification';
+import { NotificationRepository } from '../../domain/notification/notification.repository';
 
 @Injectable()
 export class InMemoryNotificationRepository extends NotificationRepository {

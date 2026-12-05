@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Budget } from '../../../domain/budget/budget.js';
-import { BudgetNotFoundError } from '../../../domain/budget.errors.js';
-import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository.js';
-import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository.js';
-import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository.js';
-import { GetBudgetUseCase } from './get-budget.use-case.js';
+import type { Budget } from '../../../domain/budget/budget';
+import { BudgetNotFoundError } from '../../../domain/budget.errors';
+import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository';
+import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
+import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
+import { GetBudgetUseCase } from './get-budget.use-case';
 
 const USER_ID = 'user-1';
 

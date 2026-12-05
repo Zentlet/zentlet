@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository.js';
-import { TrustInboxSenderUseCase } from './trust-inbox-sender.use-case.js';
+import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
+import { TrustInboxSenderUseCase } from './trust-inbox-sender.use-case';
 
 const USER = 'user-1';
 

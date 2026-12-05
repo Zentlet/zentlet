@@ -1,4 +1,4 @@
-import type { TransactionPatch } from '../../../domain/transaction/transaction.js';
+import type { TransactionPatch } from '../../../domain/transaction/transaction';
 
 export type UpdateTransactionInput = {
   id: string;

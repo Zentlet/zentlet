@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { fail } from '../../../domain/inbox.errors.js';
-import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository.js';
-import { InboundMailbox } from '../../../domain/inbound-mailbox.js';
-import { generateLocalPart, inboxAddress } from '../../parsing/inbox-address.js';
+import { fail } from '../../../domain/inbox.errors';
+import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository';
+import { InboundMailbox } from '../../../domain/inbound-mailbox';
+import { generateLocalPart, inboxAddress } from '../../parsing/inbox-address';
 
 const MAX_ADDRESS_ATTEMPTS = 3;
 

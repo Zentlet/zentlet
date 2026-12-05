@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Logger } from '../../../shared/logger/domain/logger.js';
+import type { Logger } from '../../../infrastructure/logger/logger';
 
 // A plain object, not the `Logger` abstract class: reading `logger.warn` to
 // assert on it would otherwise trip oxlint's unbound-method check, which

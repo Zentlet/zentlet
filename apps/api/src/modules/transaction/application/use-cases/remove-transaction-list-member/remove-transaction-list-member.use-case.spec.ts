@@ -4,9 +4,9 @@ import {
   TransactionListMembershipNotFoundError,
   TransactionListNotFoundError,
   TransactionListOwnerCannotLeaveError,
-} from '../../../domain/transaction-list.errors.js';
-import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository.js';
-import { RemoveTransactionListMemberUseCase } from './remove-transaction-list-member.use-case.js';
+} from '../../../domain/transaction-list.errors';
+import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
+import { RemoveTransactionListMemberUseCase } from './remove-transaction-list-member.use-case';
 
 const OWNER_ID = 'owner-1';
 const LIST_ID = 'list-1';

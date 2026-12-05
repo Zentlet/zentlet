@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { isActiveConnection } from '../../../domain/gmail-connection/gmail-connection.js';
-import { GmailConnectionRepository } from '../../../domain/gmail-connection/gmail-connection.repository.js';
-import { GmailSyncService, type GmailSyncOutcome } from '../../services/gmail-sync.service.js';
+import { isActiveConnection } from '../../../domain/gmail-connection/gmail-connection';
+import { GmailConnectionRepository } from '../../../domain/gmail-connection/gmail-connection.repository';
+import { GmailSyncService, type GmailSyncOutcome } from '../../services/gmail-sync.service';
 
 @Injectable()
 export class SyncGmailPushUseCase {

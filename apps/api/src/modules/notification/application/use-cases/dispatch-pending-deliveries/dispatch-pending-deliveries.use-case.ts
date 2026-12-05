@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../../shared/logger/domain/logger.js';
-import { NotificationChannelRegistry } from '../../../domain/notification-channel-registry.js';
-import type { ClaimedDelivery } from '../../../domain/notification-delivery/notification-delivery.js';
-import { NotificationDeliveryRepository } from '../../../domain/notification-delivery/notification-delivery.repository.js';
-import { CLAIM_LEASE_MS, resolveDeliveryOutcome } from '../../rules/notification-retry.rules.js';
-import type { DispatchPendingDeliveriesInput } from './dispatch-pending-deliveries.input.js';
-import type { DispatchPendingDeliveriesOutput } from './dispatch-pending-deliveries.output.js';
+import { Logger } from '../../../../../infrastructure/logger/logger';
+import { NotificationChannelRegistry } from '../../../domain/notification-channel-registry';
+import type { ClaimedDelivery } from '../../../domain/notification-delivery/notification-delivery';
+import { NotificationDeliveryRepository } from '../../../domain/notification-delivery/notification-delivery.repository';
+import { CLAIM_LEASE_MS, resolveDeliveryOutcome } from '../../rules/notification-retry.rules';
+import type { DispatchPendingDeliveriesInput } from './dispatch-pending-deliveries.input';
+import type { DispatchPendingDeliveriesOutput } from './dispatch-pending-deliveries.output';
 
 const DEFAULT_BATCH = 50;
 

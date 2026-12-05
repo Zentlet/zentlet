@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
-import { RedisKeyValueStore } from './infrastructure/redis-key-value-store.js';
-import { KvService } from './application/kv.service.js';
-import { KeyValueStore } from './domain/key-value-store.js';
+import { RedisKeyValueStore } from './redis-key-value-store';
+import { KvService } from './kv.service';
+import { KeyValueStore } from './key-value-store';
 
 @Global()
 @Module({

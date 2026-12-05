@@ -10,8 +10,8 @@ import {
   type WebhookNotification,
   type WebhookRequest,
   type WebhookResource,
-} from '../../domain/billing-provider.js';
-import { Logger } from '../../../../shared/logger/domain/logger.js';
+} from '../../domain/billing-provider';
+import { Logger } from '../../../../infrastructure/logger/logger';
 import {
   checkoutBody,
   fromCents,
@@ -19,8 +19,8 @@ import {
   toSubscriptionSnapshot,
   type MpAuthorizedPayment,
   type MpPreapproval,
-} from './mercadopago.mapper.js';
-import { checkSignature, type SignatureCheck } from './mercadopago.signature.js';
+} from './mercadopago.mapper';
+import { checkSignature, type SignatureCheck } from './mercadopago.signature';
 
 const PRODUCTION_API_URL = 'https://api.mercadopago.com';
 const TIMEOUT_MS = 10_000;

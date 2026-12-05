@@ -3,9 +3,9 @@ import {
   TransactionListForbiddenError,
   TransactionListMembershipNotFoundError,
   TransactionListNotFoundError,
-} from '../../../domain/transaction-list.errors.js';
-import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository.js';
-import type { UpdateTransactionListMemberRoleInput } from './update-transaction-list-member-role.input.js';
+} from '../../../domain/transaction-list.errors';
+import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository';
+import type { UpdateTransactionListMemberRoleInput } from './update-transaction-list-member-role.input';
 
 @Injectable()
 export class UpdateTransactionListMemberRoleUseCase {

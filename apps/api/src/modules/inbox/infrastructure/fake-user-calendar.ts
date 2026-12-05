@@ -1,4 +1,4 @@
-import { UserCalendar } from '../domain/user-calendar.js';
+import { UserCalendar } from '../domain/user-calendar';
 
 export class FakeUserCalendar extends UserCalendar {
   constructor(private readonly isoDate: string = '2026-09-25') {

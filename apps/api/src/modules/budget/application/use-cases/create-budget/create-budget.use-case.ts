@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { Budget } from '../../../domain/budget/budget.js';
-import { BudgetRepository } from '../../../domain/budget/budget.repository.js';
-import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository.js';
-import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository.js';
-import { BudgetIdTakenError, CategoryNotOwnedError, DuplicateBudgetError, TransactionListNotOwnedError } from '../../../domain/budget.errors.js';
-import { DEFAULT_ALERTS } from '../../rules/alert.rules.js';
-import { currentLimitOf } from '../../rules/budget-limit.rules.js';
-import type { CreateBudgetInput } from './create-budget.input.js';
-import type { CreateBudgetOutput } from './create-budget.output.js';
+import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import type { Budget } from '../../../domain/budget/budget';
+import { BudgetRepository } from '../../../domain/budget/budget.repository';
+import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';
+import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
+import { BudgetIdTakenError, CategoryNotOwnedError, DuplicateBudgetError, TransactionListNotOwnedError } from '../../../domain/budget.errors';
+import { DEFAULT_ALERTS } from '../../rules/alert.rules';
+import { currentLimitOf } from '../../rules/budget-limit.rules';
+import type { CreateBudgetInput } from './create-budget.input';
+import type { CreateBudgetOutput } from './create-budget.output';
 
 @Injectable()
 export class CreateBudgetUseCase {

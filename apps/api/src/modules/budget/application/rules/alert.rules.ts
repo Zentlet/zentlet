@@ -1,4 +1,4 @@
-import type { BudgetAlertKind } from '../../domain/budget-alert/budget-alert.js';
+import type { BudgetAlertKind } from '../../domain/budget-alert/budget-alert';
 
 export type AlertRule = { kind: BudgetAlertKind; value: number };
 

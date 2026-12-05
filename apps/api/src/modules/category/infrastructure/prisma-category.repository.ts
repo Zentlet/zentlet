@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../shared/prisma/infrastructure/prisma.service.js';
-import type { Category } from '../domain/category.js';
-import { CategoryRepository } from '../domain/category.repository.js';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import type { Category } from '../domain/category';
+import { CategoryRepository } from '../domain/category.repository';
 
 @Injectable()
 export class PrismaCategoryRepository extends CategoryRepository {

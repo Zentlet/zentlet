@@ -1,4 +1,4 @@
-import type { UserFeature } from './user-feature.js';
+import type { UserFeature } from './user-feature';
 
 export abstract class UserFeatureRepository {
   abstract findOverride(userId: string, slug: string): Promise<UserFeature | null>;

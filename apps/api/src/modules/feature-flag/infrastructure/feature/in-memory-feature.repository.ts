@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Feature, FeatureChanges } from '../../domain/feature/feature.js';
-import { FeatureRepository } from '../../domain/feature/feature.repository.js';
+import type { Feature, FeatureChanges } from '../../domain/feature/feature';
+import { FeatureRepository } from '../../domain/feature/feature.repository';
 
 @Injectable()
 export class InMemoryFeatureRepository extends FeatureRepository {

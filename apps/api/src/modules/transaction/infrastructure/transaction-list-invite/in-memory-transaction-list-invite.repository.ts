@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository.js';
+import type { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository';
 import type {
   NewTransactionListInvite,
   StoredTransactionListInvite,
   TransactionListInvite,
-} from '../../domain/transaction-list-invite/transaction-list-invite.js';
-import { TransactionListInviteRepository } from '../../domain/transaction-list-invite/transaction-list-invite.repository.js';
-import { isInviteUsable } from '../../domain/transaction-list-invite/transaction-list-invite.policy.js';
+} from '../../domain/transaction-list-invite/transaction-list-invite';
+import { TransactionListInviteRepository } from '../../domain/transaction-list-invite/transaction-list-invite.repository';
+import { isInviteUsable } from '../../domain/transaction-list-invite/transaction-list-invite.policy';
 
 type StoredRow = StoredTransactionListInvite & { tokenHash: string };
 

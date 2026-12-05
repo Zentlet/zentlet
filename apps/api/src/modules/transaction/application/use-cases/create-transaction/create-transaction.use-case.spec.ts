@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../shared/prisma/infrastructure/prisma.service.js';
-import { InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction.errors.js';
-import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository.js';
-import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository.js';
-import { ListPlacementService } from '../../services/list-placement.service.js';
-import { CreateTransactionUseCase } from './create-transaction.use-case.js';
+import type { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import { InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction.errors';
+import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
+import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
+import { ListPlacementService } from '../../services/list-placement.service';
+import { CreateTransactionUseCase } from './create-transaction.use-case';
 
 const USER_ID = 'user-1';
 const CATEGORY_ID = 'category-1';

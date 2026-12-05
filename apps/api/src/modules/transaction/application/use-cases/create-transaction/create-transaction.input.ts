@@ -1,4 +1,4 @@
-import type { TransactionType } from '../../../domain/transaction/transaction.js';
+import type { TransactionType } from '../../../domain/transaction/transaction';
 
 export type CreateTransactionInput = {
   id?: string;

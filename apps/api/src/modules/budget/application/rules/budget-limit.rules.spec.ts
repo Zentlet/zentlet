@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentLimitOf } from './budget-limit.rules.js';
+import { currentLimitOf } from './budget-limit.rules';
 
 describe('currentLimitOf', () => {
   it('returns the limit with the latest effectiveFrom, regardless of array order', () => {

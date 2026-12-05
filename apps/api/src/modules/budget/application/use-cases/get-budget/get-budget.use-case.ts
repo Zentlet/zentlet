@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { BudgetRepository } from '../../../domain/budget/budget.repository.js';
-import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository.js';
-import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository.js';
-import { BudgetNotFoundError } from '../../../domain/budget.errors.js';
-import type { GetBudgetInput } from './get-budget.input.js';
-import type { GetBudgetOutput } from './get-budget.output.js';
+import { BudgetRepository } from '../../../domain/budget/budget.repository';
+import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';
+import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
+import { BudgetNotFoundError } from '../../../domain/budget.errors';
+import type { GetBudgetInput } from './get-budget.input';
+import type { GetBudgetOutput } from './get-budget.output';
 
 @Injectable()
 export class GetBudgetUseCase {

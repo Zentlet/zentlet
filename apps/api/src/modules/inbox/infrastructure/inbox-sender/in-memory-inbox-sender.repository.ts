@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { InboxSender } from '../../domain/inbox-sender/inbox-sender.js';
-import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository.js';
+import type { InboxSender } from '../../domain/inbox-sender/inbox-sender';
+import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository';
 
 @Injectable()
 export class InMemoryInboxSenderRepository extends InboxSenderRepository {

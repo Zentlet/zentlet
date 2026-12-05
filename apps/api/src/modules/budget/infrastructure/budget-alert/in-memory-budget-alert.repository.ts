@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { BudgetAlert, NewBudgetAlert } from '../../domain/budget-alert/budget-alert.js';
-import { BudgetAlertRepository } from '../../domain/budget-alert/budget-alert.repository.js';
+import type { BudgetAlert, NewBudgetAlert } from '../../domain/budget-alert/budget-alert';
+import { BudgetAlertRepository } from '../../domain/budget-alert/budget-alert.repository';
 
 @Injectable()
 export class InMemoryBudgetAlertRepository extends BudgetAlertRepository {

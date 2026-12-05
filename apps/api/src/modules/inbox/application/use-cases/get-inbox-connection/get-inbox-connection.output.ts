@@ -1,6 +1,6 @@
-import type { EmailInbox } from '../../../domain/email-inbox/email-inbox.js';
-import type { GmailConnection } from '../../../domain/gmail-connection/gmail-connection.js';
-import type { InboxSender } from '../../../domain/inbox-sender/inbox-sender.js';
+import type { EmailInbox } from '../../../domain/email-inbox/email-inbox';
+import type { GmailConnection } from '../../../domain/gmail-connection/gmail-connection';
+import type { InboxSender } from '../../../domain/inbox-sender/inbox-sender';
 
 export type InboxConnection = {
   isAvailable: boolean;

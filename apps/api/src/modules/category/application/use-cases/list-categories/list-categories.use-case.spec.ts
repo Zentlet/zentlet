@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryCategoryRepository } from '../../../infrastructure/in-memory-category.repository.js';
-import { CreateCategoryUseCase } from '../create-category/create-category.use-case.js';
-import { ListCategoriesUseCase } from './list-categories.use-case.js';
+import { InMemoryCategoryRepository } from '../../../infrastructure/in-memory-category.repository';
+import { CreateCategoryUseCase } from '../create-category/create-category.use-case';
+import { ListCategoriesUseCase } from './list-categories.use-case';
 
 describe('ListCategoriesUseCase', () => {
   it('returns only the categories owned by the given user', async () => {

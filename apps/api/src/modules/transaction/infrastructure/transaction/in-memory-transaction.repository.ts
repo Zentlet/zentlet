@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { FeedCursor, Transaction, TransactionFilters, TransactionPatch } from '../../domain/transaction/transaction.js';
-import { TransactionRepository } from '../../domain/transaction/transaction.repository.js';
+import type { FeedCursor, Transaction, TransactionFilters, TransactionPatch } from '../../domain/transaction/transaction';
+import { TransactionRepository } from '../../domain/transaction/transaction.repository';
 
 function matchesFilters(transaction: Transaction, filters: TransactionFilters): boolean {
   if (transaction.userId !== filters.userId) return false;

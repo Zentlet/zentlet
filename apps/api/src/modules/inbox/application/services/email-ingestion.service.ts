@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { InboxTransactionRepository } from '../../domain/inbox-transaction/inbox-transaction.repository.js';
-import type { DateWindow, EmailMovement, InboundEmail, NewInboxTransaction } from '../../domain/inbox-transaction/inbox-transaction.js';
-import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository.js';
-import { MerchantRuleRepository } from '../../domain/merchant-rule/merchant-rule.repository.js';
-import { UserCalendar } from '../../domain/user-calendar.js';
-import { knownBankFor } from '../parsing/banks.js';
-import { emailBody } from '../parsing/html-text.js';
-import { merchantKey } from '../parsing/merchant-key.js';
-import { parseBankEmail } from '../parsing/bank-email-parser.js';
-import { normalizeAddress, senderVerdict } from '../parsing/sender.js';
-import { isDkimVerified } from '../parsing/dkim-verification.js';
-import { matchCategory } from '../parsing/category-matcher.js';
+import { InboxTransactionRepository } from '../../domain/inbox-transaction/inbox-transaction.repository';
+import type { DateWindow, EmailMovement, InboundEmail, NewInboxTransaction } from '../../domain/inbox-transaction/inbox-transaction';
+import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository';
+import { MerchantRuleRepository } from '../../domain/merchant-rule/merchant-rule.repository';
+import { UserCalendar } from '../../domain/user-calendar';
+import { knownBankFor } from '../parsing/banks';
+import { emailBody } from '../parsing/html-text';
+import { merchantKey } from '../parsing/merchant-key';
+import { parseBankEmail } from '../parsing/bank-email-parser';
+import { normalizeAddress, senderVerdict } from '../parsing/sender';
+import { isDkimVerified } from '../parsing/dkim-verification';
+import { matchCategory } from '../parsing/category-matcher';
 
 export type IngestOutcome = 'unknown_recipient' | 'verification' | 'not_allowed' | 'blocked' | 'ignored' | 'duplicate' | 'created';
 

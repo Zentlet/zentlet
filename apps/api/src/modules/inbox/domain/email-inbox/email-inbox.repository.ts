@@ -1,4 +1,4 @@
-import type { EmailInbox, EmailVerification } from './email-inbox.js';
+import type { EmailInbox, EmailVerification } from './email-inbox';
 
 export abstract class EmailInboxRepository {
   abstract findByUser(userId: string): Promise<EmailInbox | null>;

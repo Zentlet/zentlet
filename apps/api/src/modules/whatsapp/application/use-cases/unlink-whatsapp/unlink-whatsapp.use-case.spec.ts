@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryWhatsappLinkRepository } from '../../../infrastructure/in-memory-whatsapp-link.repository.js';
-import { UnlinkWhatsappUseCase } from './unlink-whatsapp.use-case.js';
+import { InMemoryWhatsappLinkRepository } from '../../../infrastructure/in-memory-whatsapp-link.repository';
+import { UnlinkWhatsappUseCase } from './unlink-whatsapp.use-case';
 
 describe('UnlinkWhatsappUseCase', () => {
   it('removes an existing link', async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client.js';
-import { StartGmailConnectUseCase } from './start-gmail-connect.use-case.js';
+import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
+import { StartGmailConnectUseCase } from './start-gmail-connect.use-case';
 
 describe('StartGmailConnectUseCase', () => {
   it('without Gmail configured there is no URL', () => {

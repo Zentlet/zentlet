@@ -1,4 +1,4 @@
-import type { MerchantRuleMatch } from './merchant-rule.js';
+import type { MerchantRuleMatch } from './merchant-rule';
 
 export abstract class MerchantRuleRepository {
   abstract find(userId: string, key: string): Promise<MerchantRuleMatch | null>;

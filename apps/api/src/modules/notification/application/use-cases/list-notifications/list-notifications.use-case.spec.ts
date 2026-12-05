@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryNotificationRepository } from '../../../infrastructure/notification/in-memory-notification.repository.js';
-import { ListNotificationsUseCase } from './list-notifications.use-case.js';
+import { InMemoryNotificationRepository } from '../../../infrastructure/notification/in-memory-notification.repository';
+import { ListNotificationsUseCase } from './list-notifications.use-case';
 
 describe('ListNotificationsUseCase', () => {
   it('returns the latest notifications for the user together with the unread count', async () => {

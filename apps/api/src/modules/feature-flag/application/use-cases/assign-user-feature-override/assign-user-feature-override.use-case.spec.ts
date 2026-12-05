@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { KvService } from '../../../../../shared/kv/application/kv.service.js';
-import { FakeLogger } from '../../../infrastructure/fake-logger.js';
-import { InMemoryUserFeatureRepository } from '../../../infrastructure/user-feature/in-memory-user-feature.repository.js';
-import { AssignUserFeatureOverrideUseCase } from './assign-user-feature-override.use-case.js';
+import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { FakeLogger } from '../../../infrastructure/fake-logger';
+import { InMemoryUserFeatureRepository } from '../../../infrastructure/user-feature/in-memory-user-feature.repository';
+import { AssignUserFeatureOverrideUseCase } from './assign-user-feature-override.use-case';
 
 describe('AssignUserFeatureOverrideUseCase', () => {
   let userFeatureRepository: InMemoryUserFeatureRepository;

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MAX_ATTEMPTS } from '../../rules/notification-retry.rules.js';
-import { FakeLogger } from '../../../infrastructure/fake-logger.js';
-import { FakeNotificationChannel } from '../../../infrastructure/notification-channel/fake-notification-channel.js';
-import { FakeNotificationChannelRegistry } from '../../../infrastructure/notification-channel/fake-notification-channel-registry.js';
-import { InMemoryNotificationDeliveryRepository } from '../../../infrastructure/notification-delivery/in-memory-notification-delivery.repository.js';
-import type { Notification } from '../../../domain/notification/notification.js';
-import { DispatchPendingDeliveriesUseCase } from './dispatch-pending-deliveries.use-case.js';
+import { MAX_ATTEMPTS } from '../../rules/notification-retry.rules';
+import { FakeLogger } from '../../../infrastructure/fake-logger';
+import { FakeNotificationChannel } from '../../../infrastructure/notification-channel/fake-notification-channel';
+import { FakeNotificationChannelRegistry } from '../../../infrastructure/notification-channel/fake-notification-channel-registry';
+import { InMemoryNotificationDeliveryRepository } from '../../../infrastructure/notification-delivery/in-memory-notification-delivery.repository';
+import type { Notification } from '../../../domain/notification/notification';
+import { DispatchPendingDeliveriesUseCase } from './dispatch-pending-deliveries.use-case';
 
 const NOW = new Date('2026-09-30T12:00:00.000Z');
 

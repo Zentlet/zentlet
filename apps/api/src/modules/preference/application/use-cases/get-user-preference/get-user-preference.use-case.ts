@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { UserPreference } from '../../../domain/preference/user-preference.js';
-import { UserPreferenceRepository } from '../../../domain/preference/user-preference.repository.js';
-import type { GetUserPreferenceInput } from './get-user-preference.input.js';
+import type { UserPreference } from '../../../domain/preference/user-preference';
+import { UserPreferenceRepository } from '../../../domain/preference/user-preference.repository';
+import type { GetUserPreferenceInput } from './get-user-preference.input';
 
 @Injectable()
 export class GetUserPreferenceUseCase {

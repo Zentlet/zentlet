@@ -1,6 +1,6 @@
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
 import { Injectable } from '@nestjs/common';
-import { AppleIdentityVerifier, type AppleIdentity } from '../../domain/apple/apple-identity-verifier.js';
+import { AppleIdentityVerifier, type AppleIdentity } from '../../domain/apple/apple-identity-verifier';
 
 export const APPLE_ISSUER = 'https://appleid.apple.com';
 const APPLE_JWKS_URL = 'https://appleid.apple.com/auth/keys';

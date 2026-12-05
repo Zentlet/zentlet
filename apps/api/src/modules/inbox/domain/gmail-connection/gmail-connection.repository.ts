@@ -1,4 +1,4 @@
-import type { GmailConnection, GmailConnectionData } from './gmail-connection.js';
+import type { GmailConnection, GmailConnectionData } from './gmail-connection';
 
 export abstract class GmailConnectionRepository {
   abstract findByUser(userId: string): Promise<GmailConnection | null>;

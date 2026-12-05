@@ -1,4 +1,4 @@
-import type { Account } from './account.js';
+import type { Account } from './account';
 
 export abstract class AccountRepository {
   abstract findByProvider(providerId: string, accountId: string): Promise<Account | null>;

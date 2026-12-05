@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../../shared/logger/domain/logger.js';
+import { Logger } from '../../../../../infrastructure/logger/logger';
 import type {
   DueRecurringTransaction,
   OccurrenceDraft,
-} from '../../../domain/recurring-transaction/recurring-transaction.js';
-import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository.js';
-import { MAX_OCCURRENCES_PER_RUN, dueDatesThrough, toUtcDateOnly } from '../../schedule/schedule.js';
-import type { MaterializeDueTransactionsInput } from './materialize-due-transactions.input.js';
-import type { MaterializeDueTransactionsOutput } from './materialize-due-transactions.output.js';
+} from '../../../domain/recurring-transaction/recurring-transaction';
+import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
+import { MAX_OCCURRENCES_PER_RUN, dueDatesThrough, toUtcDateOnly } from '../../schedule/schedule';
+import type { MaterializeDueTransactionsInput } from './materialize-due-transactions.input';
+import type { MaterializeDueTransactionsOutput } from './materialize-due-transactions.output';
 
 /**
  * Callable by a future cron/queue — this use case is transport-agnostic and

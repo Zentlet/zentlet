@@ -1,4 +1,4 @@
-import type { Category } from './category.js';
+import type { Category } from './category';
 
 export abstract class CategoryRepository {
   abstract save(category: Category): Promise<Category>;

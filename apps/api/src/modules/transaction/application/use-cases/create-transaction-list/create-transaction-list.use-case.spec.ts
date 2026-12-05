@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { TransactionListIdTakenError } from '../../../domain/transaction-list.errors.js';
-import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository.js';
-import { CreateTransactionListUseCase } from './create-transaction-list.use-case.js';
+import { TransactionListIdTakenError } from '../../../domain/transaction-list.errors';
+import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
+import { CreateTransactionListUseCase } from './create-transaction-list.use-case';
 
 const USER_ID = 'user-1';
 

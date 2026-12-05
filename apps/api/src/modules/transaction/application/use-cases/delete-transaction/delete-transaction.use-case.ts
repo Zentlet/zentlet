@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { TransactionRepository } from '../../../domain/transaction/transaction.repository.js';
-import { TransactionNotFoundError } from '../../../domain/transaction.errors.js';
-import type { DeleteTransactionInput } from './delete-transaction.input.js';
+import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
+import { TransactionNotFoundError } from '../../../domain/transaction.errors';
+import type { DeleteTransactionInput } from './delete-transaction.input';
 
 @Injectable()
 export class DeleteTransactionUseCase {

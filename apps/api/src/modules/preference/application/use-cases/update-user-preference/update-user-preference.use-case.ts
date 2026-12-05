@@ -4,11 +4,11 @@ import {
   InvalidCurrencyError,
   InvalidLanguageError,
   InvalidTimezoneError,
-} from '../../../domain/preference.errors.js';
-import { isSupportedCurrency, isSupportedLanguage, isValidTimezone } from '../../../domain/preference/user-preference.js';
-import type { UserPreference } from '../../../domain/preference/user-preference.js';
-import { UserPreferenceRepository } from '../../../domain/preference/user-preference.repository.js';
-import type { UpdateUserPreferenceInput } from './update-user-preference.input.js';
+} from '../../../domain/preference.errors';
+import { isSupportedCurrency, isSupportedLanguage, isValidTimezone } from '../../../domain/preference/user-preference';
+import type { UserPreference } from '../../../domain/preference/user-preference';
+import { UserPreferenceRepository } from '../../../domain/preference/user-preference.repository';
+import type { UpdateUserPreferenceInput } from './update-user-preference.input';
 
 @Injectable()
 export class UpdateUserPreferenceUseCase {

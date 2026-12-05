@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../../shared/logger/domain/logger.js';
-import { BillingProviderRegistry } from '../../../domain/billing-provider-registry.js';
+import { Logger } from '../../../../../infrastructure/logger/logger';
+import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
 import {
   BillingProviderError,
   type BillingProvider,
   type SubscriptionSnapshot,
   type WebhookNotification,
   type WebhookRequest,
-} from '../../../domain/billing-provider.js';
-import { BillingEventRepository } from '../../../domain/billing-event.repository.js';
-import type { WebhookEventOutcome } from '../../../domain/billing-event.js';
-import { SubscriptionRepository } from '../../../domain/subscription.repository.js';
-import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service.js';
-import { RecordPaymentUseCase } from '../record-payment/record-payment.use-case.js';
+} from '../../../domain/billing-provider';
+import { BillingEventRepository } from '../../../domain/billing-event.repository';
+import type { WebhookEventOutcome } from '../../../domain/billing-event';
+import { SubscriptionRepository } from '../../../domain/subscription.repository';
+import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
+import { RecordPaymentUseCase } from '../record-payment/record-payment.use-case';
 
 const NOT_FOUND = 404;
 

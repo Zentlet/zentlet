@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { KvService } from '../../../../../shared/kv/application/kv.service.js';
-import { FakeLogger } from '../../../infrastructure/fake-logger.js';
-import { InMemoryFeatureRepository } from '../../../infrastructure/feature/in-memory-feature.repository.js';
-import type { Feature } from '../../../domain/feature/feature.js';
-import { SetFeatureFlagUseCase } from './set-feature-flag.use-case.js';
+import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { FakeLogger } from '../../../infrastructure/fake-logger';
+import { InMemoryFeatureRepository } from '../../../infrastructure/feature/in-memory-feature.repository';
+import type { Feature } from '../../../domain/feature/feature';
+import { SetFeatureFlagUseCase } from './set-feature-flag.use-case';
 
 const flag = (slug: string): Feature => ({
   slug,

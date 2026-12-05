@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../shared/prisma/infrastructure/prisma.service.js';
-import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction.errors.js';
-import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository.js';
-import { UpdateTransactionUseCase } from './update-transaction.use-case.js';
+import type { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction.errors';
+import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
+import { UpdateTransactionUseCase } from './update-transaction.use-case';
 
 const USER_ID = 'user-1';
 const OTHER_CATEGORY_ID = 'category-2';

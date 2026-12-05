@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { TransactionListNotFoundError } from '../../../domain/transaction-list.errors.js';
-import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository.js';
-import type { ListTransactionListMembersInput } from './list-transaction-list-members.input.js';
-import type { ListTransactionListMembersOutput } from './list-transaction-list-members.output.js';
+import { TransactionListNotFoundError } from '../../../domain/transaction-list.errors';
+import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository';
+import type { ListTransactionListMembersInput } from './list-transaction-list-members.input';
+import type { ListTransactionListMembersOutput } from './list-transaction-list-members.output';
 
 @Injectable()
 export class ListTransactionListMembersUseCase {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { BudgetLimit } from '../../domain/budget-limit/budget-limit.js';
-import { BudgetLimitRepository } from '../../domain/budget-limit/budget-limit.repository.js';
+import type { BudgetLimit } from '../../domain/budget-limit/budget-limit';
+import { BudgetLimitRepository } from '../../domain/budget-limit/budget-limit.repository';
 
 @Injectable()
 export class InMemoryBudgetLimitRepository extends BudgetLimitRepository {

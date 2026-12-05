@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../shared/prisma/infrastructure/prisma.service.js';
-import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors.js';
-import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository.js';
-import { StartRecurringSeriesUseCase } from './start-recurring-series.use-case.js';
+import type { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
+import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
+import { StartRecurringSeriesUseCase } from './start-recurring-series.use-case';
 
 const USER_ID = 'user-1';
 const CATEGORY_ID = 'category-1';

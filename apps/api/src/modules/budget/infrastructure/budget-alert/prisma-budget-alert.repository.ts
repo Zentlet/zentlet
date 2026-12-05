@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { BudgetAlert, BudgetAlertKind, NewBudgetAlert } from '../../domain/budget-alert/budget-alert.js';
-import { BudgetAlertRepository } from '../../domain/budget-alert/budget-alert.repository.js';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { BudgetAlert, BudgetAlertKind, NewBudgetAlert } from '../../domain/budget-alert/budget-alert';
+import { BudgetAlertRepository } from '../../domain/budget-alert/budget-alert.repository';
 
 const ORDER = [{ kind: 'asc' as const }, { value: 'asc' as const }];
 

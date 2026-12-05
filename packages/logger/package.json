@@ -1,0 +1,42 @@
+{
+  "name": "@repo/logger",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "files": ["dist"],
+  "main": "./dist/es/index.js",
+  "module": "./dist/es/index.js",
+  "types": "./dist/es/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/es/index.d.ts",
+        "default": "./dist/es/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.cts",
+        "default": "./dist/cjs/index.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "bunchee",
+    "dev": "bunchee --watch",
+    "lint": "eslint src/",
+    "check-types": "tsc --noEmit",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "@jest/globals": "30.5.2",
+    "@repo/eslint-config": "workspace:*",
+    "@repo/jest-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@swc/core": "1.16.18",
+    "@swc/jest": "0.2.39",
+    "@types/node": "26.6.5",
+    "bunchee": "7.0.1",
+    "eslint": "10.13.0",
+    "jest": "30.5.2",
+    "typescript": "7.0.2"
+  }
+}

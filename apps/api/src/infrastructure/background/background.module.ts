@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
-import { Logger } from '../logger/domain/logger.js';
-import { InProcessBackgroundRunner } from './infrastructure/in-process-background-runner.js';
-import { BackgroundRunner } from './domain/background-runner.js';
+import { Logger } from '../logger/logger';
+import { InProcessBackgroundRunner } from './in-process-background-runner';
+import { BackgroundRunner } from './background-runner';
 
 @Global()
 @Module({

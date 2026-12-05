@@ -1,9 +1,9 @@
 import type { ZodTypeAny, z } from 'zod';
-import { AiService } from '../../../../../shared/ai/application/ai.service.js';
-import { ObjectGenerator, type GenerateObjectRequest, type GenerateObjectResult } from '../../../../../shared/ai/domain/object-generator.js';
-import { Logger, type LogContext } from '../../../../../shared/logger/domain/logger.js';
-import { WhatsappLedger, type RecordableMovement, type WhatsappCategory } from '../../../domain/whatsapp-ledger/whatsapp-ledger.js';
-import { WhatsappMessenger } from '../../../domain/whatsapp-messenger/whatsapp-messenger.js';
+import { AiService } from '../../../../../infrastructure/ai/ai.service';
+import { ObjectGenerator, type GenerateObjectRequest, type GenerateObjectResult } from '../../../../../infrastructure/ai/object-generator';
+import { Logger, type LogContext } from '../../../../../infrastructure/logger/logger';
+import { WhatsappLedger, type RecordableMovement, type WhatsappCategory } from '../../../domain/whatsapp-ledger/whatsapp-ledger';
+import { WhatsappMessenger } from '../../../domain/whatsapp-messenger/whatsapp-messenger';
 
 export class FakeLogger extends Logger {
   debug(_context: LogContext, _message: string): void {}

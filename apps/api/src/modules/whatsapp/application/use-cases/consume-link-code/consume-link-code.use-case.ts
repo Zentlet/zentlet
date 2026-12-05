@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { hashLinkCode } from '../../../domain/whatsapp-link-code/whatsapp-link-code.js';
-import { WhatsappLinkCodeRepository } from '../../../domain/whatsapp-link-code/whatsapp-link-code.repository.js';
-import { WhatsappLinkRepository } from '../../../domain/whatsapp-link/whatsapp-link.repository.js';
-import type { ConsumeLinkCodeInput } from './consume-link-code.input.js';
+import { hashLinkCode } from '../../../domain/whatsapp-link-code/whatsapp-link-code';
+import { WhatsappLinkCodeRepository } from '../../../domain/whatsapp-link-code/whatsapp-link-code.repository';
+import { WhatsappLinkRepository } from '../../../domain/whatsapp-link/whatsapp-link.repository';
+import type { ConsumeLinkCodeInput } from './consume-link-code.input';
 
 export type ConsumeLinkCodeOutput = { status: 'linked'; userId: string } | { status: 'invalid_or_expired' };
 

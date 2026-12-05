@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { TransactionRepository } from '../../../domain/transaction/transaction.repository.js';
-import type { SummarizeTransactionsInput } from './summarize-transactions.input.js';
-import type { SummarizeTransactionsOutput } from './summarize-transactions.output.js';
+import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
+import type { SummarizeTransactionsInput } from './summarize-transactions.input';
+import type { SummarizeTransactionsOutput } from './summarize-transactions.output';
 
 /**
  * Stable, intentionally minimal surface: the Budget module injects this use

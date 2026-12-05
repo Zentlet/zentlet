@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { ListMembership, TransactionList, TransactionListRole } from '../../domain/transaction-list/transaction-list.js';
-import { TransactionListRepository } from '../../domain/transaction-list/transaction-list.repository.js';
+import type { ListMembership, TransactionList, TransactionListRole } from '../../domain/transaction-list/transaction-list';
+import { TransactionListRepository } from '../../domain/transaction-list/transaction-list.repository';
 
 const CONTRIBUTOR_ROLES: readonly TransactionListRole[] = ['owner', 'editor'];
 

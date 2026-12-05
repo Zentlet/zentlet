@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository.js';
-import { ListPendingInboxTransactionsUseCase } from './list-pending-inbox-transactions.use-case.js';
+import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
+import { ListPendingInboxTransactionsUseCase } from './list-pending-inbox-transactions.use-case';
 
 describe('ListPendingInboxTransactionsUseCase', () => {
   it('lists only the pending candidates owned by the user', async () => {

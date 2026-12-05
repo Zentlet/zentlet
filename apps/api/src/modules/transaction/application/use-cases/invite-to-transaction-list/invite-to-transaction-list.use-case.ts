@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { InviteTokenService } from '../../services/invite-token.service.js';
+import { InviteTokenService } from '../../services/invite-token.service';
 import {
   TransactionListForbiddenError,
   TransactionListNotFoundError,
   TransactionListPrivateError,
-} from '../../../domain/transaction-list.errors.js';
-import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository.js';
-import { INVITE_TTL_MS } from '../../../domain/transaction-list-invite/transaction-list-invite.policy.js';
-import { TransactionListInviteRepository } from '../../../domain/transaction-list-invite/transaction-list-invite.repository.js';
-import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository.js';
-import type { InviteToTransactionListInput } from './invite-to-transaction-list.input.js';
-import type { InviteToTransactionListOutput } from './invite-to-transaction-list.output.js';
+} from '../../../domain/transaction-list.errors';
+import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository';
+import { INVITE_TTL_MS } from '../../../domain/transaction-list-invite/transaction-list-invite.policy';
+import { TransactionListInviteRepository } from '../../../domain/transaction-list-invite/transaction-list-invite.repository';
+import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository';
+import type { InviteToTransactionListInput } from './invite-to-transaction-list.input';
+import type { InviteToTransactionListOutput } from './invite-to-transaction-list.output';
 
 @Injectable()
 export class InviteToTransactionListUseCase {

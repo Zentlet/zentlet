@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { Transaction } from '../../../domain/transaction/transaction.js';
-import { TransactionRepository } from '../../../domain/transaction/transaction.repository.js';
-import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction.errors.js';
-import { ListPlacementService } from '../../services/list-placement.service.js';
-import type { CreateTransactionInput } from './create-transaction.input.js';
-import type { CreateTransactionOutput } from './create-transaction.output.js';
+import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import type { Transaction } from '../../../domain/transaction/transaction';
+import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
+import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction.errors';
+import { ListPlacementService } from '../../services/list-placement.service';
+import type { CreateTransactionInput } from './create-transaction.input';
+import type { CreateTransactionOutput } from './create-transaction.output';
 
 @Injectable()
 export class CreateTransactionUseCase {

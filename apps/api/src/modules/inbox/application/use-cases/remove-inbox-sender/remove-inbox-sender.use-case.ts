@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { fail } from '../../../domain/inbox.errors.js';
-import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository.js';
+import { fail } from '../../../domain/inbox.errors';
+import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository';
 
 @Injectable()
 export class RemoveInboxSenderUseCase {

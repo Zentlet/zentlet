@@ -1,4 +1,4 @@
-import { Logger, type LogContext } from '../../../shared/logger/domain/logger.js';
+import { Logger, type LogContext } from '../../../infrastructure/logger/logger';
 
 export class FakeLogger extends Logger {
   debug(_context: LogContext, _message: string): void {}

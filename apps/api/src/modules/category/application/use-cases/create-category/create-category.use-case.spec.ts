@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryCategoryRepository } from '../../../infrastructure/in-memory-category.repository.js';
-import { CreateCategoryUseCase } from './create-category.use-case.js';
+import { InMemoryCategoryRepository } from '../../../infrastructure/in-memory-category.repository';
+import { CreateCategoryUseCase } from './create-category.use-case';
 
 describe('CreateCategoryUseCase', () => {
   it('creates a category and persists it through the repository', async () => {

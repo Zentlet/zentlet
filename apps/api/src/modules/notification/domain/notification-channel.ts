@@ -1,5 +1,5 @@
-import type { NotificationRecipient } from './notification-delivery/notification-delivery.js';
-import type { Notification } from './notification/notification.js';
+import type { NotificationRecipient } from './notification-delivery/notification-delivery';
+import type { Notification } from './notification/notification';
 
 // Strategy: one implementation per transport (email today). Returns false on
 // a handled send failure so the caller can schedule a retry; throwing is

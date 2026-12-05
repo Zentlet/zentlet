@@ -1,5 +1,5 @@
-import type { PaymentStatus } from './billing.types.js';
-import type { Subscription } from './subscription.js';
+import type { PaymentStatus } from './billing.types';
+import type { Subscription } from './subscription';
 
 export type BillingPayment = {
   id: string;

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { GmailConnection, GmailConnectionData } from '../../domain/gmail-connection/gmail-connection.js';
-import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository.js';
+import type { GmailConnection, GmailConnectionData } from '../../domain/gmail-connection/gmail-connection';
+import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository';
 
 @Injectable()
 export class InMemoryGmailConnectionRepository extends GmailConnectionRepository {

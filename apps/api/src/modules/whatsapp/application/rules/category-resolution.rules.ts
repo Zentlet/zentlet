@@ -1,4 +1,4 @@
-import type { WhatsappCategory } from '../../domain/whatsapp-ledger/whatsapp-ledger.js';
+import type { WhatsappCategory } from '../../domain/whatsapp-ledger/whatsapp-ledger';
 
 function normalize(text: string): string {
   return text

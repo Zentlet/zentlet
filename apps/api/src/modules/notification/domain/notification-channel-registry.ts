@@ -1,4 +1,4 @@
-import type { NotificationChannel } from './notification-channel.js';
+import type { NotificationChannel } from './notification-channel';
 
 // Strategy registry: adding a channel means adding an adapter and
 // registering it here — use-cases never know which channels exist.

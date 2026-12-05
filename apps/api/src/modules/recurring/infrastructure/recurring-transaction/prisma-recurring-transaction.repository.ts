@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import type { RecurringTransaction as RecurringTransactionRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
+import type { RecurringTransaction as RecurringTransactionRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
 import type {
   DueRecurringTransaction,
   OccurrenceDraft,
   RecurringTransaction,
   StartSeriesDraft,
   StartSeriesResult,
-} from '../../domain/recurring-transaction/recurring-transaction.js';
-import { RecurringTransactionRepository } from '../../domain/recurring-transaction/recurring-transaction.repository.js';
+} from '../../domain/recurring-transaction/recurring-transaction';
+import { RecurringTransactionRepository } from '../../domain/recurring-transaction/recurring-transaction.repository';
 
 function toDomain(row: RecurringTransactionRow): RecurringTransaction {
   return {

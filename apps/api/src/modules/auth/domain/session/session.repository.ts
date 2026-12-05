@@ -1,4 +1,4 @@
-import type { Session } from './session.js';
+import type { Session } from './session';
 
 export abstract class SessionRepository {
   abstract create(session: Session): Promise<Session>;

@@ -1,4 +1,4 @@
-import type { InboxSender } from './inbox-sender.js';
+import type { InboxSender } from './inbox-sender';
 
 export abstract class InboxSenderRepository {
   abstract findAll(userId: string): Promise<InboxSender[]>;

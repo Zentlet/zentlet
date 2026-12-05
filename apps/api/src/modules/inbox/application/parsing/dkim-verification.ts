@@ -1,5 +1,5 @@
-import type { EmailHeader } from '../../domain/inbox-transaction/inbox-transaction.js';
-import { senderDomain } from './banks.js';
+import type { EmailHeader } from '../../domain/inbox-transaction/inbox-transaction';
+import { senderDomain } from './banks';
 
 const AUTH_HEADERS = ['authentication-results', 'arc-authentication-results'];
 

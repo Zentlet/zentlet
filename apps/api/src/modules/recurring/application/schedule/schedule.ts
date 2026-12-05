@@ -1,4 +1,4 @@
-import type { RecurrenceFrequency } from '../../domain/recurring-transaction/recurring-transaction.js';
+import type { RecurrenceFrequency } from '../../domain/recurring-transaction/recurring-transaction';
 
 type MonthlyFrequency = Exclude<RecurrenceFrequency, 'WEEKLY'>;
 

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { BillingProvider } from '../domain/billing-provider.js';
+import { BillingProvider } from '../domain/billing-provider';
 
 // Not a *.spec.ts file, so vitest's `**/*.spec.ts` include does not run it as a test.
 export class FakeBillingProvider extends BillingProvider {

@@ -1,4 +1,4 @@
-import type { BillingInterval, PaymentStatus, SubscriptionStatus } from './billing.types.js';
+import type { BillingInterval, PaymentStatus, SubscriptionStatus } from './billing.types';
 
 export type CheckoutInput = {
   subscriptionId: string;

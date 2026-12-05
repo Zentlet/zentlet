@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { NotificationRepository } from '../../../domain/notification/notification.repository.js';
-import type { ListNotificationsInput } from './list-notifications.input.js';
-import type { ListNotificationsOutput } from './list-notifications.output.js';
+import { NotificationRepository } from '../../../domain/notification/notification.repository';
+import type { ListNotificationsInput } from './list-notifications.input';
+import type { ListNotificationsOutput } from './list-notifications.output';
 
 const DEFAULT_LIMIT = 50;
 

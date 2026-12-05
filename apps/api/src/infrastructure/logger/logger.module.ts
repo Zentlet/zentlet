@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
-import { PinoLogger } from './infrastructure/pino-logger.js';
-import { Logger } from './domain/logger.js';
+import { PinoLogger } from './pino-logger';
+import { Logger } from './logger';
 
 @Global()
 @Module({

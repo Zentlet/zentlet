@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ZodTypeAny, z } from 'zod';
-import { Logger } from '../../logger/domain/logger.js';
-import { ObjectGenerator, type GenerateObjectRequest } from '../domain/object-generator.js';
+import { Logger } from '../logger/logger';
+import { ObjectGenerator, type GenerateObjectRequest } from './object-generator';
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 

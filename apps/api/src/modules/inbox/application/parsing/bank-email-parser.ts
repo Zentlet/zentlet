@@ -1,6 +1,6 @@
-import type { EmailMovement } from '../../domain/inbox-transaction/inbox-transaction.js';
-import { findEmailDate } from './email-date.js';
-import { findMoney } from './money.js';
+import type { EmailMovement } from '../../domain/inbox-transaction/inbox-transaction';
+import { findEmailDate } from './email-date';
+import { findMoney } from './money';
 
 const DESCRIPTION_MAX_LENGTH = 200;
 

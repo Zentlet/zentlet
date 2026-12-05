@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidCredentialsError } from '../../../domain/auth.errors.js';
-import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository.js';
-import { InMemorySessionRepository } from '../../../infrastructure/session/in-memory-session.repository.js';
-import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository.js';
-import { NodePasswordHasher } from '../../../infrastructure/password/node-password-hasher.js';
-import { SignUpWithPasswordUseCase } from '../sign-up-with-password/sign-up-with-password.use-case.js';
-import { SignInWithPasswordUseCase } from './sign-in-with-password.use-case.js';
+import { InvalidCredentialsError } from '../../../domain/auth.errors';
+import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
+import { InMemorySessionRepository } from '../../../infrastructure/session/in-memory-session.repository';
+import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
+import { NodePasswordHasher } from '../../../infrastructure/password/node-password-hasher';
+import { SignUpWithPasswordUseCase } from '../sign-up-with-password/sign-up-with-password.use-case';
+import { SignInWithPasswordUseCase } from './sign-in-with-password.use-case';
 
 function buildUseCases() {
   const userRepository = new InMemoryUserRepository();

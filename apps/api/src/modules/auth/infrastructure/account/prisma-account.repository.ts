@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { Account } from '../../domain/account/account.js';
-import { AccountRepository } from '../../domain/account/account.repository.js';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { Account } from '../../domain/account/account';
+import { AccountRepository } from '../../domain/account/account.repository';
 
 const CREDENTIAL_PROVIDER_ID = 'credential';
 

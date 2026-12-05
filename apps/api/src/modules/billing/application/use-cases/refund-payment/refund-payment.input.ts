@@ -1,4 +1,4 @@
-import type { RefundMode } from '../../rules/refund.rules.js';
+import type { RefundMode } from '../../rules/refund.rules';
 
 export type RefundPaymentInput = {
   paymentId: string;

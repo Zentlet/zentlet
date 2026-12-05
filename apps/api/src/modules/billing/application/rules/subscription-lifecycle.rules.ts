@@ -1,4 +1,4 @@
-import type { PaymentStatus, SubscriptionStatus } from '../../domain/billing.types.js';
+import type { PaymentStatus, SubscriptionStatus } from '../../domain/billing.types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

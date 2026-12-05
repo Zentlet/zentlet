@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { GmailClient } from '../../../domain/gmail-client.js';
+import { GmailClient } from '../../../domain/gmail-client';
 
 const STATE_BYTES = 24;
 

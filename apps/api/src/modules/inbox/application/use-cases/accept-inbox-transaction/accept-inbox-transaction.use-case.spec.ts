@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository.js';
-import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository.js';
-import { InMemoryMerchantRuleRepository } from '../../../infrastructure/merchant-rule/in-memory-merchant-rule.repository.js';
-import { AcceptInboxTransactionUseCase } from './accept-inbox-transaction.use-case.js';
+import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
+import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
+import { InMemoryMerchantRuleRepository } from '../../../infrastructure/merchant-rule/in-memory-merchant-rule.repository';
+import { AcceptInboxTransactionUseCase } from './accept-inbox-transaction.use-case';
 
 const USER = 'user-1';
 const input = { description: 'Almuerzo', amount: 14.5, type: 'expense' as const, categoryId: 'food', transactionDate: '2026-09-24' };

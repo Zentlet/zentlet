@@ -6,8 +6,8 @@ import type {
   InboxTransaction,
   MatchableCategory,
   NewInboxTransaction,
-} from '../../domain/inbox-transaction/inbox-transaction.js';
-import { InboxTransactionRepository } from '../../domain/inbox-transaction/inbox-transaction.repository.js';
+} from '../../domain/inbox-transaction/inbox-transaction';
+import { InboxTransactionRepository } from '../../domain/inbox-transaction/inbox-transaction.repository';
 
 const MAX_PENDING = 100;
 

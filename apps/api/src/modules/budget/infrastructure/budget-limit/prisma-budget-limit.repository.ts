@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { BudgetLimit } from '../../domain/budget-limit/budget-limit.js';
-import { BudgetLimitRepository } from '../../domain/budget-limit/budget-limit.repository.js';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { BudgetLimit } from '../../domain/budget-limit/budget-limit';
+import { BudgetLimitRepository } from '../../domain/budget-limit/budget-limit.repository';
 
 @Injectable()
 export class PrismaBudgetLimitRepository extends BudgetLimitRepository {

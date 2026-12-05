@@ -1,5 +1,5 @@
-import { BillingProviderError, type CheckoutInput, type PaymentSnapshot, type SubscriptionSnapshot } from '../../domain/billing-provider.js';
-import type { PaymentStatus, SubscriptionStatus } from '../../domain/billing.types.js';
+import { BillingProviderError, type CheckoutInput, type PaymentSnapshot, type SubscriptionSnapshot } from '../../domain/billing-provider';
+import type { PaymentStatus, SubscriptionStatus } from '../../domain/billing.types';
 
 const MIN_START_OFFSET_MS = 60_000;
 

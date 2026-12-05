@@ -1,4 +1,4 @@
-import type { Budget } from './budget.js';
+import type { Budget } from './budget';
 
 export abstract class BudgetRepository {
   abstract create(budget: Budget): Promise<Budget | 'id_taken' | 'duplicate_budget'>;

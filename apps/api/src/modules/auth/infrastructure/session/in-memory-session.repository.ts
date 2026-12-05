@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Session } from '../../domain/session/session.js';
-import { SessionRepository } from '../../domain/session/session.repository.js';
+import type { Session } from '../../domain/session/session';
+import { SessionRepository } from '../../domain/session/session.repository';
 
 @Injectable()
 export class InMemorySessionRepository extends SessionRepository {

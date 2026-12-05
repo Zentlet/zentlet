@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { UserCalendar } from '../domain/user-calendar.js';
+import { UserCalendar } from '../domain/user-calendar';
 
 // apps/web backs this with the preference module's timezone-aware use case.
 // This module intentionally has no dependency on preference, so it defaults

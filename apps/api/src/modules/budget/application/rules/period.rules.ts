@@ -1,4 +1,4 @@
-import type { BudgetKind, BudgetPeriodUnit } from '../../domain/budget/budget.js';
+import type { BudgetKind, BudgetPeriodUnit } from '../../domain/budget/budget';
 
 export type PeriodRange = { from: string; to: string };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_OCCURRENCES_PER_RUN, dueDatesThrough, nextOccurrenceAfter, occurrenceDate } from './schedule.js';
+import { MAX_OCCURRENCES_PER_RUN, dueDatesThrough, nextOccurrenceAfter, occurrenceDate } from './schedule';
 
 const d = (isoDate: string) => new Date(`${isoDate}T00:00:00.000Z`);
 const iso = (date: Date) => date.toISOString().slice(0, 10);

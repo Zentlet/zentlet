@@ -1,4 +1,4 @@
-import type { MovementType } from '../whatsapp-link/whatsapp-link.js';
+import type { MovementType } from '../whatsapp-link/whatsapp-link';
 
 export type WhatsappCategory = {
   id: string;

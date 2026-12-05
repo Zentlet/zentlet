@@ -1,5 +1,5 @@
 import pino, { type DestinationStream, type LevelWithSilent } from 'pino';
-import { Logger, type LogContext } from '../domain/logger.js';
+import { Logger, type LogContext } from './logger';
 
 const REDACT_PATHS = [
   'password',

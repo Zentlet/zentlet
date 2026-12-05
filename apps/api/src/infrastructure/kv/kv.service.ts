@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Logger } from '../../logger/domain/logger.js';
-import { KeyValueStore } from '../domain/key-value-store.js';
+import { Logger } from '../logger/logger';
+import { KeyValueStore } from './key-value-store';
 
 const COOLDOWN_MS = 30_000;
 

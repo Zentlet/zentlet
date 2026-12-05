@@ -1,5 +1,5 @@
-import type { InboundEmail } from '../../domain/inbox-transaction/inbox-transaction.js';
-import type { EmailVerification } from '../../domain/email-inbox/email-inbox.js';
+import type { InboundEmail } from '../../domain/inbox-transaction/inbox-transaction';
+import type { EmailVerification } from '../../domain/email-inbox/email-inbox';
 
 const GMAIL_FORWARDING = 'forwarding-noreply@google.com';
 const CODE = /#?(\d{6,12})/;

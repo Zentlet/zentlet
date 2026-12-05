@@ -1,5 +1,5 @@
-import type { SenderRule, SenderVerdict } from '../../domain/inbox-sender/inbox-sender.js';
-import { knownBankFor, senderDomain } from './banks.js';
+import type { SenderRule, SenderVerdict } from '../../domain/inbox-sender/inbox-sender';
+import { knownBankFor, senderDomain } from './banks';
 
 const ADDRESS = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 const AUTO_BLOCK_DISMISSALS = 3;

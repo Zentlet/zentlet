@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
-import { AiService } from './application/ai.service.js';
-import { ObjectGenerator } from './domain/object-generator.js';
-import { GoogleObjectGenerator } from './infrastructure/google-object-generator.js';
+import { AiService } from './ai.service';
+import { ObjectGenerator } from './object-generator';
+import { GoogleObjectGenerator } from './google-object-generator';
 
 const PROVIDERS: Record<string, () => ObjectGenerator | null> = {
   google: () =>

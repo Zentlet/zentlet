@@ -1,4 +1,4 @@
-import type { Conversation, WhatsappLink } from './whatsapp-link.js';
+import type { Conversation, WhatsappLink } from './whatsapp-link';
 
 export abstract class WhatsappLinkRepository {
   abstract findByUserId(userId: string): Promise<WhatsappLink | null>;

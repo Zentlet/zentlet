@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { TransactionListInvite as TransactionListInviteRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
+import type { TransactionListInvite as TransactionListInviteRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
 import type {
   NewTransactionListInvite,
   StoredTransactionListInvite,
   TransactionListInvite,
-} from '../../domain/transaction-list-invite/transaction-list-invite.js';
-import { TransactionListInviteRepository } from '../../domain/transaction-list-invite/transaction-list-invite.repository.js';
+} from '../../domain/transaction-list-invite/transaction-list-invite';
+import { TransactionListInviteRepository } from '../../domain/transaction-list-invite/transaction-list-invite.repository';
 
 function toDomain(row: TransactionListInviteRow): TransactionListInvite {
   return {

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { BudgetRepository } from '../../../domain/budget/budget.repository.js';
-import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository.js';
-import { BudgetNotFoundError, InvalidPeriodStartError, LimitBeforeStartDateError, SinglePeriodLimitError } from '../../../domain/budget.errors.js';
-import { isPeriodStart, toISODate } from '../../rules/period.rules.js';
-import type { SetBudgetLimitInput } from './set-budget-limit.input.js';
-import type { SetBudgetLimitOutput } from './set-budget-limit.output.js';
+import { BudgetRepository } from '../../../domain/budget/budget.repository';
+import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
+import { BudgetNotFoundError, InvalidPeriodStartError, LimitBeforeStartDateError, SinglePeriodLimitError } from '../../../domain/budget.errors';
+import { isPeriodStart, toISODate } from '../../rules/period.rules';
+import type { SetBudgetLimitInput } from './set-budget-limit.input';
+import type { SetBudgetLimitOutput } from './set-budget-limit.output';
 
 @Injectable()
 export class SetBudgetLimitUseCase {

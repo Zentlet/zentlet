@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryTransactionListRepository } from '../../infrastructure/transaction-list/in-memory-transaction-list.repository.js';
-import { ListPlacementService } from './list-placement.service.js';
+import { InMemoryTransactionListRepository } from '../../infrastructure/transaction-list/in-memory-transaction-list.repository';
+import { ListPlacementService } from './list-placement.service';
 
 const USER_ID = 'user-1';
 

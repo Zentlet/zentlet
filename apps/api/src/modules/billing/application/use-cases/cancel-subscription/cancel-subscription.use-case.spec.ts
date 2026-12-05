@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryBillingEventRepository } from '../../../infrastructure/in-memory-billing-event.repository.js';
-import { InMemoryBillingPaymentRepository } from '../../../infrastructure/in-memory-billing-payment.repository.js';
-import { InMemorySubscriptionRepository } from '../../../infrastructure/in-memory-subscription.repository.js';
-import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service.js';
-import { FakeBillingProvider } from '../../../infrastructure/fake-billing-provider.js';
-import { FakeBillingProviderRegistry } from '../../../infrastructure/fake-billing-provider-registry.js';
-import { CancelSubscriptionUseCase } from './cancel-subscription.use-case.js';
+import { InMemoryBillingEventRepository } from '../../../infrastructure/in-memory-billing-event.repository';
+import { InMemoryBillingPaymentRepository } from '../../../infrastructure/in-memory-billing-payment.repository';
+import { InMemorySubscriptionRepository } from '../../../infrastructure/in-memory-subscription.repository';
+import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
+import { FakeBillingProvider } from '../../../infrastructure/fake-billing-provider';
+import { FakeBillingProviderRegistry } from '../../../infrastructure/fake-billing-provider-registry';
+import { CancelSubscriptionUseCase } from './cancel-subscription.use-case';
 
 describe('CancelSubscriptionUseCase', () => {
   let subscriptionRepository: InMemorySubscriptionRepository;

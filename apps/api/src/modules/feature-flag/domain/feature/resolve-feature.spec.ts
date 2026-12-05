@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { FlagDefinition } from './feature.js';
-import { isValidRollout, resolveFeatureFlag, rolloutBucket, usageCutoff } from './resolve-feature.js';
+import type { FlagDefinition } from './feature';
+import { isValidRollout, resolveFeatureFlag, rolloutBucket, usageCutoff } from './resolve-feature';
 
 const definition = (slug: string, enabled: boolean, rollout = 100): FlagDefinition => ({ slug, enabled, rollout });
 

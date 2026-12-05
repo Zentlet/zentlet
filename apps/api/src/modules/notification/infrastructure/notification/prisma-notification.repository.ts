@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { CreateNotificationInput, Notification } from '../../domain/notification/notification.js';
-import { NotificationRepository } from '../../domain/notification/notification.repository.js';
-import { isUniqueViolation } from './db-errors.js';
-import { toNotification } from './notification.mapper.js';
+import type { Prisma } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { CreateNotificationInput, Notification } from '../../domain/notification/notification';
+import { NotificationRepository } from '../../domain/notification/notification.repository';
+import { isUniqueViolation } from './db-errors';
+import { toNotification } from './notification.mapper';
 
 @Injectable()
 export class PrismaNotificationRepository extends NotificationRepository {

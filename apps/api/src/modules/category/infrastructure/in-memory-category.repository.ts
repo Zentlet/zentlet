@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Category } from '../domain/category.js';
-import { CategoryRepository } from '../domain/category.repository.js';
+import type { Category } from '../domain/category';
+import { CategoryRepository } from '../domain/category.repository';
 
 @Injectable()
 export class InMemoryCategoryRepository extends CategoryRepository {

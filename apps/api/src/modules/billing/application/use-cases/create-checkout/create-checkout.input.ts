@@ -1,4 +1,4 @@
-import type { BillingInterval } from '../../../domain/billing.types.js';
+import type { BillingInterval } from '../../../domain/billing.types';
 
 export type CreateCheckoutInput = {
   userId: string;

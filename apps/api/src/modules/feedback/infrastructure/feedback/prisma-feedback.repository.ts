@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { Feedback as FeedbackRow, Prisma } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { Feedback, FeedbackContext, FeedbackStatus, FeedbackType } from '../../domain/feedback/feedback.js';
-import { FeedbackRepository } from '../../domain/feedback/feedback.repository.js';
+import type { Feedback as FeedbackRow, Prisma } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { Feedback, FeedbackContext, FeedbackStatus, FeedbackType } from '../../domain/feedback/feedback';
+import { FeedbackRepository } from '../../domain/feedback/feedback.repository';
 
 function toDomain(row: FeedbackRow): Feedback {
   return {

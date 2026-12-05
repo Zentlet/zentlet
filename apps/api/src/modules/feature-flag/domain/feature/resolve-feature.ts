@@ -1,4 +1,4 @@
-import type { FlagDefinition } from './feature.js';
+import type { FlagDefinition } from './feature';
 
 const BUCKETS = 100;
 const FNV_OFFSET = 0x811c9dc5;

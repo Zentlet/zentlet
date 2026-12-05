@@ -1,4 +1,4 @@
-import type { Feature, FeatureChanges } from './feature.js';
+import type { Feature, FeatureChanges } from './feature';
 
 export abstract class FeatureRepository {
   abstract findAll(): Promise<Feature[]>;

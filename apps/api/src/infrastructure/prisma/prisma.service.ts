@@ -1,7 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { PrismaClient } from '../../../generated/prisma/client.js';
-import { Logger } from '../../logger/domain/logger.js';
+import { PrismaClient } from '@repo/database';
+import { Logger } from '../logger/logger';
 
 const SLOW_QUERY_MS = 500;
 

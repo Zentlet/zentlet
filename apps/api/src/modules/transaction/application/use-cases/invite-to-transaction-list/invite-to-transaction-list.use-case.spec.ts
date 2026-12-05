@@ -3,13 +3,13 @@ import {
   TransactionListForbiddenError,
   TransactionListNotFoundError,
   TransactionListPrivateError,
-} from '../../../domain/transaction-list.errors.js';
-import type { TransactionList } from '../../../domain/transaction-list/transaction-list.js';
-import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository.js';
-import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository.js';
-import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository.js';
-import { InviteTokenService } from '../../services/invite-token.service.js';
-import { InviteToTransactionListUseCase } from './invite-to-transaction-list.use-case.js';
+} from '../../../domain/transaction-list.errors';
+import type { TransactionList } from '../../../domain/transaction-list/transaction-list';
+import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
+import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository';
+import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
+import { InviteTokenService } from '../../services/invite-token.service';
+import { InviteToTransactionListUseCase } from './invite-to-transaction-list.use-case';
 
 const OWNER_ID = 'owner-1';
 const LIST_ID = 'list-1';

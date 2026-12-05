@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Feedback } from '../../domain/feedback/feedback.js';
-import { FeedbackRepository } from '../../domain/feedback/feedback.repository.js';
+import type { Feedback } from '../../domain/feedback/feedback';
+import { FeedbackRepository } from '../../domain/feedback/feedback.repository';
 
 @Injectable()
 export class InMemoryFeedbackRepository extends FeedbackRepository {

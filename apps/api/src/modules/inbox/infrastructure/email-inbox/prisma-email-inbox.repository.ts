@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { EmailInbox as EmailInboxRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { EmailInbox, EmailVerification } from '../../domain/email-inbox/email-inbox.js';
-import { EmailInboxRepository } from '../../domain/email-inbox/email-inbox.repository.js';
-import { isUniqueViolation } from '../db-errors.js';
+import type { EmailInbox as EmailInboxRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { EmailInbox, EmailVerification } from '../../domain/email-inbox/email-inbox';
+import { EmailInboxRepository } from '../../domain/email-inbox/email-inbox.repository';
+import { isUniqueViolation } from '../db-errors';
 
 function toDomain(row: EmailInboxRow): EmailInbox {
   return {

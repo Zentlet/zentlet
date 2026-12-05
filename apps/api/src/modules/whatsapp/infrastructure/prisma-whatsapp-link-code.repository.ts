@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../shared/prisma/infrastructure/prisma.service.js';
-import { WhatsappLinkCodeRepository } from '../domain/whatsapp-link-code/whatsapp-link-code.repository.js';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { WhatsappLinkCodeRepository } from '../domain/whatsapp-link-code/whatsapp-link-code.repository';
 
 @Injectable()
 export class PrismaWhatsappLinkCodeRepository extends WhatsappLinkCodeRepository {

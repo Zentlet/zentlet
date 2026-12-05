@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../shared/logger/domain/logger.js';
-import type { GmailConnection } from '../../domain/gmail-connection/gmail-connection.js';
-import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository.js';
-import { GmailClient } from '../../domain/gmail-client.js';
-import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository.js';
-import type { SenderVerdict } from '../../domain/inbox-sender/inbox-sender.js';
-import { fromGmailMessage, gmailHeader, isIncomingMessage } from '../parsing/gmail-message.js';
-import { normalizeAddress, senderVerdict } from '../parsing/sender.js';
-import { EmailIngestionService } from './email-ingestion.service.js';
-import { GmailAccessService } from './gmail-access.service.js';
+import { Logger } from '../../../../infrastructure/logger/logger';
+import type { GmailConnection } from '../../domain/gmail-connection/gmail-connection';
+import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository';
+import { GmailClient } from '../../domain/gmail-client';
+import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository';
+import type { SenderVerdict } from '../../domain/inbox-sender/inbox-sender';
+import { fromGmailMessage, gmailHeader, isIncomingMessage } from '../parsing/gmail-message';
+import { normalizeAddress, senderVerdict } from '../parsing/sender';
+import { EmailIngestionService } from './email-ingestion.service';
+import { GmailAccessService } from './gmail-access.service';
 
 export type GmailSyncOutcome = 'synced' | 'reset' | 'revoked' | 'not_allowed';
 

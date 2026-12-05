@@ -4,9 +4,9 @@ import {
   InvalidCurrencyError,
   InvalidLanguageError,
   InvalidTimezoneError,
-} from '../../../domain/preference.errors.js';
-import { InMemoryUserPreferenceRepository } from '../../../infrastructure/preference/in-memory-user-preference.repository.js';
-import { UpdateUserPreferenceUseCase } from './update-user-preference.use-case.js';
+} from '../../../domain/preference.errors';
+import { InMemoryUserPreferenceRepository } from '../../../infrastructure/preference/in-memory-user-preference.repository';
+import { UpdateUserPreferenceUseCase } from './update-user-preference.use-case';
 
 describe('UpdateUserPreferenceUseCase', () => {
   it('creates the row with the documented defaults, overriding only the given field', async () => {

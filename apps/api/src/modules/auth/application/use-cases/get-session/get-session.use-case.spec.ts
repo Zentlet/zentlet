@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InMemorySessionRepository } from '../../../infrastructure/session/in-memory-session.repository.js';
-import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository.js';
-import { GetSessionUseCase } from './get-session.use-case.js';
+import { InMemorySessionRepository } from '../../../infrastructure/session/in-memory-session.repository';
+import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
+import { GetSessionUseCase } from './get-session.use-case';
 
 const BASE_USER = {
   id: 'user-1',

@@ -1,4 +1,4 @@
-import type { DeliveryOutcome } from '../../domain/notification-delivery/notification-delivery.js';
+import type { DeliveryOutcome } from '../../domain/notification-delivery/notification-delivery';
 
 const MINUTE_MS = 60_000;
 const BASE_DELAY_MS = 5 * MINUTE_MS;

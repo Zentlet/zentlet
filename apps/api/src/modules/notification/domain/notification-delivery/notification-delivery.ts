@@ -1,4 +1,4 @@
-import type { Notification } from '../notification/notification.js';
+import type { Notification } from '../notification/notification';
 
 export type DeliveryStatus = 'pending' | 'sent' | 'failed';
 

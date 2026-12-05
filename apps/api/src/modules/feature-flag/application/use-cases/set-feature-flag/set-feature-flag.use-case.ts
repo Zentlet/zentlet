@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { KvService } from '../../../../../shared/kv/application/kv.service.js';
-import { FeatureRepository } from '../../../domain/feature/feature.repository.js';
-import { fail } from '../../../domain/feature-flag.errors.js';
-import { isValidRollout } from '../../../domain/feature/resolve-feature.js';
-import { DEFINITIONS_KEY, usageMarkKey } from '../../feature-flag-cache.keys.js';
-import type { SetFeatureFlagInput } from './set-feature-flag.input.js';
-import type { SetFeatureFlagOutput } from './set-feature-flag.output.js';
+import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { FeatureRepository } from '../../../domain/feature/feature.repository';
+import { fail } from '../../../domain/feature-flag.errors';
+import { isValidRollout } from '../../../domain/feature/resolve-feature';
+import { DEFINITIONS_KEY, usageMarkKey } from '../../feature-flag-cache.keys';
+import type { SetFeatureFlagInput } from './set-feature-flag.input';
+import type { SetFeatureFlagOutput } from './set-feature-flag.output';
 
 @Injectable()
 export class SetFeatureFlagUseCase {

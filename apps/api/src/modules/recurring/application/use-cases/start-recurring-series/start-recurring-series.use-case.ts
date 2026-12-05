@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../../shared/prisma/infrastructure/prisma.service.js';
-import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository.js';
-import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors.js';
-import { nextOccurrenceAfter, toUtcDateOnly } from '../../schedule/schedule.js';
-import type { StartRecurringSeriesInput } from './start-recurring-series.input.js';
-import type { StartRecurringSeriesOutput } from './start-recurring-series.output.js';
+import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
+import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
+import { nextOccurrenceAfter, toUtcDateOnly } from '../../schedule/schedule';
+import type { StartRecurringSeriesInput } from './start-recurring-series.input';
+import type { StartRecurringSeriesOutput } from './start-recurring-series.output';
 
 @Injectable()
 export class StartRecurringSeriesUseCase {

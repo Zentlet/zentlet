@@ -5,7 +5,7 @@ import type {
   InboxTransaction,
   MatchableCategory,
   NewInboxTransaction,
-} from './inbox-transaction.js';
+} from './inbox-transaction';
 
 export abstract class InboxTransactionRepository {
   abstract findPending(userId: string): Promise<InboxTransaction[]>;

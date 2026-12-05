@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { isLive } from '../application/rules/subscription-lifecycle.rules.js';
+import { isLive } from '../application/rules/subscription-lifecycle.rules';
 import type {
   Cancellation,
   DueSubscriptionsQuery,
   NewSubscription,
   ProviderState,
   Subscription,
-} from '../domain/subscription.js';
-import { SubscriptionRepository } from '../domain/subscription.repository.js';
+} from '../domain/subscription';
+import { SubscriptionRepository } from '../domain/subscription.repository';
 
 @Injectable()
 export class InMemorySubscriptionRepository extends SubscriptionRepository {

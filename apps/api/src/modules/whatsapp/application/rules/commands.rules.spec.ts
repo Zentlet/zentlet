@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isUnlinkCommand, parseLinkCommand } from './commands.rules.js';
+import { isUnlinkCommand, parseLinkCommand } from './commands.rules';
 
 describe('parseLinkCommand', () => {
   it('extracts the code from a link command in any supported language', () => {

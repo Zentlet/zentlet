@@ -4,7 +4,7 @@ import {
   FeedbackContextFieldTooLongError,
   FeedbackMessageTooLongError,
   InvalidFeedbackTypeError,
-} from '../../../domain/feedback.errors.js';
+} from '../../../domain/feedback.errors';
 import {
   FEEDBACK_CONTEXT_LIMITS,
   FEEDBACK_MESSAGE_MAX_LENGTH,
@@ -12,10 +12,10 @@ import {
   type Feedback,
   type FeedbackContext,
   type FeedbackType,
-} from '../../../domain/feedback/feedback.js';
-import { FeedbackRepository } from '../../../domain/feedback/feedback.repository.js';
-import type { SubmitFeedbackContextInput, SubmitFeedbackInput } from './submit-feedback.input.js';
-import type { SubmitFeedbackOutput } from './submit-feedback.output.js';
+} from '../../../domain/feedback/feedback';
+import { FeedbackRepository } from '../../../domain/feedback/feedback.repository';
+import type { SubmitFeedbackContextInput, SubmitFeedbackInput } from './submit-feedback.input';
+import type { SubmitFeedbackOutput } from './submit-feedback.output';
 
 const DEFAULT_FEEDBACK_TYPE: FeedbackType = 'comment';
 

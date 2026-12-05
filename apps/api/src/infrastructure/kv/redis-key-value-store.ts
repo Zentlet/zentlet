@@ -1,5 +1,5 @@
 import { Redis } from 'ioredis';
-import { KeyValueStore } from '../domain/key-value-store.js';
+import { KeyValueStore } from './key-value-store';
 
 const CONNECT_TIMEOUT_MS = 1_000;
 const COMMAND_TIMEOUT_MS = 500;

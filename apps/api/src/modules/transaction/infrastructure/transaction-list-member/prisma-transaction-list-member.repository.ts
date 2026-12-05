@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { TransactionListMember as TransactionListMemberRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { TransactionListRole } from '../../domain/transaction-list/transaction-list.js';
-import type { TransactionListMember } from '../../domain/transaction-list-member/transaction-list-member.js';
-import { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository.js';
+import type { TransactionListMember as TransactionListMemberRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { TransactionListRole } from '../../domain/transaction-list/transaction-list';
+import type { TransactionListMember } from '../../domain/transaction-list-member/transaction-list-member';
+import { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository';
 
 function toDomain(row: TransactionListMemberRow): TransactionListMember {
   return {

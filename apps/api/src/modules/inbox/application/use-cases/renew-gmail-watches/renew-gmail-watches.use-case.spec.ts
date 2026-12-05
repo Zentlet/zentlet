@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import type { GmailConnectionData } from '../../../domain/gmail-connection/gmail-connection.js';
-import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository.js';
-import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository.js';
-import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository.js';
-import { InMemoryMerchantRuleRepository } from '../../../infrastructure/merchant-rule/in-memory-merchant-rule.repository.js';
-import { FakeUserCalendar } from '../../../infrastructure/fake-user-calendar.js';
-import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client.js';
-import { FakeTokenCipher } from '../../../infrastructure/fake-token-cipher.js';
-import { createFakeLogger } from '../../../infrastructure/fake-logger.js';
-import { EmailIngestionService } from '../../services/email-ingestion.service.js';
-import { GmailAccessService } from '../../services/gmail-access.service.js';
-import { GmailSyncService } from '../../services/gmail-sync.service.js';
-import { RenewGmailWatchesUseCase } from './renew-gmail-watches.use-case.js';
+import type { GmailConnectionData } from '../../../domain/gmail-connection/gmail-connection';
+import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
+import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
+import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
+import { InMemoryMerchantRuleRepository } from '../../../infrastructure/merchant-rule/in-memory-merchant-rule.repository';
+import { FakeUserCalendar } from '../../../infrastructure/fake-user-calendar';
+import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
+import { FakeTokenCipher } from '../../../infrastructure/fake-token-cipher';
+import { createFakeLogger } from '../../../infrastructure/fake-logger';
+import { EmailIngestionService } from '../../services/email-ingestion.service';
+import { GmailAccessService } from '../../services/gmail-access.service';
+import { GmailSyncService } from '../../services/gmail-sync.service';
+import { RenewGmailWatchesUseCase } from './renew-gmail-watches.use-case';
 
 const connectionData = (email: string): GmailConnectionData => ({ email, sealedRefreshToken: 'sealed', status: 'active', historyId: BigInt(1000), watchExpiresAt: new Date('2026-10-23') });
 

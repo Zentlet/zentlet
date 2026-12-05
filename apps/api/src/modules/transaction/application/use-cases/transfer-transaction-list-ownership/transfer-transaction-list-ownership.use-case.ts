@@ -3,9 +3,9 @@ import {
   TransactionListForbiddenError,
   TransactionListMembershipNotFoundError,
   TransactionListNotFoundError,
-} from '../../../domain/transaction-list.errors.js';
-import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository.js';
-import type { TransferTransactionListOwnershipInput } from './transfer-transaction-list-ownership.input.js';
+} from '../../../domain/transaction-list.errors';
+import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository';
+import type { TransferTransactionListOwnershipInput } from './transfer-transaction-list-ownership.input';
 
 @Injectable()
 export class TransferTransactionListOwnershipUseCase {

@@ -1,4 +1,4 @@
-import type { MatchableCategory } from '../../domain/inbox-transaction/inbox-transaction.js';
+import type { MatchableCategory } from '../../domain/inbox-transaction/inbox-transaction';
 
 // Self-contained port of the transaction module's deterministic keyword
 // matcher (apps/web `features/transaction/lib/parse-description.ts`), kept

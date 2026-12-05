@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { TokenCipher } from '../domain/token-cipher.js';
+import { TokenCipher } from '../domain/token-cipher';
 
 // AES-256-GCM for secrets stored in the database, such as Gmail OAuth refresh
 // tokens. The key is derived from TOKEN_ENCRYPTION_KEY; without it nothing is

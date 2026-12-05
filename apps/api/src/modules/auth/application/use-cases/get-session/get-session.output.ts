@@ -1,5 +1,5 @@
-import type { Session } from '../../../domain/session/session.js';
-import type { User } from '../../../domain/user/user.js';
+import type { Session } from '../../../domain/session/session';
+import type { User } from '../../../domain/user/user';
 
 export type GetSessionOutput = {
   user: User;

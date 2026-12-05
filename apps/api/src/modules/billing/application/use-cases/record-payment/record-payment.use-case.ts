@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { BillingProviderRegistry } from '../../../domain/billing-provider-registry.js';
-import type { PaymentSnapshot } from '../../../domain/billing-provider.js';
-import { BillingPaymentRepository } from '../../../domain/billing-payment.repository.js';
-import type { PaymentStatus } from '../../../domain/billing.types.js';
-import { SubscriptionRepository } from '../../../domain/subscription.repository.js';
-import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service.js';
+import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
+import type { PaymentSnapshot } from '../../../domain/billing-provider';
+import { BillingPaymentRepository } from '../../../domain/billing-payment.repository';
+import type { PaymentStatus } from '../../../domain/billing.types';
+import { SubscriptionRepository } from '../../../domain/subscription.repository';
+import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
 
 const LOCAL_REFUND_STATUSES: PaymentStatus[] = ['refunded', 'partially_refunded'];
 

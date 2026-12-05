@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Budget } from '../../domain/budget/budget.js';
-import { BudgetRepository } from '../../domain/budget/budget.repository.js';
+import type { Budget } from '../../domain/budget/budget';
+import { BudgetRepository } from '../../domain/budget/budget.repository';
 
 @Injectable()
 export class InMemoryBudgetRepository extends BudgetRepository {

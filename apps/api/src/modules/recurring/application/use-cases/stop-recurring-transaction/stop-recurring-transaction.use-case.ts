@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository.js';
-import { RecurringTransactionNotFoundError } from '../../../domain/recurring.errors.js';
-import type { StopRecurringTransactionInput } from './stop-recurring-transaction.input.js';
+import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
+import { RecurringTransactionNotFoundError } from '../../../domain/recurring.errors';
+import type { StopRecurringTransactionInput } from './stop-recurring-transaction.input';
 
 @Injectable()
 export class StopRecurringTransactionUseCase {

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../shared/prisma/infrastructure/prisma.service.js';
-import { BudgetIdTakenError, CategoryNotOwnedError, DuplicateBudgetError, TransactionListNotOwnedError } from '../../../domain/budget.errors.js';
-import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository.js';
-import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository.js';
-import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository.js';
-import { CreateBudgetUseCase } from './create-budget.use-case.js';
+import type { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import { BudgetIdTakenError, CategoryNotOwnedError, DuplicateBudgetError, TransactionListNotOwnedError } from '../../../domain/budget.errors';
+import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository';
+import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
+import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
+import { CreateBudgetUseCase } from './create-budget.use-case';
 
 const USER_ID = 'user-1';
 const CATEGORY_ID = 'category-1';

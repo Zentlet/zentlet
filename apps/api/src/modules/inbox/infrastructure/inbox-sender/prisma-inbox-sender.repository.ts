@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { InboxSender as InboxSenderRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { InboxSender } from '../../domain/inbox-sender/inbox-sender.js';
-import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository.js';
+import type { InboxSender as InboxSenderRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { InboxSender } from '../../domain/inbox-sender/inbox-sender';
+import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository';
 
 function toDomain(row: InboxSenderRow): InboxSender {
   return {

@@ -1,4 +1,4 @@
-import type { User } from './user.js';
+import type { User } from './user';
 
 export abstract class UserRepository {
   abstract findById(id: string): Promise<User | null>;

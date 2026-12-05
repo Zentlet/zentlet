@@ -1,7 +1,7 @@
 import type {
   RecurrenceFrequency,
   RecurringTransactionType,
-} from '../../../domain/recurring-transaction/recurring-transaction.js';
+} from '../../../domain/recurring-transaction/recurring-transaction';
 
 export type StartRecurringSeriesInput = {
   id?: string;

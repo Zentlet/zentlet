@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { MerchantRule } from '../../domain/merchant-rule/merchant-rule.js';
-import { MerchantRuleRepository } from '../../domain/merchant-rule/merchant-rule.repository.js';
+import type { MerchantRule } from '../../domain/merchant-rule/merchant-rule';
+import { MerchantRuleRepository } from '../../domain/merchant-rule/merchant-rule.repository';
 
 @Injectable()
 export class InMemoryMerchantRuleRepository extends MerchantRuleRepository {

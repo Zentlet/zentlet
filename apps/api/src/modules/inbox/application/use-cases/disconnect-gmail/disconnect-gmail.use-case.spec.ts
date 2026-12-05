@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { GmailConnectionData } from '../../../domain/gmail-connection/gmail-connection.js';
-import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository.js';
-import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client.js';
-import { FakeTokenCipher } from '../../../infrastructure/fake-token-cipher.js';
-import { createFakeLogger } from '../../../infrastructure/fake-logger.js';
-import { GmailAccessService } from '../../services/gmail-access.service.js';
-import { DisconnectGmailUseCase } from './disconnect-gmail.use-case.js';
+import type { GmailConnectionData } from '../../../domain/gmail-connection/gmail-connection';
+import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
+import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
+import { FakeTokenCipher } from '../../../infrastructure/fake-token-cipher';
+import { createFakeLogger } from '../../../infrastructure/fake-logger';
+import { GmailAccessService } from '../../services/gmail-access.service';
+import { DisconnectGmailUseCase } from './disconnect-gmail.use-case';
 
 const USER = 'user-1';
 const connectionData: GmailConnectionData = { email: 'cesar@gmail.com', sealedRefreshToken: 'sealed', status: 'active', historyId: BigInt(1000), watchExpiresAt: new Date('2026-10-23') };

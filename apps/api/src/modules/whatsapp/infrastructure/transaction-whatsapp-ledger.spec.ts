@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Logger } from '../../../shared/logger/domain/logger.js';
-import type { Category } from '../../category/domain/category.js';
-import type { CreateTransactionInput } from '../../transaction/application/use-cases/create-transaction/create-transaction.input.js';
-import type { CreateTransactionOutput } from '../../transaction/application/use-cases/create-transaction/create-transaction.output.js';
-import { TransactionWhatsappLedger } from './transaction-whatsapp-ledger.js';
+import type { Logger } from '../../../infrastructure/logger/logger';
+import type { Category } from '../../category/domain/category';
+import type { CreateTransactionInput } from '../../transaction/application/use-cases/create-transaction/create-transaction.input';
+import type { CreateTransactionOutput } from '../../transaction/application/use-cases/create-transaction/create-transaction.output';
+import { TransactionWhatsappLedger } from './transaction-whatsapp-ledger';
 
 const CATEGORY: Category = {
   id: 'cat-1',

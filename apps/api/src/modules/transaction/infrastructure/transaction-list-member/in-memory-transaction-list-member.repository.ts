@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { TransactionListRole } from '../../domain/transaction-list/transaction-list.js';
-import type { TransactionListMember } from '../../domain/transaction-list-member/transaction-list-member.js';
-import { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository.js';
+import type { TransactionListRole } from '../../domain/transaction-list/transaction-list';
+import type { TransactionListMember } from '../../domain/transaction-list-member/transaction-list-member';
+import { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository';
 
 @Injectable()
 export class InMemoryTransactionListMemberRepository extends TransactionListMemberRepository {

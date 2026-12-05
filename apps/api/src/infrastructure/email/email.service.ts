@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Logger } from '../../logger/domain/logger.js';
-import { EmailSender, type Email } from '../domain/email.js';
+import { Logger } from '../logger/logger';
+import { EmailSender, type Email } from './email';
 
 @Injectable()
 export class EmailService {

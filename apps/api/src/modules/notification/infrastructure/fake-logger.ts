@@ -1,4 +1,4 @@
-import { Logger, type LogContext } from '../../../shared/logger/domain/logger.js';
+import { Logger, type LogContext } from '../../../infrastructure/logger/logger';
 
 // Not a *.spec.ts file, so vitest's `**/*.spec.ts` include does not run it as a test.
 export class FakeLogger extends Logger {

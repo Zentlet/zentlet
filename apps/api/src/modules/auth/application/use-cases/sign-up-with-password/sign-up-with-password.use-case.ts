@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { AccountRepository } from '../../../domain/account/account.repository.js';
-import { EmailAlreadyRegisteredError } from '../../../domain/auth.errors.js';
-import { PasswordHasher } from '../../../domain/password/password-hasher.js';
-import { SessionRepository } from '../../../domain/session/session.repository.js';
-import { UserRepository } from '../../../domain/user/user.repository.js';
-import { sessionExpiryFrom } from '../../session-ttl.js';
-import type { SignUpWithPasswordInput } from './sign-up-with-password.input.js';
-import type { SignUpWithPasswordOutput } from './sign-up-with-password.output.js';
+import { AccountRepository } from '../../../domain/account/account.repository';
+import { EmailAlreadyRegisteredError } from '../../../domain/auth.errors';
+import { PasswordHasher } from '../../../domain/password/password-hasher';
+import { SessionRepository } from '../../../domain/session/session.repository';
+import { UserRepository } from '../../../domain/user/user.repository';
+import { sessionExpiryFrom } from '../../session-ttl';
+import type { SignUpWithPasswordInput } from './sign-up-with-password.input';
+import type { SignUpWithPasswordOutput } from './sign-up-with-password.output';
 
 const CREDENTIAL_PROVIDER_ID = 'credential';
 

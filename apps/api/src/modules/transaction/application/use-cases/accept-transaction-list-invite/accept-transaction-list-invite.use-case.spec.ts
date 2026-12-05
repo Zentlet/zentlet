@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors.js';
-import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository.js';
-import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository.js';
-import { InviteTokenService } from '../../services/invite-token.service.js';
-import { AcceptTransactionListInviteUseCase } from './accept-transaction-list-invite.use-case.js';
+import { TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
+import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository';
+import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
+import { InviteTokenService } from '../../services/invite-token.service';
+import { AcceptTransactionListInviteUseCase } from './accept-transaction-list-invite.use-case';
 
 const OWNER_ID = 'owner-1';
 const LIST_ID = 'list-1';

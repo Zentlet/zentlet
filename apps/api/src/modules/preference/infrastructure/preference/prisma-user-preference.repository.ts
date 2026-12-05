@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import { sanitizeStoredUserPreference, type UserPreference } from '../../domain/preference/user-preference.js';
-import { UserPreferenceRepository } from '../../domain/preference/user-preference.repository.js';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { sanitizeStoredUserPreference, type UserPreference } from '../../domain/preference/user-preference';
+import { UserPreferenceRepository } from '../../domain/preference/user-preference.repository';
 
 const PREFERENCE_SELECT = { language: true, currency: true, timezone: true, extras: true } as const;
 

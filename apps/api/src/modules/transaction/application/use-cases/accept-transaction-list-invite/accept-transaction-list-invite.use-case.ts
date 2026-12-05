@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { InviteTokenService } from '../../services/invite-token.service.js';
-import { TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors.js';
-import { isInviteUsable } from '../../../domain/transaction-list-invite/transaction-list-invite.policy.js';
-import { TransactionListInviteRepository } from '../../../domain/transaction-list-invite/transaction-list-invite.repository.js';
-import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository.js';
-import type { AcceptTransactionListInviteInput } from './accept-transaction-list-invite.input.js';
-import type { AcceptTransactionListInviteOutput } from './accept-transaction-list-invite.output.js';
+import { InviteTokenService } from '../../services/invite-token.service';
+import { TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
+import { isInviteUsable } from '../../../domain/transaction-list-invite/transaction-list-invite.policy';
+import { TransactionListInviteRepository } from '../../../domain/transaction-list-invite/transaction-list-invite.repository';
+import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository';
+import type { AcceptTransactionListInviteInput } from './accept-transaction-list-invite.input';
+import type { AcceptTransactionListInviteOutput } from './accept-transaction-list-invite.output';
 
 @Injectable()
 export class AcceptTransactionListInviteUseCase {

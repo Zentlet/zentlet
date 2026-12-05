@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Transaction } from '../../../domain/transaction/transaction.js';
-import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository.js';
-import { SummarizeTransactionsUseCase } from './summarize-transactions.use-case.js';
+import type { Transaction } from '../../../domain/transaction/transaction';
+import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
+import { SummarizeTransactionsUseCase } from './summarize-transactions.use-case';
 
 const USER_ID = 'user-1';
 

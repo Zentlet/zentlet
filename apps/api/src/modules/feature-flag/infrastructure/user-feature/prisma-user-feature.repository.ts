@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { UserFeature as UserFeatureRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { UserFeature } from '../../domain/user-feature/user-feature.js';
-import { UserFeatureRepository } from '../../domain/user-feature/user-feature.repository.js';
-import { isForeignKeyViolation } from '../db-errors.js';
+import type { UserFeature as UserFeatureRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { UserFeature } from '../../domain/user-feature/user-feature';
+import { UserFeatureRepository } from '../../domain/user-feature/user-feature.repository';
+import { isForeignKeyViolation } from '../db-errors';
 
 function toUserFeature(row: UserFeatureRow): UserFeature {
   return {

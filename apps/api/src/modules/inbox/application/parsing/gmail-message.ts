@@ -1,5 +1,5 @@
-import type { GmailMessage } from '../../domain/gmail-client.js';
-import type { InboundEmail } from '../../domain/inbox-transaction/inbox-transaction.js';
+import type { GmailMessage } from '../../domain/gmail-client';
+import type { InboundEmail } from '../../domain/inbox-transaction/inbox-transaction';
 
 const SKIPPED_LABELS = new Set(['DRAFT', 'SENT', 'SPAM', 'TRASH', 'CHAT']);
 

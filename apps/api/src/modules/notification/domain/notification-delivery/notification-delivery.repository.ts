@@ -1,4 +1,4 @@
-import type { ClaimedDelivery, DeliveryOutcome } from './notification-delivery.js';
+import type { ClaimedDelivery, DeliveryOutcome } from './notification-delivery';
 
 export abstract class NotificationDeliveryRepository {
   abstract createPending(notificationId: string, channels: string[]): Promise<string[]>;

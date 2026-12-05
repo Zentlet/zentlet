@@ -1,4 +1,4 @@
-import type { GmailHistoryPage, GmailMessage } from '../../domain/gmail-client.js';
+import type { GmailHistoryPage, GmailMessage } from '../../domain/gmail-client';
 
 const AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { LogContext } from '../../../../../shared/logger/domain/logger.js';
-import { Logger } from '../../../../../shared/logger/domain/logger.js';
-import type { RecurringTransaction } from '../../../domain/recurring-transaction/recurring-transaction.js';
-import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository.js';
-import { MaterializeDueTransactionsUseCase } from './materialize-due-transactions.use-case.js';
+import type { LogContext } from '../../../../../infrastructure/logger/logger';
+import { Logger } from '../../../../../infrastructure/logger/logger';
+import type { RecurringTransaction } from '../../../domain/recurring-transaction/recurring-transaction';
+import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
+import { MaterializeDueTransactionsUseCase } from './materialize-due-transactions.use-case';
 
 const USER_ID = 'user-1';
 const LIST_ID = 'list-1';

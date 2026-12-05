@@ -4,9 +4,9 @@ import {
   TransactionListMembershipNotFoundError,
   TransactionListNotFoundError,
   TransactionListOwnerCannotLeaveError,
-} from '../../../domain/transaction-list.errors.js';
-import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository.js';
-import type { RemoveTransactionListMemberInput } from './remove-transaction-list-member.input.js';
+} from '../../../domain/transaction-list.errors';
+import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository';
+import type { RemoveTransactionListMemberInput } from './remove-transaction-list-member.input';
 
 @Injectable()
 export class RemoveTransactionListMemberUseCase {

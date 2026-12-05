@@ -1,4 +1,4 @@
-import type { TransactionListRole } from '../transaction-list/transaction-list.js';
+import type { TransactionListRole } from '../transaction-list/transaction-list';
 
 export type TransactionListInviteRole = Exclude<TransactionListRole, 'owner'>;
 

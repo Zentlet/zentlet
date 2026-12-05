@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { BillingProviderRegistry } from '../../../domain/billing-provider-registry.js';
-import { BillingEventRepository } from '../../../domain/billing-event.repository.js';
-import { SUBSCRIPTION_HISTORY_LIMIT, type Subscription } from '../../../domain/subscription.js';
-import { SubscriptionRepository } from '../../../domain/subscription.repository.js';
-import { grantsAccess } from '../../rules/subscription-access.rules.js';
-import { canReuseCheckout, firstChargeDate, isTrialEligible, TRIAL_DAYS } from '../../rules/subscription-lifecycle.rules.js';
-import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service.js';
-import type { CreateCheckoutInput } from './create-checkout.input.js';
+import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
+import { BillingEventRepository } from '../../../domain/billing-event.repository';
+import { SUBSCRIPTION_HISTORY_LIMIT, type Subscription } from '../../../domain/subscription';
+import { SubscriptionRepository } from '../../../domain/subscription.repository';
+import { grantsAccess } from '../../rules/subscription-access.rules';
+import { canReuseCheckout, firstChargeDate, isTrialEligible, TRIAL_DAYS } from '../../rules/subscription-lifecycle.rules';
+import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
+import type { CreateCheckoutInput } from './create-checkout.input';
 
 export type CheckoutOutcome =
   | { kind: 'redirect'; checkoutUrl: string }

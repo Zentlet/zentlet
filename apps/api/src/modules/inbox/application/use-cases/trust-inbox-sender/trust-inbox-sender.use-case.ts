@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { fail } from '../../../domain/inbox.errors.js';
-import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository.js';
-import { normalizeSenderPattern } from '../../parsing/sender.js';
+import { fail } from '../../../domain/inbox.errors';
+import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository';
+import { normalizeSenderPattern } from '../../parsing/sender';
 
 @Injectable()
 export class TrustInboxSenderUseCase {

@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { KvService } from '../../../../../shared/kv/application/kv.service.js';
-import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository.js';
-import { userOverrideKey } from '../../feature-flag-cache.keys.js';
-import type { RemoveUserFeatureOverrideInput } from './remove-user-feature-override.input.js';
-import type { RemoveUserFeatureOverrideOutput } from './remove-user-feature-override.output.js';
+import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository';
+import { userOverrideKey } from '../../feature-flag-cache.keys';
+import type { RemoveUserFeatureOverrideInput } from './remove-user-feature-override.input';
+import type { RemoveUserFeatureOverrideOutput } from './remove-user-feature-override.output';
 
 @Injectable()
 export class RemoveUserFeatureOverrideUseCase {

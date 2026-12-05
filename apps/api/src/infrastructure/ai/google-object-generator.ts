@@ -6,7 +6,7 @@ import {
   type GenerateObjectFile,
   type GenerateObjectRequest,
   type GenerateObjectResult,
-} from '../domain/object-generator.js';
+} from './object-generator';
 
 const MODEL = 'gemini-2.5-flash-lite';
 const MAX_RETRIES = 1;

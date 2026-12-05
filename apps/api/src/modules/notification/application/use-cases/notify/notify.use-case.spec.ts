@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryNotificationDeliveryRepository } from '../../../infrastructure/notification-delivery/in-memory-notification-delivery.repository.js';
-import { InMemoryNotificationRepository } from '../../../infrastructure/notification/in-memory-notification.repository.js';
-import { NotifyUseCase } from './notify.use-case.js';
+import { InMemoryNotificationDeliveryRepository } from '../../../infrastructure/notification-delivery/in-memory-notification-delivery.repository';
+import { InMemoryNotificationRepository } from '../../../infrastructure/notification/in-memory-notification.repository';
+import { NotifyUseCase } from './notify.use-case';
 
 function setup() {
   const notifications = new InMemoryNotificationRepository();

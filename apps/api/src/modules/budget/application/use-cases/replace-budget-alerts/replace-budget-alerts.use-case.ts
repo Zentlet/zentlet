@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { BudgetRepository } from '../../../domain/budget/budget.repository.js';
-import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository.js';
-import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository.js';
-import { AlertAboveLimitError, BudgetNotFoundError } from '../../../domain/budget.errors.js';
-import { isAlertBelowLimit } from '../../rules/alert.rules.js';
-import { currentLimitOf } from '../../rules/budget-limit.rules.js';
-import type { ReplaceBudgetAlertsInput } from './replace-budget-alerts.input.js';
-import type { ReplaceBudgetAlertsOutput } from './replace-budget-alerts.output.js';
+import { BudgetRepository } from '../../../domain/budget/budget.repository';
+import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';
+import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
+import { AlertAboveLimitError, BudgetNotFoundError } from '../../../domain/budget.errors';
+import { isAlertBelowLimit } from '../../rules/alert.rules';
+import { currentLimitOf } from '../../rules/budget-limit.rules';
+import type { ReplaceBudgetAlertsInput } from './replace-budget-alerts.input';
+import type { ReplaceBudgetAlertsOutput } from './replace-budget-alerts.output';
 
 @Injectable()
 export class ReplaceBudgetAlertsUseCase {

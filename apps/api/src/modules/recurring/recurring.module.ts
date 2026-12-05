@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { MaterializeDueTransactionsUseCase } from './application/use-cases/materialize-due-transactions/materialize-due-transactions.use-case.js';
-import { StartRecurringSeriesUseCase } from './application/use-cases/start-recurring-series/start-recurring-series.use-case.js';
-import { StopRecurringTransactionUseCase } from './application/use-cases/stop-recurring-transaction/stop-recurring-transaction.use-case.js';
-import { RecurringTransactionRepository } from './domain/recurring-transaction/recurring-transaction.repository.js';
-import { PrismaRecurringTransactionRepository } from './infrastructure/recurring-transaction/prisma-recurring-transaction.repository.js';
+import { MaterializeDueTransactionsUseCase } from './application/use-cases/materialize-due-transactions/materialize-due-transactions.use-case';
+import { StartRecurringSeriesUseCase } from './application/use-cases/start-recurring-series/start-recurring-series.use-case';
+import { StopRecurringTransactionUseCase } from './application/use-cases/stop-recurring-transaction/stop-recurring-transaction.use-case';
+import { RecurringTransactionRepository } from './domain/recurring-transaction/recurring-transaction.repository';
+import { PrismaRecurringTransactionRepository } from './infrastructure/recurring-transaction/prisma-recurring-transaction.repository';
 
 @Module({
   providers: [

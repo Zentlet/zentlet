@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../shared/logger/domain/logger.js';
-import { BudgetNotifier } from '../../domain/budget-notifier.js';
-import type { BudgetNotification } from '../../domain/budget-notifier.js';
+import { Logger } from '../../../../infrastructure/logger/logger';
+import { BudgetNotifier } from '../../domain/budget-notifier';
+import type { BudgetNotification } from '../../domain/budget-notifier';
 
 /**
  * Deliberate stand-in until a real Notification module exists: logs the

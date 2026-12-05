@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository.js';
-import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository.js';
-import { DismissInboxTransactionUseCase } from './dismiss-inbox-transaction.use-case.js';
+import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
+import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
+import { DismissInboxTransactionUseCase } from './dismiss-inbox-transaction.use-case';
 
 const USER = 'user-1';
 const SENDER = 'alerts@shop.pe';

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { KvService } from '../../../../../shared/kv/application/kv.service.js';
-import { fail } from '../../../domain/feature-flag.errors.js';
-import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository.js';
-import { userOverrideKey } from '../../feature-flag-cache.keys.js';
-import type { AssignUserFeatureOverrideInput } from './assign-user-feature-override.input.js';
-import type { AssignUserFeatureOverrideOutput } from './assign-user-feature-override.output.js';
+import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { fail } from '../../../domain/feature-flag.errors';
+import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository';
+import { userOverrideKey } from '../../feature-flag-cache.keys';
+import type { AssignUserFeatureOverrideInput } from './assign-user-feature-override.input';
+import type { AssignUserFeatureOverrideOutput } from './assign-user-feature-override.output';
 
 @Injectable()
 export class AssignUserFeatureOverrideUseCase {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Conversation, WhatsappLink } from '../domain/whatsapp-link/whatsapp-link.js';
-import { WhatsappLinkRepository } from '../domain/whatsapp-link/whatsapp-link.repository.js';
+import type { Conversation, WhatsappLink } from '../domain/whatsapp-link/whatsapp-link';
+import { WhatsappLinkRepository } from '../domain/whatsapp-link/whatsapp-link.repository';
 
 @Injectable()
 export class InMemoryWhatsappLinkRepository extends WhatsappLinkRepository {

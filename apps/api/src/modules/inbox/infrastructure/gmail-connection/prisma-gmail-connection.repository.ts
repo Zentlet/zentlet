@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { GmailConnection as GmailConnectionRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { GmailConnection, GmailConnectionData } from '../../domain/gmail-connection/gmail-connection.js';
-import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository.js';
-import { isUniqueViolation } from '../db-errors.js';
+import type { GmailConnection as GmailConnectionRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { GmailConnection, GmailConnectionData } from '../../domain/gmail-connection/gmail-connection';
+import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository';
+import { isUniqueViolation } from '../db-errors';
 
 function toDomain(row: GmailConnectionRow): GmailConnection {
   return {

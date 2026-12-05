@@ -3,10 +3,10 @@ import {
   TransactionListForbiddenError,
   TransactionListInviteInvalidError,
   TransactionListNotFoundError,
-} from '../../../domain/transaction-list.errors.js';
-import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository.js';
-import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository.js';
-import { RevokeTransactionListInviteUseCase } from './revoke-transaction-list-invite.use-case.js';
+} from '../../../domain/transaction-list.errors';
+import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository';
+import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
+import { RevokeTransactionListInviteUseCase } from './revoke-transaction-list-invite.use-case';
 
 const OWNER_ID = 'owner-1';
 const LIST_ID = 'list-1';

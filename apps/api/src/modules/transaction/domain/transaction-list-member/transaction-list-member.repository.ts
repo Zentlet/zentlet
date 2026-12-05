@@ -1,5 +1,5 @@
-import type { TransactionListRole } from '../transaction-list/transaction-list.js';
-import type { TransactionListMember } from './transaction-list-member.js';
+import type { TransactionListRole } from '../transaction-list/transaction-list';
+import type { TransactionListMember } from './transaction-list-member';
 
 export abstract class TransactionListMemberRepository {
   abstract find(listId: string, userId: string): Promise<TransactionListMember | null>;

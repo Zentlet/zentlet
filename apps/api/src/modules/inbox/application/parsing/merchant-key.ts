@@ -1,4 +1,4 @@
-import { fold } from './category-matcher.js';
+import { fold } from './category-matcher';
 
 const MIN_TOKEN_LENGTH = 2;
 

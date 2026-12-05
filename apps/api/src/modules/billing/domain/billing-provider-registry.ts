@@ -1,4 +1,4 @@
-import type { BillingProvider } from './billing-provider.js';
+import type { BillingProvider } from './billing-provider';
 
 // Strategy registry: swapping or adding a payment processor means adding an
 // adapter and registering it here — use-cases never know which provider runs.

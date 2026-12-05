@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { InboundEmail } from '../../domain/inbox-transaction/inbox-transaction.js';
-import { InMemoryInboxSenderRepository } from '../../infrastructure/inbox-sender/in-memory-inbox-sender.repository.js';
-import { InMemoryInboxTransactionRepository } from '../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository.js';
-import { InMemoryMerchantRuleRepository } from '../../infrastructure/merchant-rule/in-memory-merchant-rule.repository.js';
-import { FakeUserCalendar } from '../../infrastructure/fake-user-calendar.js';
-import { EmailIngestionService } from './email-ingestion.service.js';
+import type { InboundEmail } from '../../domain/inbox-transaction/inbox-transaction';
+import { InMemoryInboxSenderRepository } from '../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
+import { InMemoryInboxTransactionRepository } from '../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
+import { InMemoryMerchantRuleRepository } from '../../infrastructure/merchant-rule/in-memory-merchant-rule.repository';
+import { FakeUserCalendar } from '../../infrastructure/fake-user-calendar';
+import { EmailIngestionService } from './email-ingestion.service';
 
 const USER = 'user-1';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchCategoryByName, resolveCategoryId } from './category-resolution.rules.js';
+import { matchCategoryByName, resolveCategoryId } from './category-resolution.rules';
 
 const CATEGORIES = [
   { id: 'food', name: 'Comida' },

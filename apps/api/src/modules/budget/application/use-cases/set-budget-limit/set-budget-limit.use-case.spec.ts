@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Budget } from '../../../domain/budget/budget.js';
-import { BudgetNotFoundError, InvalidPeriodStartError, LimitBeforeStartDateError, SinglePeriodLimitError } from '../../../domain/budget.errors.js';
-import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository.js';
-import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository.js';
-import { SetBudgetLimitUseCase } from './set-budget-limit.use-case.js';
+import type { Budget } from '../../../domain/budget/budget';
+import { BudgetNotFoundError, InvalidPeriodStartError, LimitBeforeStartDateError, SinglePeriodLimitError } from '../../../domain/budget.errors';
+import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
+import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
+import { SetBudgetLimitUseCase } from './set-budget-limit.use-case';
 
 const USER_ID = 'user-1';
 

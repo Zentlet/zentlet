@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../shared/prisma/infrastructure/prisma.service.js';
-import { BillingPaymentRepository } from '../domain/billing-payment.repository.js';
-import type { PaymentRecord, Refund } from '../domain/billing-payment.js';
-import { toPaymentStatus, toPaymentWithSubscription } from './prisma-billing.mapper.js';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { BillingPaymentRepository } from '../domain/billing-payment.repository';
+import type { PaymentRecord, Refund } from '../domain/billing-payment';
+import { toPaymentStatus, toPaymentWithSubscription } from './prisma-billing.mapper';
 
 const byProviderId = (provider: string, externalId: string) => ({ provider_externalId: { provider, externalId } });
 

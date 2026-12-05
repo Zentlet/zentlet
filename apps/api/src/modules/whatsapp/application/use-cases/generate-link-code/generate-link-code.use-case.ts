@@ -4,9 +4,9 @@ import {
   generateLinkCode,
   hashLinkCode,
   LINK_CODE_TTL_MS,
-} from '../../../domain/whatsapp-link-code/whatsapp-link-code.js';
-import { WhatsappLinkCodeRepository } from '../../../domain/whatsapp-link-code/whatsapp-link-code.repository.js';
-import type { GenerateLinkCodeInput } from './generate-link-code.input.js';
+} from '../../../domain/whatsapp-link-code/whatsapp-link-code';
+import { WhatsappLinkCodeRepository } from '../../../domain/whatsapp-link-code/whatsapp-link-code.repository';
+import type { GenerateLinkCodeInput } from './generate-link-code.input';
 
 export type GenerateLinkCodeOutput = {
   code: string;

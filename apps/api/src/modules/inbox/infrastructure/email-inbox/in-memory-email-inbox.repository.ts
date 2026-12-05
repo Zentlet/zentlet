@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { EmailInbox, EmailVerification } from '../../domain/email-inbox/email-inbox.js';
-import { EmailInboxRepository } from '../../domain/email-inbox/email-inbox.repository.js';
+import type { EmailInbox, EmailVerification } from '../../domain/email-inbox/email-inbox';
+import { EmailInboxRepository } from '../../domain/email-inbox/email-inbox.repository';
 
 @Injectable()
 export class InMemoryEmailInboxRepository extends EmailInboxRepository {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPendingMovement } from '../../domain/whatsapp-link/whatsapp-link.js';
-import { defaultMovementType, mergeMovement, missingField, parseAmount } from './movement-draft.rules.js';
+import { emptyPendingMovement } from '../../domain/whatsapp-link/whatsapp-link';
+import { defaultMovementType, mergeMovement, missingField, parseAmount } from './movement-draft.rules';
 
 describe('parseAmount', () => {
   it('extracts a leading or embedded amount', () => {

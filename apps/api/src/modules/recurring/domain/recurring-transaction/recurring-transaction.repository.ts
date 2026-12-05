@@ -3,7 +3,7 @@ import type {
   OccurrenceDraft,
   StartSeriesDraft,
   StartSeriesResult,
-} from './recurring-transaction.js';
+} from './recurring-transaction';
 
 export abstract class RecurringTransactionRepository {
   abstract startSeries(draft: StartSeriesDraft): Promise<StartSeriesResult>;

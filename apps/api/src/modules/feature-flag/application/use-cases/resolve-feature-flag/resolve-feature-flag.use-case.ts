@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../../shared/logger/domain/logger.js';
-import { KvService } from '../../../../../shared/kv/application/kv.service.js';
-import type { FlagDefinition } from '../../../domain/feature/feature.js';
-import { FeatureRepository } from '../../../domain/feature/feature.repository.js';
-import { resolveFeatureFlag, usageCutoff } from '../../../domain/feature/resolve-feature.js';
-import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository.js';
+import { Logger } from '../../../../../infrastructure/logger/logger';
+import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import type { FlagDefinition } from '../../../domain/feature/feature';
+import { FeatureRepository } from '../../../domain/feature/feature.repository';
+import { resolveFeatureFlag, usageCutoff } from '../../../domain/feature/resolve-feature';
+import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository';
 import {
   DEFINITIONS_KEY,
   DEFINITIONS_TTL_SECONDS,
@@ -12,9 +12,9 @@ import {
   USER_OVERRIDE_TTL_SECONDS,
   usageMarkKey,
   userOverrideKey,
-} from '../../feature-flag-cache.keys.js';
-import type { ResolveFeatureFlagInput } from './resolve-feature-flag.input.js';
-import type { ResolveFeatureFlagOutput } from './resolve-feature-flag.output.js';
+} from '../../feature-flag-cache.keys';
+import type { ResolveFeatureFlagInput } from './resolve-feature-flag.input';
+import type { ResolveFeatureFlagOutput } from './resolve-feature-flag.output';
 
 @Injectable()
 export class ResolveFeatureFlagUseCase {

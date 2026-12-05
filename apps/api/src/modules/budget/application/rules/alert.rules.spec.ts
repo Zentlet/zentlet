@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alertThreshold, crossedAlert, isAlertBelowLimit } from './alert.rules.js';
+import { alertThreshold, crossedAlert, isAlertBelowLimit } from './alert.rules';
 
 const percent80 = { id: 'a80', kind: 'percent' as const, value: 80 };
 const percent50 = { id: 'a50', kind: 'percent' as const, value: 50 };

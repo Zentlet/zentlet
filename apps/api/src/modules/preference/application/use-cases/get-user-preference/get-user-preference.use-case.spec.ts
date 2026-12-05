@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryUserPreferenceRepository } from '../../../infrastructure/preference/in-memory-user-preference.repository.js';
-import { GetUserPreferenceUseCase } from './get-user-preference.use-case.js';
+import { InMemoryUserPreferenceRepository } from '../../../infrastructure/preference/in-memory-user-preference.repository';
+import { GetUserPreferenceUseCase } from './get-user-preference.use-case';
 
 describe('GetUserPreferenceUseCase', () => {
   it('returns null when the user has no stored preferences yet', async () => {

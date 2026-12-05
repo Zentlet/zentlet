@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { AiService } from '../../../../../shared/ai/application/ai.service.js';
-import { generateMovementId } from '../../../domain/whatsapp-ledger/movement-id.js';
-import { WhatsappLedger, type RecordableMovement, type WhatsappCategory } from '../../../domain/whatsapp-ledger/whatsapp-ledger.js';
+import { AiService } from '../../../../../infrastructure/ai/ai.service';
+import { generateMovementId } from '../../../domain/whatsapp-ledger/movement-id';
+import { WhatsappLedger, type RecordableMovement, type WhatsappCategory } from '../../../domain/whatsapp-ledger/whatsapp-ledger';
 import {
   CONVERSATION_TTL_MS,
   emptyConversation,
@@ -9,17 +9,17 @@ import {
   type Conversation,
   type PendingMovement,
   type WhatsappLink,
-} from '../../../domain/whatsapp-link/whatsapp-link.js';
-import { WhatsappLinkRepository } from '../../../domain/whatsapp-link/whatsapp-link.repository.js';
-import { WhatsappMessenger } from '../../../domain/whatsapp-messenger/whatsapp-messenger.js';
-import { WhatsappMessageRepository } from '../../../domain/whatsapp-message/whatsapp-message.repository.js';
-import { buildInterpretationPrompt } from '../../../infrastructure/ai/whatsapp-interpretation.prompt.js';
-import { whatsappInterpretationSchema, type WhatsappInterpretation } from '../../../infrastructure/ai/whatsapp-interpretation.schema.js';
-import { isUnlinkCommand, parseLinkCommand } from '../../rules/commands.rules.js';
-import { matchCategoryByName, resolveCategoryId } from '../../rules/category-resolution.rules.js';
-import { mergeMovement, missingField, parseAmount, toRecordableMovement } from '../../rules/movement-draft.rules.js';
-import { ConsumeLinkCodeUseCase } from '../consume-link-code/consume-link-code.use-case.js';
-import type { HandleIncomingMessageInput } from './handle-incoming-message.input.js';
+} from '../../../domain/whatsapp-link/whatsapp-link';
+import { WhatsappLinkRepository } from '../../../domain/whatsapp-link/whatsapp-link.repository';
+import { WhatsappMessenger } from '../../../domain/whatsapp-messenger/whatsapp-messenger';
+import { WhatsappMessageRepository } from '../../../domain/whatsapp-message/whatsapp-message.repository';
+import { buildInterpretationPrompt } from '../../interpretation/whatsapp-interpretation.prompt';
+import { whatsappInterpretationSchema, type WhatsappInterpretation } from '../../interpretation/whatsapp-interpretation.schema';
+import { isUnlinkCommand, parseLinkCommand } from '../../rules/commands.rules';
+import { matchCategoryByName, resolveCategoryId } from '../../rules/category-resolution.rules';
+import { mergeMovement, missingField, parseAmount, toRecordableMovement } from '../../rules/movement-draft.rules';
+import { ConsumeLinkCodeUseCase } from '../consume-link-code/consume-link-code.use-case';
+import type { HandleIncomingMessageInput } from './handle-incoming-message.input';
 
 const AI_OPERATION = 'whatsapp.interpret_message';
 const AI_TIMEOUT_MS = 20_000;

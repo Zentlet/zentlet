@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { fail } from '../../../domain/inbox.errors.js';
-import { InboxTransactionRepository } from '../../../domain/inbox-transaction/inbox-transaction.repository.js';
-import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository.js';
-import { MerchantRuleRepository } from '../../../domain/merchant-rule/merchant-rule.repository.js';
-import { merchantKey } from '../../parsing/merchant-key.js';
-import type { AcceptInboxTransactionInput } from './accept-inbox-transaction.input.js';
-import type { AcceptInboxTransactionOutput } from './accept-inbox-transaction.output.js';
+import { fail } from '../../../domain/inbox.errors';
+import { InboxTransactionRepository } from '../../../domain/inbox-transaction/inbox-transaction.repository';
+import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository';
+import { MerchantRuleRepository } from '../../../domain/merchant-rule/merchant-rule.repository';
+import { merchantKey } from '../../parsing/merchant-key';
+import type { AcceptInboxTransactionInput } from './accept-inbox-transaction.input';
+import type { AcceptInboxTransactionOutput } from './accept-inbox-transaction.output';
 
 @Injectable()
 export class AcceptInboxTransactionUseCase {

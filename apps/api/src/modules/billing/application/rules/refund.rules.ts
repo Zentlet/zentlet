@@ -1,4 +1,4 @@
-import type { BillingInterval, PaymentStatus } from '../../domain/billing.types.js';
+import type { BillingInterval, PaymentStatus } from '../../domain/billing.types';
 
 export type RefundMode = 'full' | 'prorated';
 

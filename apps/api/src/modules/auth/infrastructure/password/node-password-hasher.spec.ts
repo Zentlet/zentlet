@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NodePasswordHasher } from './node-password-hasher.js';
+import { NodePasswordHasher } from './node-password-hasher';
 
 describe('NodePasswordHasher', () => {
   it('hashes a password and verifies it successfully', async () => {

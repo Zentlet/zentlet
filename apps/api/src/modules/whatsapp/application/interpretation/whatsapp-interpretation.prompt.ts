@@ -1,5 +1,5 @@
-import type { WhatsappCategory } from '../../domain/whatsapp-ledger/whatsapp-ledger.js';
-import type { PendingMovement } from '../../domain/whatsapp-link/whatsapp-link.js';
+import type { WhatsappCategory } from '../../domain/whatsapp-ledger/whatsapp-ledger';
+import type { PendingMovement } from '../../domain/whatsapp-link/whatsapp-link';
 
 export type InterpretationPromptInput = {
   text: string;

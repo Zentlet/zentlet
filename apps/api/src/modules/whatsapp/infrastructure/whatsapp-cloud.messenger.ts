@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../shared/logger/domain/logger.js';
-import { WhatsappMessenger } from '../domain/whatsapp-messenger/whatsapp-messenger.js';
-import { readWhatsappMessengerConfig, type WhatsappMessengerConfig } from './whatsapp.config.js';
+import { Logger } from '../../../infrastructure/logger/logger';
+import { WhatsappMessenger } from '../domain/whatsapp-messenger/whatsapp-messenger';
+import { readWhatsappMessengerConfig, type WhatsappMessengerConfig } from './whatsapp.config';
 
 const GRAPH_URL = 'https://graph.facebook.com';
 const REQUEST_TIMEOUT_MS = 10_000;

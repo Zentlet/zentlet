@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { NotificationDeliveryRepository } from '../../../domain/notification-delivery/notification-delivery.repository.js';
-import { NotificationRepository } from '../../../domain/notification/notification.repository.js';
-import type { NotifyInput } from './notify.input.js';
-import type { NotifyOutput } from './notify.output.js';
+import { NotificationDeliveryRepository } from '../../../domain/notification-delivery/notification-delivery.repository';
+import { NotificationRepository } from '../../../domain/notification/notification.repository';
+import type { NotifyInput } from './notify.input';
+import type { NotifyOutput } from './notify.output';
 
 @Injectable()
 export class NotifyUseCase {

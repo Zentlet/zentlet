@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '../../../generated/prisma/client.js';
-import { PrismaService } from '../../../shared/prisma/infrastructure/prisma.service.js';
-import { LIVE_STATUSES } from '../application/rules/subscription-lifecycle.rules.js';
+import type { Prisma } from '@repo/database';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { LIVE_STATUSES } from '../application/rules/subscription-lifecycle.rules';
 import type {
   Cancellation,
   DueSubscriptionsQuery,
   NewSubscription,
   ProviderState,
   Subscription,
-} from '../domain/subscription.js';
-import { SubscriptionRepository } from '../domain/subscription.repository.js';
-import { isUniqueViolation } from './db-errors.js';
-import { toSubscription, toSubscriptionOrNull } from './prisma-billing.mapper.js';
+} from '../domain/subscription';
+import { SubscriptionRepository } from '../domain/subscription.repository';
+import { isUniqueViolation } from './db-errors';
+import { toSubscription, toSubscriptionOrNull } from './prisma-billing.mapper';
 
 @Injectable()
 export class PrismaSubscriptionRepository extends SubscriptionRepository {

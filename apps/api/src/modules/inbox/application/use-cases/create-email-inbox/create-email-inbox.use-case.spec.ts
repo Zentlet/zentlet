@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository.js';
-import { InMemoryEmailInboxRepository } from '../../../infrastructure/email-inbox/in-memory-email-inbox.repository.js';
-import { FakeInboundMailbox } from '../../../infrastructure/fake-inbound-mailbox.js';
-import { CreateEmailInboxUseCase } from './create-email-inbox.use-case.js';
+import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository';
+import { InMemoryEmailInboxRepository } from '../../../infrastructure/email-inbox/in-memory-email-inbox.repository';
+import { FakeInboundMailbox } from '../../../infrastructure/fake-inbound-mailbox';
+import { CreateEmailInboxUseCase } from './create-email-inbox.use-case';
 
 class AlwaysConflictingEmailInboxRepository extends EmailInboxRepository {
   findByUser = vi.fn<EmailInboxRepository['findByUser']>().mockResolvedValue(null);

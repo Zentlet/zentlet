@@ -1,4 +1,4 @@
-import type { FeedCursor, Transaction, TransactionFilters, TransactionPatch } from './transaction.js';
+import type { FeedCursor, Transaction, TransactionFilters, TransactionPatch } from './transaction';
 
 export abstract class TransactionRepository {
   abstract create(transaction: Transaction): Promise<Transaction | 'id_taken'>;

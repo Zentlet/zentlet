@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activePeriod, fromISODate, isPeriodStart, limitAt, periodContaining, toISODate } from './period.rules.js';
+import { activePeriod, fromISODate, isPeriodStart, limitAt, periodContaining, toISODate } from './period.rules';
 
 const weekly = { periodUnit: 'week' as const, periodCount: 1 };
 const biweekly = { periodUnit: 'half_month' as const, periodCount: 1 };

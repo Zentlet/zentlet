@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { fail } from '../../../domain/inbox.errors.js';
-import { InboxTransactionRepository } from '../../../domain/inbox-transaction/inbox-transaction.repository.js';
-import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository.js';
-import { shouldAutoBlock } from '../../parsing/sender.js';
+import { fail } from '../../../domain/inbox.errors';
+import { InboxTransactionRepository } from '../../../domain/inbox-transaction/inbox-transaction.repository';
+import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository';
+import { shouldAutoBlock } from '../../parsing/sender';
 
 @Injectable()
 export class DismissInboxTransactionUseCase {

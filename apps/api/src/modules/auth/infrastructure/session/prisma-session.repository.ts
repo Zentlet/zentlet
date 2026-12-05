@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { Session } from '../../domain/session/session.js';
-import { SessionRepository } from '../../domain/session/session.repository.js';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { Session } from '../../domain/session/session';
+import { SessionRepository } from '../../domain/session/session.repository';
 
 @Injectable()
 export class PrismaSessionRepository extends SessionRepository {

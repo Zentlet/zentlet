@@ -1,4 +1,4 @@
-import { EmailSender, type Email } from '../domain/email.js';
+import { EmailSender, type Email } from './email';
 
 const API_URL = 'https://api.resend.com';
 const SEND_TIMEOUT_MS = 10_000;

@@ -1,5 +1,5 @@
-import type { WebhookNotification } from './billing-provider.js';
-import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from './billing-event.js';
+import type { WebhookNotification } from './billing-provider';
+import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from './billing-event';
 
 export abstract class BillingEventRepository {
   abstract record(event: NewBillingEvent): Promise<void>;

@@ -1,4 +1,4 @@
-import type { ListMembership, NewTransactionList, TransactionList } from './transaction-list.js';
+import type { ListMembership, NewTransactionList, TransactionList } from './transaction-list';
 
 export abstract class TransactionListRepository {
   abstract findPrivateList(userId: string): Promise<TransactionList | null>;

@@ -1,4 +1,4 @@
-import type { Feature } from '../../../domain/feature/feature.js';
-import type { FeatureFlagError } from '../../../domain/feature-flag.errors.js';
+import type { Feature } from '../../../domain/feature/feature';
+import type { FeatureFlagError } from '../../../domain/feature-flag.errors';
 
 export type SetFeatureFlagOutput = { flag: Feature } | { error: FeatureFlagError };

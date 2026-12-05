@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { WebhookNotification } from '../domain/billing-provider.js';
-import { BillingEventRepository } from '../domain/billing-event.repository.js';
-import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from '../domain/billing-event.js';
+import type { WebhookNotification } from '../domain/billing-provider';
+import { BillingEventRepository } from '../domain/billing-event.repository';
+import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from '../domain/billing-event';
 
 type StoredEvent = ClaimedWebhookEvent & { provider: string; externalId: string; outcome?: WebhookEventOutcome };
 

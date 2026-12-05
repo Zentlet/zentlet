@@ -1,4 +1,4 @@
-import type { BudgetLimit } from './budget-limit.js';
+import type { BudgetLimit } from './budget-limit';
 
 export abstract class BudgetLimitRepository {
   /** Upserts the limit for `(budgetId, effectiveFrom)`: history is append-only per period, not a single mutable amount. */

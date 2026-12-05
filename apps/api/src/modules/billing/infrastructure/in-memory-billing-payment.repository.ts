@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { PaymentStatus } from '../domain/billing.types.js';
-import { BillingPaymentRepository } from '../domain/billing-payment.repository.js';
-import type { BillingPayment, PaymentRecord, PaymentWithSubscription, Refund } from '../domain/billing-payment.js';
-import type { Subscription } from '../domain/subscription.js';
+import type { PaymentStatus } from '../domain/billing.types';
+import { BillingPaymentRepository } from '../domain/billing-payment.repository';
+import type { BillingPayment, PaymentRecord, PaymentWithSubscription, Refund } from '../domain/billing-payment';
+import type { Subscription } from '../domain/subscription';
 
 @Injectable()
 export class InMemoryBillingPaymentRepository extends BillingPaymentRepository {

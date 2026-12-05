@@ -1,4 +1,4 @@
-import type { CreateNotificationInput, Notification } from './notification.js';
+import type { CreateNotificationInput, Notification } from './notification';
 
 export abstract class NotificationRepository {
   // Returns 'duplicate' when (userId, dedupeKey) already exists — the caller

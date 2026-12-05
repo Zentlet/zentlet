@@ -5,8 +5,8 @@ import type {
   RecurringTransaction,
   StartSeriesDraft,
   StartSeriesResult,
-} from '../../domain/recurring-transaction/recurring-transaction.js';
-import { RecurringTransactionRepository } from '../../domain/recurring-transaction/recurring-transaction.repository.js';
+} from '../../domain/recurring-transaction/recurring-transaction';
+import { RecurringTransactionRepository } from '../../domain/recurring-transaction/recurring-transaction.repository';
 
 type StoredOccurrence = { id: string; transactionDate: Date; listId: string };
 

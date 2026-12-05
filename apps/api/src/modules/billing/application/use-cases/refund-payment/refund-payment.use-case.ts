@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { BillingProviderRegistry } from '../../../domain/billing-provider-registry.js';
-import { BillingEventRepository } from '../../../domain/billing-event.repository.js';
-import { BillingPaymentRepository } from '../../../domain/billing-payment.repository.js';
-import type { PaymentStatus } from '../../../domain/billing.types.js';
-import { refundableAmount, refundedStatus } from '../../rules/refund.rules.js';
-import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service.js';
-import type { RefundPaymentInput } from './refund-payment.input.js';
+import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
+import { BillingEventRepository } from '../../../domain/billing-event.repository';
+import { BillingPaymentRepository } from '../../../domain/billing-payment.repository';
+import type { PaymentStatus } from '../../../domain/billing.types';
+import { refundableAmount, refundedStatus } from '../../rules/refund.rules';
+import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
+import type { RefundPaymentInput } from './refund-payment.input';
 
 const REFUNDABLE_STATUSES: PaymentStatus[] = ['approved', 'partially_refunded'];
 

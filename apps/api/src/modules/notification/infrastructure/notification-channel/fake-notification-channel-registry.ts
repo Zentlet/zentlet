@@ -1,6 +1,6 @@
-import { NotificationChannel } from '../../domain/notification-channel.js';
-import { NotificationChannelRegistry } from '../../domain/notification-channel-registry.js';
-import { UnknownNotificationChannelError } from '../../domain/notification.errors.js';
+import { NotificationChannel } from '../../domain/notification-channel';
+import { NotificationChannelRegistry } from '../../domain/notification-channel-registry';
+import { UnknownNotificationChannelError } from '../../domain/notification.errors';
 
 // Not a *.spec.ts file, so vitest's `**/*.spec.ts` include does not run it as a test.
 export class FakeNotificationChannelRegistry extends NotificationChannelRegistry {

@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { SummarizeTransactionsUseCase } from '../../../../transaction/application/use-cases/summarize-transactions/summarize-transactions.use-case.js';
-import { BudgetRepository } from '../../../domain/budget/budget.repository.js';
-import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository.js';
-import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository.js';
-import { BudgetNotifier } from '../../../domain/budget-notifier.js';
-import { BudgetNotFoundError } from '../../../domain/budget.errors.js';
-import { crossedAlert } from '../../rules/alert.rules.js';
-import { activePeriod, fromISODate, limitAt, toISODate } from '../../rules/period.rules.js';
-import type { CheckBudgetInput } from './check-budget.input.js';
-import type { CheckBudgetOutput } from './check-budget.output.js';
+import { SummarizeTransactionsUseCase } from '../../../../transaction/index';
+import { BudgetRepository } from '../../../domain/budget/budget.repository';
+import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';
+import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
+import { BudgetNotifier } from '../../../domain/budget-notifier';
+import { BudgetNotFoundError } from '../../../domain/budget.errors';
+import { crossedAlert } from '../../rules/alert.rules';
+import { activePeriod, fromISODate, limitAt, toISODate } from '../../rules/period.rules';
+import type { CheckBudgetInput } from './check-budget.input';
+import type { CheckBudgetOutput } from './check-budget.output';
 
 const ONE_MS = 1;
 

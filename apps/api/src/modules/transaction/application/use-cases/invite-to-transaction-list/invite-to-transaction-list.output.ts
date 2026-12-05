@@ -1,4 +1,4 @@
-import type { TransactionListInvite } from '../../../domain/transaction-list-invite/transaction-list-invite.js';
+import type { TransactionListInvite } from '../../../domain/transaction-list-invite/transaction-list-invite';
 
 export type InviteToTransactionListOutput = {
   invite: TransactionListInvite;

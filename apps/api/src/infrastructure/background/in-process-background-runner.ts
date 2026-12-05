@@ -1,5 +1,5 @@
-import { Logger } from '../../logger/domain/logger.js';
-import { BackgroundRunner, type BackgroundTask } from '../domain/background-runner.js';
+import { Logger } from '../logger/logger';
+import { BackgroundRunner, type BackgroundTask } from './background-runner';
 
 export class InProcessBackgroundRunner extends BackgroundRunner {
   constructor(private readonly logger: Logger) {

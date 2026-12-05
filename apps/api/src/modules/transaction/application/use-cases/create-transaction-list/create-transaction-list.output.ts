@@ -1,4 +1,4 @@
-import type { TransactionList } from '../../../domain/transaction-list/transaction-list.js';
+import type { TransactionList } from '../../../domain/transaction-list/transaction-list';
 
 export type CreateTransactionListOutput = {
   list: TransactionList;

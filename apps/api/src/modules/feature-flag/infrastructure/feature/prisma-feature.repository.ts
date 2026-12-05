@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { Feature as FeatureRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { Feature, FeatureChanges } from '../../domain/feature/feature.js';
-import { FeatureRepository } from '../../domain/feature/feature.repository.js';
-import { isRecordNotFound } from '../db-errors.js';
+import type { Feature as FeatureRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { Feature, FeatureChanges } from '../../domain/feature/feature';
+import { FeatureRepository } from '../../domain/feature/feature.repository';
+import { isRecordNotFound } from '../db-errors';
 
 function toFeature(row: FeatureRow): Feature {
   return {

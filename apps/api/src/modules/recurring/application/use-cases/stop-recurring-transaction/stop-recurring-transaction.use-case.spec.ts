@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { RecurringTransaction } from '../../../domain/recurring-transaction/recurring-transaction.js';
-import { RecurringTransactionNotFoundError } from '../../../domain/recurring.errors.js';
-import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository.js';
-import { StopRecurringTransactionUseCase } from './stop-recurring-transaction.use-case.js';
+import type { RecurringTransaction } from '../../../domain/recurring-transaction/recurring-transaction';
+import { RecurringTransactionNotFoundError } from '../../../domain/recurring.errors';
+import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
+import { StopRecurringTransactionUseCase } from './stop-recurring-transaction.use-case';
 
 const USER_ID = 'user-1';
 

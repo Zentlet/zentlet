@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { InboundEmail } from '../../../domain/inbox-transaction/inbox-transaction.js';
-import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository.js';
-import { emailBody } from '../../parsing/html-text.js';
-import { readGmailVerification } from '../../parsing/gmail-forwarding.js';
-import { normalizeAddress } from '../../parsing/sender.js';
-import { EmailIngestionService, type IngestOutcome } from '../../services/email-ingestion.service.js';
+import type { InboundEmail } from '../../../domain/inbox-transaction/inbox-transaction';
+import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository';
+import { emailBody } from '../../parsing/html-text';
+import { readGmailVerification } from '../../parsing/gmail-forwarding';
+import { normalizeAddress } from '../../parsing/sender';
+import { EmailIngestionService, type IngestOutcome } from '../../services/email-ingestion.service';
 
 @Injectable()
 export class ReceiveInboundEmailUseCase {

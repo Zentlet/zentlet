@@ -4,9 +4,9 @@ import type {
   DeliveryOutcome,
   NotificationDelivery,
   NotificationRecipient,
-} from '../../domain/notification-delivery/notification-delivery.js';
-import { NotificationDeliveryRepository } from '../../domain/notification-delivery/notification-delivery.repository.js';
-import type { Notification } from '../../domain/notification/notification.js';
+} from '../../domain/notification-delivery/notification-delivery';
+import { NotificationDeliveryRepository } from '../../domain/notification-delivery/notification-delivery.repository';
+import type { Notification } from '../../domain/notification/notification';
 
 const DEFAULT_RECIPIENT: NotificationRecipient = { email: 'user@example.com', name: 'Test User' };
 

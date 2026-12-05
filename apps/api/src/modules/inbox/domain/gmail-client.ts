@@ -1,4 +1,4 @@
-import type { GmailWatch } from './gmail-connection/gmail-connection.js';
+import type { GmailWatch } from './gmail-connection/gmail-connection';
 
 export type GmailGrant = {
   accessToken: string;

@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { AccountRepository } from '../../../domain/account/account.repository.js';
-import { AppleIdentityVerifier } from '../../../domain/apple/apple-identity-verifier.js';
-import { SessionRepository } from '../../../domain/session/session.repository.js';
-import { UserRepository } from '../../../domain/user/user.repository.js';
-import { sessionExpiryFrom } from '../../session-ttl.js';
-import type { SignInWithAppleInput } from './sign-in-with-apple.input.js';
-import type { SignInWithAppleOutput } from './sign-in-with-apple.output.js';
+import { AccountRepository } from '../../../domain/account/account.repository';
+import { AppleIdentityVerifier } from '../../../domain/apple/apple-identity-verifier';
+import { SessionRepository } from '../../../domain/session/session.repository';
+import { UserRepository } from '../../../domain/user/user.repository';
+import { sessionExpiryFrom } from '../../session-ttl';
+import type { SignInWithAppleInput } from './sign-in-with-apple.input';
+import type { SignInWithAppleOutput } from './sign-in-with-apple.output';
 
 const APPLE_PROVIDER_ID = 'apple';
 

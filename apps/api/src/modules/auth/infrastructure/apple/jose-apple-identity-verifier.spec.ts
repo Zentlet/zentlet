@@ -1,6 +1,6 @@
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
-import { APPLE_ISSUER, verifyAppleIdentityToken } from './jose-apple-identity-verifier.js';
+import { APPLE_ISSUER, verifyAppleIdentityToken } from './jose-apple-identity-verifier';
 
 const AUDIENCE = 'com.zentlet.app';
 const KEY_ID = 'test-key';

@@ -1,4 +1,4 @@
-import type { NewTransactionListInvite, StoredTransactionListInvite, TransactionListInvite } from './transaction-list-invite.js';
+import type { NewTransactionListInvite, StoredTransactionListInvite, TransactionListInvite } from './transaction-list-invite';
 
 export abstract class TransactionListInviteRepository {
   abstract create(invite: NewTransactionListInvite): Promise<TransactionListInvite>;

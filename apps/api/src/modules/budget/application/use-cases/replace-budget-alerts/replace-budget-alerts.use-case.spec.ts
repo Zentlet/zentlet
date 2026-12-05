@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Budget } from '../../../domain/budget/budget.js';
-import { AlertAboveLimitError, BudgetNotFoundError } from '../../../domain/budget.errors.js';
-import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository.js';
-import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository.js';
-import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository.js';
-import { ReplaceBudgetAlertsUseCase } from './replace-budget-alerts.use-case.js';
+import type { Budget } from '../../../domain/budget/budget';
+import { AlertAboveLimitError, BudgetNotFoundError } from '../../../domain/budget.errors';
+import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository';
+import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
+import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
+import { ReplaceBudgetAlertsUseCase } from './replace-budget-alerts.use-case';
 
 const USER_ID = 'user-1';
 

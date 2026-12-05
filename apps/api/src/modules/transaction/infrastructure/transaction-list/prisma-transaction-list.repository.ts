@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { TransactionList as TransactionListRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
-import type { ListMembership, NewTransactionList, TransactionList } from '../../domain/transaction-list/transaction-list.js';
-import { TransactionListRepository } from '../../domain/transaction-list/transaction-list.repository.js';
-import { isUniqueViolation } from '../db-errors.js';
+import type { TransactionList as TransactionListRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import type { ListMembership, NewTransactionList, TransactionList } from '../../domain/transaction-list/transaction-list';
+import { TransactionListRepository } from '../../domain/transaction-list/transaction-list.repository';
+import { isUniqueViolation } from '../db-errors';
 
 const PRIVATE_LIST_DEFAULTS = { name: 'Private list', icon: '🔒', color: '#E2E8F0' };
 

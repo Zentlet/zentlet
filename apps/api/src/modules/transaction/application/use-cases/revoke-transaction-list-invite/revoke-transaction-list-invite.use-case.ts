@@ -3,10 +3,10 @@ import {
   TransactionListForbiddenError,
   TransactionListInviteInvalidError,
   TransactionListNotFoundError,
-} from '../../../domain/transaction-list.errors.js';
-import { TransactionListInviteRepository } from '../../../domain/transaction-list-invite/transaction-list-invite.repository.js';
-import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository.js';
-import type { RevokeTransactionListInviteInput } from './revoke-transaction-list-invite.input.js';
+} from '../../../domain/transaction-list.errors';
+import { TransactionListInviteRepository } from '../../../domain/transaction-list-invite/transaction-list-invite.repository';
+import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository';
+import type { RevokeTransactionListInviteInput } from './revoke-transaction-list-invite.input';
 
 @Injectable()
 export class RevokeTransactionListInviteUseCase {

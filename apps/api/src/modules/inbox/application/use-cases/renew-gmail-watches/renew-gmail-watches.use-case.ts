@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../../shared/logger/domain/logger.js';
-import type { GmailConnection } from '../../../domain/gmail-connection/gmail-connection.js';
-import { GmailConnectionRepository } from '../../../domain/gmail-connection/gmail-connection.repository.js';
-import { GmailClient } from '../../../domain/gmail-client.js';
-import { GmailAccessService } from '../../services/gmail-access.service.js';
-import { GmailSyncService } from '../../services/gmail-sync.service.js';
+import { Logger } from '../../../../../infrastructure/logger/logger';
+import type { GmailConnection } from '../../../domain/gmail-connection/gmail-connection';
+import { GmailConnectionRepository } from '../../../domain/gmail-connection/gmail-connection.repository';
+import { GmailClient } from '../../../domain/gmail-client';
+import { GmailAccessService } from '../../services/gmail-access.service';
+import { GmailSyncService } from '../../services/gmail-sync.service';
 
 @Injectable()
 export class RenewGmailWatchesUseCase {

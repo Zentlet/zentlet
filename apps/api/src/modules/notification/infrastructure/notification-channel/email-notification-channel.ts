@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { EmailService } from '../../../../shared/email/application/email.service.js';
-import { NotificationChannel } from '../../domain/notification-channel.js';
-import type { NotificationRecipient } from '../../domain/notification-delivery/notification-delivery.js';
-import type { Notification } from '../../domain/notification/notification.js';
+import { EmailService } from '../../../../infrastructure/email/email.service';
+import { NotificationChannel } from '../../domain/notification-channel';
+import type { NotificationRecipient } from '../../domain/notification-delivery/notification-delivery';
+import type { Notification } from '../../domain/notification/notification';
 
 const HTML_ESCAPES: Record<string, string> = {
   '&': '&amp;',

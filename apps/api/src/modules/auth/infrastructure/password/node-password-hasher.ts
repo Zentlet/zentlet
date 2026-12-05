@@ -1,6 +1,6 @@
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { PasswordHasher } from '../../domain/password/password-hasher.js';
+import { PasswordHasher } from '../../domain/password/password-hasher';
 
 const SCRYPT_CONFIG = { N: 16384, r: 16, p: 1, dkLen: 64 };
 const SALT_BYTES = 16;

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { GmailClient, type GmailGrant, type GmailHistoryPage, type GmailMessage } from '../../domain/gmail-client.js';
-import type { GmailWatch } from '../../domain/gmail-connection/gmail-connection.js';
-import { TokenCipher } from '../../domain/token-cipher.js';
+import { GmailClient, type GmailGrant, type GmailHistoryPage, type GmailMessage } from '../../domain/gmail-client';
+import type { GmailWatch } from '../../domain/gmail-connection/gmail-connection';
+import { TokenCipher } from '../../domain/token-cipher';
 import {
   authorizeUrl,
   exchangeCode,
@@ -15,7 +15,7 @@ import {
   revokeToken,
   stopWatch,
   watchInbox,
-} from './gmail-api.js';
+} from './gmail-api';
 
 type GmailConfig = {
   clientId: string;

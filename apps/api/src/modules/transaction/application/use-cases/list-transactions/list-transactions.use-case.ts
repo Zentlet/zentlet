@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { FeedCursor, Transaction, TransactionFilters } from '../../../domain/transaction/transaction.js';
-import { TransactionRepository } from '../../../domain/transaction/transaction.repository.js';
-import { InvalidTransactionCursorError } from '../../../domain/transaction.errors.js';
-import type { ListTransactionsInput } from './list-transactions.input.js';
-import type { ListTransactionsOutput } from './list-transactions.output.js';
+import type { FeedCursor, Transaction, TransactionFilters } from '../../../domain/transaction/transaction';
+import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
+import { InvalidTransactionCursorError } from '../../../domain/transaction.errors';
+import type { ListTransactionsInput } from './list-transactions.input';
+import type { ListTransactionsOutput } from './list-transactions.output';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { TransactionListNotFoundError } from '../../../domain/transaction-list.errors.js';
-import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository.js';
-import { ListTransactionListMembersUseCase } from './list-transaction-list-members.use-case.js';
+import { TransactionListNotFoundError } from '../../../domain/transaction-list.errors';
+import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
+import { ListTransactionListMembersUseCase } from './list-transaction-list-members.use-case';
 
 const OWNER_ID = 'owner-1';
 const VIEWER_ID = 'viewer-1';

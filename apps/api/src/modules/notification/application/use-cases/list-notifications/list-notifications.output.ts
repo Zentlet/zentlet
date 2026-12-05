@@ -1,4 +1,4 @@
-import type { Notification } from '../../../domain/notification/notification.js';
+import type { Notification } from '../../../domain/notification/notification';
 
 export type ListNotificationsOutput = {
   items: Notification[];

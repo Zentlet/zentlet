@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { TransactionListIdTakenError } from '../../../domain/transaction-list.errors.js';
-import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository.js';
-import type { CreateTransactionListInput } from './create-transaction-list.input.js';
-import type { CreateTransactionListOutput } from './create-transaction-list.output.js';
+import { TransactionListIdTakenError } from '../../../domain/transaction-list.errors';
+import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository';
+import type { CreateTransactionListInput } from './create-transaction-list.input';
+import type { CreateTransactionListOutput } from './create-transaction-list.output';
 
 @Injectable()
 export class CreateTransactionListUseCase {

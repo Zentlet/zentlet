@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryBillingEventRepository } from '../../infrastructure/in-memory-billing-event.repository.js';
-import { InMemoryBillingPaymentRepository } from '../../infrastructure/in-memory-billing-payment.repository.js';
-import { InMemorySubscriptionRepository } from '../../infrastructure/in-memory-subscription.repository.js';
-import { FakeBillingProvider } from '../../infrastructure/fake-billing-provider.js';
-import { FakeBillingProviderRegistry } from '../../infrastructure/fake-billing-provider-registry.js';
-import { SubscriptionLifecycleService } from './subscription-lifecycle.service.js';
+import { InMemoryBillingEventRepository } from '../../infrastructure/in-memory-billing-event.repository';
+import { InMemoryBillingPaymentRepository } from '../../infrastructure/in-memory-billing-payment.repository';
+import { InMemorySubscriptionRepository } from '../../infrastructure/in-memory-subscription.repository';
+import { FakeBillingProvider } from '../../infrastructure/fake-billing-provider';
+import { FakeBillingProviderRegistry } from '../../infrastructure/fake-billing-provider-registry';
+import { SubscriptionLifecycleService } from './subscription-lifecycle.service';
 
 describe('SubscriptionLifecycleService', () => {
   let subscriptionRepository: InMemorySubscriptionRepository;

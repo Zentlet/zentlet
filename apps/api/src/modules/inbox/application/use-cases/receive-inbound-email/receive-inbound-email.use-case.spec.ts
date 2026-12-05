@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { InboundEmail } from '../../../domain/inbox-transaction/inbox-transaction.js';
-import { InMemoryEmailInboxRepository } from '../../../infrastructure/email-inbox/in-memory-email-inbox.repository.js';
-import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository.js';
-import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository.js';
-import { InMemoryMerchantRuleRepository } from '../../../infrastructure/merchant-rule/in-memory-merchant-rule.repository.js';
-import { FakeUserCalendar } from '../../../infrastructure/fake-user-calendar.js';
-import { EmailIngestionService } from '../../services/email-ingestion.service.js';
-import { ReceiveInboundEmailUseCase } from './receive-inbound-email.use-case.js';
+import type { InboundEmail } from '../../../domain/inbox-transaction/inbox-transaction';
+import { InMemoryEmailInboxRepository } from '../../../infrastructure/email-inbox/in-memory-email-inbox.repository';
+import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
+import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
+import { InMemoryMerchantRuleRepository } from '../../../infrastructure/merchant-rule/in-memory-merchant-rule.repository';
+import { FakeUserCalendar } from '../../../infrastructure/fake-user-calendar';
+import { EmailIngestionService } from '../../services/email-ingestion.service';
+import { ReceiveInboundEmailUseCase } from './receive-inbound-email.use-case';
 
 const USER = 'user-1';
 

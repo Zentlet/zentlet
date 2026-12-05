@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma, Transaction as TransactionRow } from '../../../../generated/prisma/client.js';
-import { PrismaService } from '../../../../shared/prisma/infrastructure/prisma.service.js';
+import type { Prisma, Transaction as TransactionRow } from '@repo/database';
+import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
 import type {
   FeedCursor,
   Transaction,
   TransactionFilters,
   TransactionPatch,
-} from '../../domain/transaction/transaction.js';
-import { TransactionRepository } from '../../domain/transaction/transaction.repository.js';
-import { isUniqueViolation } from '../db-errors.js';
+} from '../../domain/transaction/transaction';
+import { TransactionRepository } from '../../domain/transaction/transaction.repository';
+import { isUniqueViolation } from '../db-errors';
 
 function toDomain(row: TransactionRow): Transaction {
   return {

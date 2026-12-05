@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../../shared/prisma/infrastructure/prisma.service.js';
-import { TransactionRepository } from '../../../domain/transaction/transaction.repository.js';
-import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction.errors.js';
-import type { UpdateTransactionInput } from './update-transaction.input.js';
-import type { UpdateTransactionOutput } from './update-transaction.output.js';
+import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service';
+import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
+import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction.errors';
+import type { UpdateTransactionInput } from './update-transaction.input';
+import type { UpdateTransactionOutput } from './update-transaction.output';
 
 @Injectable()
 export class UpdateTransactionUseCase {

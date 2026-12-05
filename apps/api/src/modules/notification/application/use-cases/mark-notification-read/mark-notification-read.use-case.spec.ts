@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryNotificationRepository } from '../../../infrastructure/notification/in-memory-notification.repository.js';
-import { MarkNotificationReadUseCase } from './mark-notification-read.use-case.js';
+import { InMemoryNotificationRepository } from '../../../infrastructure/notification/in-memory-notification.repository';
+import { MarkNotificationReadUseCase } from './mark-notification-read.use-case';
 
 describe('MarkNotificationReadUseCase', () => {
   it('marks every unread notification of a user as read, leaving other users untouched', async () => {

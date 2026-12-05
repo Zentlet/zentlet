@@ -1,4 +1,4 @@
-import type { NewBudgetAlert } from '../../../domain/budget-alert/budget-alert.js';
+import type { NewBudgetAlert } from '../../../domain/budget-alert/budget-alert';
 
 export type ReplaceBudgetAlertsInput = {
   userId: string;

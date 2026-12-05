@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../../shared/logger/domain/logger.js';
-import { isActiveConnection, type GmailConnection } from '../../domain/gmail-connection/gmail-connection.js';
-import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository.js';
-import { GmailClient } from '../../domain/gmail-client.js';
-import { TokenCipher } from '../../domain/token-cipher.js';
+import { Logger } from '../../../../infrastructure/logger/logger';
+import { isActiveConnection, type GmailConnection } from '../../domain/gmail-connection/gmail-connection';
+import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository';
+import { GmailClient } from '../../domain/gmail-client';
+import { TokenCipher } from '../../domain/token-cipher';
 
 @Injectable()
 export class GmailAccessService {

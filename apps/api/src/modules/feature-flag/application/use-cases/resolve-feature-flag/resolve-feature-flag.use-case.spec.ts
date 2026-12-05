@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { KvService } from '../../../../../shared/kv/application/kv.service.js';
-import { FakeKeyValueStore } from '../../../infrastructure/fake-key-value-store.js';
-import { FakeLogger } from '../../../infrastructure/fake-logger.js';
-import { InMemoryFeatureRepository } from '../../../infrastructure/feature/in-memory-feature.repository.js';
-import { InMemoryUserFeatureRepository } from '../../../infrastructure/user-feature/in-memory-user-feature.repository.js';
-import type { Feature } from '../../../domain/feature/feature.js';
-import { ResolveFeatureFlagUseCase } from './resolve-feature-flag.use-case.js';
+import { KvService } from '../../../../../infrastructure/kv/kv.service';
+import { FakeKeyValueStore } from '../../../infrastructure/fake-key-value-store';
+import { FakeLogger } from '../../../infrastructure/fake-logger';
+import { InMemoryFeatureRepository } from '../../../infrastructure/feature/in-memory-feature.repository';
+import { InMemoryUserFeatureRepository } from '../../../infrastructure/user-feature/in-memory-user-feature.repository';
+import type { Feature } from '../../../domain/feature/feature';
+import { ResolveFeatureFlagUseCase } from './resolve-feature-flag.use-case';
 
 const flag = (slug: string, enabled: boolean, rollout = 100): Feature => ({
   slug,

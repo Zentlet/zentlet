@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SummarizeTransactionsUseCase } from '../../../../transaction/application/use-cases/summarize-transactions/summarize-transactions.use-case.js';
-import type { Budget } from '../../../domain/budget/budget.js';
-import type { BudgetNotification, BudgetNotifier } from '../../../domain/budget-notifier.js';
-import { BudgetNotFoundError } from '../../../domain/budget.errors.js';
-import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository.js';
-import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository.js';
-import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository.js';
-import { CheckBudgetUseCase } from './check-budget.use-case.js';
+import type { SummarizeTransactionsUseCase } from '../../../../transaction/application/use-cases/summarize-transactions/summarize-transactions.use-case';
+import type { Budget } from '../../../domain/budget/budget';
+import type { BudgetNotification, BudgetNotifier } from '../../../domain/budget-notifier';
+import { BudgetNotFoundError } from '../../../domain/budget.errors';
+import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository';
+import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
+import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
+import { CheckBudgetUseCase } from './check-budget.use-case';
 
 const USER_ID = 'user-1';
 const NOW = new Date('2026-10-01T03:00:00.000Z');

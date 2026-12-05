@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../../generated/prisma/client.js';
-import { PrismaService } from '../../../shared/prisma/infrastructure/prisma.service.js';
-import type { Conversation } from '../domain/whatsapp-link/whatsapp-link.js';
-import { WhatsappLinkRepository } from '../domain/whatsapp-link/whatsapp-link.repository.js';
-import { toWhatsappLink } from './prisma-whatsapp-link.mapper.js';
+import { Prisma } from '@repo/database';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import type { Conversation } from '../domain/whatsapp-link/whatsapp-link';
+import { WhatsappLinkRepository } from '../domain/whatsapp-link/whatsapp-link.repository';
+import { toWhatsappLink } from './prisma-whatsapp-link.mapper';
 
 @Injectable()
 export class PrismaWhatsappLinkRepository extends WhatsappLinkRepository {

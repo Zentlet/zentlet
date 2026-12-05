@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { checkSignature, signatureManifest, SIGNATURE_TOLERANCE_MS } from './mercadopago.signature.js';
+import { checkSignature, signatureManifest, SIGNATURE_TOLERANCE_MS } from './mercadopago.signature';
 
 const SECRET = 'test-secret';
 const NOW = 1_790_000_000_000;

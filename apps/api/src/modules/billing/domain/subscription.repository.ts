@@ -4,7 +4,7 @@ import type {
   NewSubscription,
   ProviderState,
   Subscription,
-} from './subscription.js';
+} from './subscription';
 
 export abstract class SubscriptionRepository {
   abstract findHistory(userId: string, limit: number): Promise<Subscription[]>;

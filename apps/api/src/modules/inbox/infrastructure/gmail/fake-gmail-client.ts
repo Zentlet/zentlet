@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { GmailClient } from '../../domain/gmail-client.js';
+import { GmailClient } from '../../domain/gmail-client';
 
 export class FakeGmailClient extends GmailClient {
   isAvailable = vi.fn<GmailClient['isAvailable']>().mockReturnValue(true);

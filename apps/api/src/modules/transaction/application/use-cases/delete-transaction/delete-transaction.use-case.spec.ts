@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { TransactionNotFoundError } from '../../../domain/transaction.errors.js';
-import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository.js';
-import { DeleteTransactionUseCase } from './delete-transaction.use-case.js';
+import { TransactionNotFoundError } from '../../../domain/transaction.errors';
+import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
+import { DeleteTransactionUseCase } from './delete-transaction.use-case';
 
 const USER_ID = 'user-1';
 

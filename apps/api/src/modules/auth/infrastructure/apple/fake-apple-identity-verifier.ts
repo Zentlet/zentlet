@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AppleIdentityVerifier, type AppleIdentity } from '../../domain/apple/apple-identity-verifier.js';
+import { AppleIdentityVerifier, type AppleIdentity } from '../../domain/apple/apple-identity-verifier';
 
 /** Test double: resolves `verify` with pre-programmed identities instead of calling Apple. */
 @Injectable()
