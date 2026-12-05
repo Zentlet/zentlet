@@ -40,3 +40,5 @@ All tasks done. Verification: `npx tsc --noEmit` clean; `npx vitest run src/modu
 
 L1 (verbatim): "revisa todas dentro de auth y implementa el refactor con la skill backen enginier por fa"
 L2: Two parallel read-only audits ran (domain+application; infra+presentation) against backend-engineering skill Hard Rules, 7 findings each. Cross-checked both against the actual guard/module code before accepting anything (Hard Rule 0 — judgment over reflex, trust but verify delegated findings): rejected 2 of 14 as factually wrong (see S1). User chose to delete the dead Apple/session subsystem (S2) and to skip the Prisma unique-constraint migration for now (S3).
+
+L3: All 7 tasks implemented and committed in 3 work units on chore/migrate-turborepo (local, not pushed): 3ed7d3a (T1, dead subsystem removal), d719af2 (T2-T7), d523bb2 (addendum — apps/api/src/config/apple orphaned by T1's deletion, removed too; outside the auth folder but a direct consequence of T1, flagged to the user). Final verification: tsc clean, full `apps/api` vitest suite 573/573 passing.
