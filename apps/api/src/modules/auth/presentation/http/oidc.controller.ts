@@ -64,7 +64,9 @@ export class OidcController {
       return { url: this.absolute(url) };
     } catch (error) {
       if (error instanceof HttpException) {
-        if (error.getStatus() === NOT_FOUND) throw error;
+        if (error.getStatus() === NOT_FOUND) {
+          throw error;
+        }
         return { url: this.loginErrorUrl(this.errorCodeOf(error)) };
       }
       this.logger.error({ err: error }, 'auth.oidc_callback_failed');

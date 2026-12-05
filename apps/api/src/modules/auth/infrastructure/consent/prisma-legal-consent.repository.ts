@@ -11,7 +11,7 @@ export class PrismaLegalConsentRepository extends LegalConsentRepository {
     super();
   }
 
-  async record(userId: string, version: string): Promise<void> {
+  async recordIdempotently(userId: string, version: string): Promise<void> {
     await this.prisma.userConsent.createMany({
       data: LEGAL_DOCUMENTS.map((document) => ({ userId, document, version })),
       skipDuplicates: true,

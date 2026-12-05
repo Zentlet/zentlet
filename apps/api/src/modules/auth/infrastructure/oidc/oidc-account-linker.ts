@@ -36,7 +36,9 @@ export class OidcAccountLinker extends OidcAccountResolver {
     _tokens: OAuthTokens,
     context: OidcResolveContext,
   ) {
-    if (context.linkTo) throw this.refusal(OAUTH_ERROR_CODES.linkNotSupported);
+    if (context.linkTo) {
+      throw this.refusal(OAUTH_ERROR_CODES.linkNotSupported);
+    }
 
     const { provider, allowSignUp } = parseOAuthProviderName(profile.provider);
     try {
@@ -51,12 +53,15 @@ export class OidcAccountLinker extends OidcAccountResolver {
       });
       return user;
     } catch (error) {
-      if (error instanceof OAuthSignUpDisabledError)
+      if (error instanceof OAuthSignUpDisabledError) {
         throw this.refusal(OAUTH_ERROR_CODES.signUpDisabled);
-      if (error instanceof OAuthLinkRequiresVerifiedEmailError)
+      }
+      if (error instanceof OAuthLinkRequiresVerifiedEmailError) {
         throw this.refusal(OAUTH_ERROR_CODES.accountNotLinked);
-      if (error instanceof OAuthEmailNotVerifiedError)
+      }
+      if (error instanceof OAuthEmailNotVerifiedError) {
         throw this.refusal(OAUTH_ERROR_CODES.emailNotVerified);
+      }
       throw error;
     }
   }

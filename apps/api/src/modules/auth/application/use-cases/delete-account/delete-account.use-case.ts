@@ -19,13 +19,13 @@ export class DeleteAccountUseCase {
   ) {}
 
   async execute(input: DeleteAccountInput): Promise<void> {
-    await this.confirmOwnership(input);
+    await this.confirmOwnershipViaPasswordOrRecentSession(input);
     await this.deleteUser.execute(input.userId);
   }
 
-  // With a password, it is asked for again; without one (Google, GitHub or Apple only), the session
-  // must be recent, since a stolen old session should not be enough to erase the account.
-  private async confirmOwnership(input: DeleteAccountInput): Promise<void> {
+  private async confirmOwnershipViaPasswordOrRecentSession(
+    input: DeleteAccountInput,
+  ): Promise<void> {
     const credential = await this.accountRepository.findCredentialByUserId(
       input.userId,
     );
@@ -33,11 +33,15 @@ export class DeleteAccountUseCase {
       const matches =
         input.password !== undefined &&
         (await this.passwordHasher.verify(credential.password, input.password));
-      if (!matches) throw new InvalidPasswordError();
+      if (!matches) {
+        throw new InvalidPasswordError();
+      }
       return;
     }
 
     const sessionAge = Date.now() - input.sessionCreatedAt.getTime();
-    if (sessionAge > FRESH_SESSION_MS) throw new SessionNotFreshError();
+    if (sessionAge > FRESH_SESSION_MS) {
+      throw new SessionNotFreshError();
+    }
   }
 }

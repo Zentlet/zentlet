@@ -29,24 +29,28 @@ export class ResolveOAuthAccountUseCase {
     );
     if (linked) {
       const user = await this.userRepository.findById(linked.userId);
-      if (user) return { user };
+      if (user) {
+        return { user };
+      }
     }
 
-    if (!input.email || !input.emailVerified)
+    if (!input.email || !input.emailVerified) {
       throw new OAuthEmailNotVerifiedError();
+    }
     const email = input.email.toLowerCase();
 
     const existing = await this.userRepository.findByEmail(email);
     if (existing) {
-      // Link by email only when the account's owner proved the address too: otherwise whoever
-      // registered it first, with a password of their choosing, would share the account.
-      if (!existing.emailVerified)
+      if (!existing.emailVerified) {
         throw new OAuthLinkRequiresVerifiedEmailError();
+      }
       await this.linkIdentity(existing.id, input);
       return { user: existing };
     }
 
-    if (!input.allowSignUp) throw new OAuthSignUpDisabledError();
+    if (!input.allowSignUp) {
+      throw new OAuthSignUpDisabledError();
+    }
 
     return this.signUp(email, input);
   }
@@ -59,21 +63,33 @@ export class ResolveOAuthAccountUseCase {
     try {
       user = await this.createUser(email, input);
     } catch (error) {
-      // A concurrent first sign-in of the same identity may have won the race: resolve against it
-      // once, without allowing another sign-up, instead of failing the customer.
-      if (!(await this.userRepository.findByEmail(email))) throw error;
-      return this.execute({ ...input, allowSignUp: false });
+      return this.resolveLostSignUpRace(email, error, input);
     }
 
     try {
       await this.linkIdentity(user.id, input);
-      // The `-signup` provider only reaches this point after the sign-up page asserted the current texts.
-      await this.newUserOnboarding.onboard(user.id, LEGAL_VERSION);
+      await this.onboardWithAlreadyAssertedConsent(user.id);
     } catch (error) {
-      await this.newUserOnboarding.discard(user.id);
+      await this.newUserOnboarding.discardIncompleteSignUp(user.id);
       throw error;
     }
     return { user };
+  }
+
+  private async resolveLostSignUpRace(
+    email: string,
+    error: unknown,
+    input: ResolveOAuthAccountInput,
+  ): Promise<ResolveOAuthAccountOutput> {
+    const raceWinner = await this.userRepository.findByEmail(email);
+    if (!raceWinner) {
+      throw error;
+    }
+    return this.execute({ ...input, allowSignUp: false });
+  }
+
+  private onboardWithAlreadyAssertedConsent(userId: string): Promise<void> {
+    return this.newUserOnboarding.onboard(userId, LEGAL_VERSION);
   }
 
   private createUser(

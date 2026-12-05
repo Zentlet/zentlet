@@ -25,7 +25,9 @@ export class PasswordResetMailer extends PasswordResetHandler {
 
   async findUser(email: string) {
     const user = await this.userRepository.findByEmail(email);
-    if (!user) return null;
+    if (!user) {
+      return null;
+    }
     const credential = await this.accountRepository.findCredentialByUserId(
       user.id,
     );

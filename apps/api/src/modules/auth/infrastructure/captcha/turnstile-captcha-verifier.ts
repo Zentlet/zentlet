@@ -22,10 +22,11 @@ export class TurnstileCaptchaVerifier
   }
 
   onModuleInit(): void {
-    if (!this.isEnabled && process.env.NODE_ENV === 'production')
+    if (!this.isEnabled && process.env.NODE_ENV === 'production') {
       throw new Error(
         'TURNSTILE_SECRET_KEY is not set: refusing to start in production with bot/abuse protection disabled',
       );
+    }
   }
 
   get isEnabled(): boolean {
@@ -36,19 +37,25 @@ export class TurnstileCaptchaVerifier
     token: string | undefined,
     remoteIp: string | undefined,
   ): Promise<boolean> {
-    if (!this.config.secretKey || !token) return false;
+    if (!this.config.secretKey || !token) {
+      return false;
+    }
     const body = new URLSearchParams({
       secret: this.config.secretKey,
       response: token,
     });
-    if (remoteIp) body.set('remoteip', remoteIp);
+    if (remoteIp) {
+      body.set('remoteip', remoteIp);
+    }
     try {
       const response = await fetch(SITEVERIFY_URL, {
         method: 'POST',
         body,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (!response.ok) return false;
+      if (!response.ok) {
+        return false;
+      }
       const result = (await response.json()) as { success?: boolean };
       return result.success === true;
     } catch (error) {

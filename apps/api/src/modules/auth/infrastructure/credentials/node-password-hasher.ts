@@ -15,8 +15,11 @@ function deriveKey(password: string, salt: string): Promise<Buffer> {
       SCRYPT_CONFIG.dkLen,
       { N: SCRYPT_CONFIG.N, r: SCRYPT_CONFIG.r, p: SCRYPT_CONFIG.p, maxmem: 128 * SCRYPT_CONFIG.N * SCRYPT_CONFIG.r * 2 },
       (error, derivedKey) => {
-        if (error) reject(error);
-        else resolve(derivedKey);
+        if (error) {
+          reject(error);
+        } else {
+          resolve(derivedKey);
+        }
       },
     );
   });
@@ -32,15 +35,21 @@ export class NodePasswordHasher extends PasswordHasher {
 
   async verify(hash: string, password: string): Promise<boolean> {
     const separatorIndex = hash.indexOf(':');
-    if (separatorIndex === -1) return false;
+    if (separatorIndex === -1) {
+      return false;
+    }
 
     const salt = hash.slice(0, separatorIndex);
     const storedKeyHex = hash.slice(separatorIndex + 1);
-    if (!salt || !storedKeyHex) return false;
+    if (!salt || !storedKeyHex) {
+      return false;
+    }
 
     const storedKey = Buffer.from(storedKeyHex, 'hex');
     const derivedKey = await deriveKey(password, salt);
-    if (storedKey.length !== derivedKey.length) return false;
+    if (storedKey.length !== derivedKey.length) {
+      return false;
+    }
 
     return timingSafeEqual(storedKey, derivedKey);
   }

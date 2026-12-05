@@ -24,22 +24,11 @@ export class SignUpWithCredentialUseCase {
   async execute(
     input: SignUpWithCredentialInput,
   ): Promise<SignUpWithCredentialOutput> {
-    if (input.acceptedLegalVersion !== LEGAL_VERSION)
+    if (input.acceptedLegalVersion !== LEGAL_VERSION) {
       throw new LegalConsentRequiredError();
-
-    // An existing user (e.g. created via Apple sign-in) must never get a
-    // password attached without proving ownership of the email — otherwise
-    // anyone who knows that email can take over the account. Always create a
-    // brand-new user for sign-up; deliberate linking is a separate, verified feature.
-    const existingUser = await this.userRepository.findByEmail(input.email);
-    if (existingUser) {
-      // Pay the same password-hashing cost a real sign-up would before
-      // rejecting, so this branch does not return measurably faster than a
-      // successful one — otherwise response time becomes an enumeration
-      // side channel even once the response body is made identical.
-      await this.passwordHasher.hash(input.password);
-      throw new EmailAlreadyRegisteredError();
     }
+
+    await this.rejectIfEmailAlreadyRegistered(input.email, input.password);
 
     const now = new Date();
     const user = await this.userRepository.create({
@@ -66,10 +55,28 @@ export class SignUpWithCredentialUseCase {
 
       await this.newUserOnboarding.onboard(user.id, input.acceptedLegalVersion);
     } catch (error) {
-      await this.newUserOnboarding.discard(user.id);
+      await this.newUserOnboarding.discardIncompleteSignUp(user.id);
       throw error;
     }
 
     return { user };
+  }
+
+  private async rejectIfEmailAlreadyRegistered(
+    email: string,
+    password: string,
+  ): Promise<void> {
+    const existingUser = await this.userRepository.findByEmail(email);
+    if (!existingUser) {
+      return;
+    }
+    await this.hashWithSameCostAsSuccessfulSignUp(password);
+    throw new EmailAlreadyRegisteredError();
+  }
+
+  private hashWithSameCostAsSuccessfulSignUp(
+    password: string,
+  ): Promise<string> {
+    return this.passwordHasher.hash(password);
   }
 }

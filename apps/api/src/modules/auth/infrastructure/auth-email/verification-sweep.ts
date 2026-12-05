@@ -19,7 +19,9 @@ export async function keepVerificationBounded(
   });
 
   const excess = (await prisma.verification.count({ where: ours })) - max;
-  if (excess <= 0) return;
+  if (excess <= 0) {
+    return;
+  }
 
   const soonest = await prisma.verification.findMany({
     where: ours,

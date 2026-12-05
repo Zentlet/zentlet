@@ -9,8 +9,10 @@ export class InMemoryLegalConsentRepository extends LegalConsentRepository {
   readonly rows: { userId: string; document: string; version: string }[] = [];
   failWith: Error | null = null;
 
-  async record(userId: string, version: string): Promise<void> {
-    if (this.failWith) throw this.failWith;
+  async recordIdempotently(userId: string, version: string): Promise<void> {
+    if (this.failWith) {
+      throw this.failWith;
+    }
     for (const document of LEGAL_DOCUMENTS) {
       const known = this.rows.some(
         (row) =>
@@ -18,7 +20,9 @@ export class InMemoryLegalConsentRepository extends LegalConsentRepository {
           row.document === document &&
           row.version === version,
       );
-      if (!known) this.rows.push({ userId, document, version });
+      if (!known) {
+        this.rows.push({ userId, document, version });
+      }
     }
   }
 }

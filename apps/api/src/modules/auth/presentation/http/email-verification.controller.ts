@@ -34,11 +34,12 @@ export class EmailVerificationController {
   @HttpCode(200)
   async verify(@Body({ schema: verifyEmailSchema }) body: VerifyEmailBody) {
     const verified = await this.emailVerificationService.verify(body.token);
-    if (!verified)
+    if (!verified) {
       throw new BadRequestException({
         code: 'INVALID_TOKEN',
         message: 'Invalid or expired link',
       });
+    }
     return { email: verified.email, emailVerified: true };
   }
 
@@ -58,8 +59,9 @@ export class EmailVerificationController {
   private async sendVerificationLink(email: string): Promise<void> {
     try {
       const user = await this.userRepository.findByEmail(email);
-      if (user && !user.emailVerified)
+      if (user && !user.emailVerified) {
         await this.emailVerificationService.send(user);
+      }
     } catch (error) {
       this.logger.error({ err: error }, 'auth.verification_email_failed');
     }

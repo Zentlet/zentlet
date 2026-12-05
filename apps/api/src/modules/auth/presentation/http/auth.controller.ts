@@ -73,11 +73,15 @@ export class AuthController {
             message: error.message,
           });
         }
-        if (error instanceof EmailAlreadyRegisteredError) return null;
+        if (error instanceof EmailAlreadyRegisteredError) {
+          return null;
+        }
         throw error;
       });
 
-    if (!signedUp) return { emailVerificationRequired: true };
+    if (!signedUp) {
+      return { emailVerificationRequired: true };
+    }
 
     const { user } = signedUp;
     if (this.emailService.isConfigured()) {
@@ -100,11 +104,12 @@ export class AuthController {
         requireVerifiedEmail: this.emailService.isConfigured(),
       })
       .catch(async (error: unknown) => {
-        if (error instanceof InvalidCredentialsError)
+        if (error instanceof InvalidCredentialsError) {
           throw new UnauthorizedException({
             code: 'INVALID_CREDENTIALS',
             message: error.message,
           });
+        }
         if (error instanceof EmailNotVerifiedError) {
           await this.emailVerificationService.send(error.user);
           throw new ForbiddenException({
@@ -145,16 +150,18 @@ export class AuthController {
         sessionCreatedAt: session.createdAt,
       })
       .catch((error: unknown) => {
-        if (error instanceof InvalidPasswordError)
+        if (error instanceof InvalidPasswordError) {
           throw new BadRequestException({
             code: 'INVALID_PASSWORD',
             message: error.message,
           });
-        if (error instanceof SessionNotFreshError)
+        }
+        if (error instanceof SessionNotFreshError) {
           throw new BadRequestException({
             code: 'SESSION_EXPIRED',
             message: error.message,
           });
+        }
         throw error;
       });
     await this.signInService.signOut();

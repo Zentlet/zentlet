@@ -58,7 +58,9 @@ class CountingRateLimitService {
 
   async hit(key: string, limit: number) {
     this.keys.push(key);
-    if (!this.enforcing) return { allowed: true, count: 0 };
+    if (!this.enforcing) {
+      return { allowed: true, count: 0 };
+    }
     const count = (this.counts.get(key) ?? 0) + 1;
     this.counts.set(key, count);
     return { allowed: count <= limit, count };
@@ -76,7 +78,6 @@ export type FakeIdentity = {
   picture?: string;
 };
 
-// An OAuth 2.0 provider whose endpoints answer from memory, standing in for Google and GitHub.
 function fakeIdentityProvider() {
   const idp: { identity: FakeIdentity } = {
     identity: { sub: 'idp-subject', email_verified: true },
@@ -87,9 +88,12 @@ function fakeIdentityProvider() {
     });
   const fetchStub: typeof fetch = async (input) => {
     const url = input instanceof Request ? input.url : input.toString();
-    if (url.endsWith('/token'))
+    if (url.endsWith('/token')) {
       return json({ access_token: 'access-token', token_type: 'bearer' });
-    if (url.endsWith('/userinfo')) return json(idp.identity);
+    }
+    if (url.endsWith('/userinfo')) {
+      return json(idp.identity);
+    }
     return new Response('not found', { status: 404 });
   };
   const config: OidcProviderConfig = {
@@ -164,7 +168,9 @@ export async function buildAuthTestApp({
     failCancel: false,
     cancelSubscription: {
       execute: async (userId: string, source: string) => {
-        if (accountCleanup.failCancel) throw new Error('gateway down');
+        if (accountCleanup.failCancel) {
+          throw new Error('gateway down');
+        }
         accountCleanup.calls.push(`cancel:${userId}:${source}`);
         return true;
       },
@@ -244,6 +250,8 @@ export async function buildAuthTestApp({
 
 export const tokenFrom = (email: Email | undefined): string => {
   const token = email?.text.match(/token=([^\s&"]+)/)?.[1];
-  if (!token) throw new Error('No token link in the email');
+  if (!token) {
+    throw new Error('No token link in the email');
+  }
   return token;
 };

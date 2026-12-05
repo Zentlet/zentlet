@@ -66,8 +66,9 @@ export class PrismaOidcStateStore implements OidcStateStore {
         expiresAt: row.expiresAt,
       };
     } catch (error) {
-      if ((error as { code?: string }).code === RECORD_NOT_FOUND)
+      if ((error as { code?: string }).code === RECORD_NOT_FOUND) {
         return undefined;
+      }
       throw error;
     }
   }

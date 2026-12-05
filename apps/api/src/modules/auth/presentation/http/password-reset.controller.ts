@@ -44,11 +44,12 @@ export class PasswordResetController {
       body.token,
       body.password,
     );
-    if (!result)
+    if (!result) {
       throw new BadRequestException({
         code: 'INVALID_TOKEN',
         message: 'Invalid or expired link',
       });
+    }
     return { status: true };
   }
 }

@@ -9,9 +9,7 @@ import { UserRepository } from '../../../../users/domain/user/user.repository';
 import type { SignInWithPasswordInput } from './sign-in-with-password.input';
 import type { SignInWithPasswordOutput } from './sign-in-with-password.output';
 
-// Checked when the account or its password does not exist, so the response time
-// does not reveal which emails are registered.
-const DUMMY_PASSWORD_HASH = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
+const CONSTANT_TIME_FALLBACK_HASH = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
 
 @Injectable()
 export class SignInWithPasswordUseCase {
@@ -30,14 +28,16 @@ export class SignInWithPasswordUseCase {
       : null;
 
     const isValidPassword = await this.passwordHasher.verify(
-      credential?.password ?? DUMMY_PASSWORD_HASH,
+      credential?.password ?? CONSTANT_TIME_FALLBACK_HASH,
       input.password,
     );
-    if (!user || !credential?.password || !isValidPassword)
+    if (!user || !credential?.password || !isValidPassword) {
       throw new InvalidCredentialsError();
+    }
 
-    if (input.requireVerifiedEmail && !user.emailVerified)
+    if (input.requireVerifiedEmail && !user.emailVerified) {
       throw new EmailNotVerifiedError(user);
+    }
 
     return { user };
   }

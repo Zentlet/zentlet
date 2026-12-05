@@ -19,7 +19,9 @@ export function buildFakeOnboarding(userRepository: UserRepository) {
     created: [] as string[],
     failWith: null as Error | null,
     execute: async (userId: string) => {
-      if (privateLists.failWith) throw privateLists.failWith;
+      if (privateLists.failWith) {
+        throw privateLists.failWith;
+      }
       privateLists.created.push(userId);
     },
   };

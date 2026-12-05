@@ -35,7 +35,9 @@ function oauthProviders({
     credentials: Credentials,
     preset: typeof google,
   ) => {
-    if (!credentials.clientId || !credentials.clientSecret) return;
+    if (!credentials.clientId || !credentials.clientSecret) {
+      return;
+    }
     const config = preset({
       clientId: credentials.clientId,
       clientSecret: credentials.clientSecret,

@@ -13,19 +13,27 @@ export class NewUserOnboardingService {
     private readonly logger: Logger,
   ) {}
 
-  /**
-   * Sensitive financial data may only be kept for an account whose acceptance of the legal texts is
-   * on record, so a failure to record it removes the account that was just created. The private list
-   * is a convenience (it is created on first use anyway), so its failure is only logged.
-   */
   async onboard(userId: string, acceptedLegalVersion: string): Promise<void> {
+    await this.recordConsentOrDiscardAccount(userId, acceptedLegalVersion);
+    await this.createPrivateListBestEffort(userId);
+  }
+
+  private async recordConsentOrDiscardAccount(
+    userId: string,
+    acceptedLegalVersion: string,
+  ): Promise<void> {
     try {
-      await this.legalConsentRepository.record(userId, acceptedLegalVersion);
+      await this.legalConsentRepository.recordIdempotently(
+        userId,
+        acceptedLegalVersion,
+      );
     } catch (error) {
-      await this.discard(userId);
+      await this.discardIncompleteSignUp(userId);
       throw error;
     }
+  }
 
+  private async createPrivateListBestEffort(userId: string): Promise<void> {
     await this.ensurePrivateList
       .execute(userId)
       .catch((error: unknown) =>
@@ -33,8 +41,7 @@ export class NewUserOnboardingService {
       );
   }
 
-  /** Removes an account whose sign-up could not be completed, so its email is not left blocked. */
-  async discard(userId: string): Promise<void> {
+  async discardIncompleteSignUp(userId: string): Promise<void> {
     await this.userRepository
       .delete(userId)
       .catch((error: unknown) =>
