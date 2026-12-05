@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
 import { fail } from '../../../domain/feature-flag.errors';
 import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository';
@@ -15,7 +16,9 @@ export class AssignUserFeatureOverrideUseCase {
 
   async execute({ userId, slug, enabled, actor }: AssignUserFeatureOverrideInput): Promise<AssignUserFeatureOverrideOutput> {
     const assigned = await this.userFeatureRepository.assign(userId, slug, enabled, actor);
-    if (assigned === 'flag_not_found') return fail('flag_not_found');
+    if (assigned === 'flag_not_found') {
+      return fail('flag_not_found');
+    }
 
     await this.kv.withStore((store) => store.delete(userOverrideKey(userId, slug)));
     return { override: assigned };

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { InboxTransaction } from '../../../domain/inbox-transaction/inbox-transaction';
 import { InboxTransactionRepository } from '../../../domain/inbox-transaction/inbox-transaction.repository';
 

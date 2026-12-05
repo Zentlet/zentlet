@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { InboxTransaction as InboxTransactionRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type {
   AcceptedInboxTransactionDraft,
@@ -74,7 +75,9 @@ export class PrismaInboxTransactionRepository extends InboxTransactionRepository
       await this.prisma.inboxTransaction.create({ data: item });
       return 'created';
     } catch (error) {
-      if (isUniqueViolation(error)) return 'duplicate';
+      if (isUniqueViolation(error)) {
+        return 'duplicate';
+      }
       throw error;
     }
   }

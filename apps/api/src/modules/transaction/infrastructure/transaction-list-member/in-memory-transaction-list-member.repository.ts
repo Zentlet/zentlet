@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { TransactionListRole } from '../../domain/transaction-list/transaction-list';
 import type { TransactionListMember } from '../../domain/transaction-list-member/transaction-list-member';
 import { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository';
@@ -23,18 +24,30 @@ export class InMemoryTransactionListMemberRepository extends TransactionListMemb
 
   async updateRole(listId: string, userId: string, role: TransactionListRole): Promise<void> {
     const member = await this.find(listId, userId);
-    if (member) member.role = role;
+    if (member) {
+      member.role = role;
+    }
   }
 
   async remove(listId: string, userId: string): Promise<void> {
     const index = this.members.findIndex((member) => member.listId === listId && member.userId === userId);
-    if (index !== -1) this.members.splice(index, 1);
+    if (index !== -1) {
+      this.members.splice(index, 1);
+    }
   }
 
-  async transferOwnership(listId: string, fromUserId: string, toUserId: string): Promise<void> {
+  async transferOwnership(listId: string, fromUserId: string, toUserId: string): Promise<'transferred' | 'not_current_owner'> {
+    const current = await this.find(listId, fromUserId);
+    if (!current || current.role !== 'owner') {
+      return 'not_current_owner';
+    }
+
     const newOwner = await this.find(listId, toUserId);
-    if (newOwner) newOwner.role = 'owner';
+    if (newOwner) {
+      newOwner.role = 'owner';
+    }
     await this.remove(listId, fromUserId);
+    return 'transferred';
   }
 
   // Test helper — not part of the port, only used to set up fixtures.

@@ -10,7 +10,9 @@ export function isUniqueViolation(error: unknown): boolean {
 
 /** The unique constraint's column names (Prisma's `meta.target` on a P2002), used to tell which unique constraint was violated. */
 export function uniqueViolationTarget(error: unknown): string[] | null {
-  if (!isUniqueViolation(error)) return null;
+  if (!isUniqueViolation(error)) {
+    return null;
+  }
   const meta = (error as { meta?: { target?: unknown } }).meta;
   return Array.isArray(meta?.target) ? (meta.target as string[]) : null;
 }

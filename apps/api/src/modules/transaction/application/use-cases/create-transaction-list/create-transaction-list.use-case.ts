@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { TransactionListIdTakenError } from '../../../domain/transaction-list.errors';
 import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository';
 import type { CreateTransactionListInput } from './create-transaction-list.input';
@@ -11,7 +12,9 @@ export class CreateTransactionListUseCase {
   async execute(input: CreateTransactionListInput): Promise<CreateTransactionListOutput> {
     const existing = await this.transactionListRepository.findById(input.id);
     if (existing) {
-      if (existing.ownerId !== input.userId) throw new TransactionListIdTakenError(input.id);
+      if (existing.ownerId !== input.userId) {
+        throw new TransactionListIdTakenError(input.id);
+      }
       return { list: existing, created: false };
     }
 
@@ -23,12 +26,18 @@ export class CreateTransactionListUseCase {
       color: input.color,
       currency: input.currency,
     });
-    if (created !== 'id_taken') return { list: created, created: true };
+    if (created !== 'id_taken') {
+      return { list: created, created: true };
+    }
 
-    // Lost the race between our existence check and the insert: another
-    // request with the same id landed first.
-    const retried = await this.transactionListRepository.findById(input.id);
-    if (!retried) throw new TransactionListIdTakenError(input.id);
+    return this.recoverFromLostIdRace(input.id);
+  }
+
+  private async recoverFromLostIdRace(id: string): Promise<CreateTransactionListOutput> {
+    const retried = await this.transactionListRepository.findById(id);
+    if (!retried) {
+      throw new TransactionListIdTakenError(id);
+    }
     return { list: retried, created: false };
   }
 }

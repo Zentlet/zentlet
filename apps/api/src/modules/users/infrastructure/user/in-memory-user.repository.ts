@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { User } from '../../domain/user/user';
 import { UserRepository } from '../../domain/user/user.repository';
 
@@ -27,7 +28,9 @@ export class InMemoryUserRepository extends UserRepository {
 
   async markEmailVerified(id: string, email: string): Promise<boolean> {
     const user = this.users.get(id);
-    if (!user || user.email !== email) return false;
+    if (!user || user.email !== email) {
+      return false;
+    }
     this.users.set(id, { ...user, emailVerified: true });
     return true;
   }

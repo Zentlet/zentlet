@@ -10,10 +10,14 @@ function normalize(text: string): string {
 
 export function matchCategoryByName(text: string, categories: WhatsappCategory[]): string | null {
   const clean = normalize(text);
-  if (!clean) return null;
+  if (!clean) {
+    return null;
+  }
 
   const exact = categories.find((category) => normalize(category.name) === clean);
-  if (exact) return exact.id;
+  if (exact) {
+    return exact.id;
+  }
 
   const named = categories.find((category) => clean.includes(normalize(category.name)));
   return named?.id ?? null;
@@ -28,8 +32,12 @@ export function resolveCategoryId(
   categories: WhatsappCategory[],
 ): string | null {
   const matched = matchCategoryByName(text, categories);
-  if (matched) return matched;
-  if (!aiSuggestedCategoryId) return null;
+  if (matched) {
+    return matched;
+  }
+  if (!aiSuggestedCategoryId) {
+    return null;
+  }
 
   return categories.some((category) => category.id === aiSuggestedCategoryId) ? aiSuggestedCategoryId : null;
 }

@@ -10,6 +10,6 @@ import { PrismaCategoryRepository } from './infrastructure/prisma-category.repos
     ListCategoriesUseCase,
     { provide: CategoryRepository, useClass: PrismaCategoryRepository },
   ],
-  exports: [CreateCategoryUseCase, ListCategoriesUseCase],
+  exports: [ListCategoriesUseCase],
 })
 export class CategoryModule {}

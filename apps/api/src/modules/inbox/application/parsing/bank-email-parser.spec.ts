@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { parseBankEmail } from './bank-email-parser';
 
 const BCP_BODY = `Realizaste un consumo de S/ 14.50 con tu Tarjeta de Débito BCP en IKF A53 PIURA 21.

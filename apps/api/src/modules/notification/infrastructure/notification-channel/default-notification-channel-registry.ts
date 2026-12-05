@@ -19,7 +19,9 @@ export class DefaultNotificationChannelRegistry extends NotificationChannelRegis
 
   get(name: string): NotificationChannel {
     const channel = this.channels.get(name);
-    if (!channel) throw new UnknownNotificationChannelError(name);
+    if (!channel) {
+      throw new UnknownNotificationChannelError(name);
+    }
     return channel;
   }
 }

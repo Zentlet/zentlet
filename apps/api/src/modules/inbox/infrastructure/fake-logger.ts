@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+
 import type { Logger } from '../../../shared/infrastructure/logger/logger';
 
 // A plain object, not the `Logger` abstract class: reading `logger.warn` to

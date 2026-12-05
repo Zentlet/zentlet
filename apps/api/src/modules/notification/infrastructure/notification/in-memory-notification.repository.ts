@@ -12,7 +12,9 @@ export class InMemoryNotificationRepository extends NotificationRepository {
       [...this.notifications.values()].some(
         (notification) => notification.userId === input.userId && notification.dedupeKey === input.dedupeKey,
       );
-    if (isDuplicate) return 'duplicate';
+    if (isDuplicate) {
+      return 'duplicate';
+    }
 
     const notification: Notification = {
       id: crypto.randomUUID(),

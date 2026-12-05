@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository';
 import { GmailConnectionRepository } from '../../../domain/gmail-connection/gmail-connection.repository';
 import { GmailClient } from '../../../domain/gmail-client';

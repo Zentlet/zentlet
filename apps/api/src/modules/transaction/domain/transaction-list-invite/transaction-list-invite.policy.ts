@@ -8,7 +8,9 @@ type InviteStatus = {
 
 export function isInviteUsable(invite: InviteStatus, now: Date): boolean {
   const alreadyUsed = invite.acceptedAt !== null || invite.revokedAt !== null;
-  if (alreadyUsed) return false;
+  if (alreadyUsed) {
+    return false;
+  }
 
   return invite.expiresAt.getTime() > now.getTime();
 }

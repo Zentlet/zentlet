@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { CategoryModule } from '../category/index';
 import { TransactionModule } from '../transaction/index';
 import { ConsumeLinkCodeUseCase } from './application/use-cases/consume-link-code/consume-link-code.use-case';

@@ -19,7 +19,9 @@ export class NotifyUseCase {
       dedupeKey: input.dedupeKey,
     });
     const alreadyNotified = notification === 'duplicate';
-    if (alreadyNotified) return { status: 'duplicate' };
+    if (alreadyNotified) {
+      return { status: 'duplicate' };
+    }
 
     const deliveryIds = await this.deliveryRepository.createPending(notification.id, input.channels);
     return { status: 'created', notificationId: notification.id, deliveryIds };

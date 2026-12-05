@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type {
   DueRecurringTransaction,
   OccurrenceDraft,
@@ -41,9 +42,13 @@ export class InMemoryRecurringTransactionRepository extends RecurringTransaction
   async findDueBy(date: Date): Promise<DueRecurringTransaction[]> {
     const due: DueRecurringTransaction[] = [];
     for (const template of this.templates.values()) {
-      if (template.nextDueDate.getTime() > date.getTime()) continue;
+      if (template.nextDueDate.getTime() > date.getTime()) {
+        continue;
+      }
       const listId = this.occurrences.get(template.id)?.[0]?.listId;
-      if (!listId) continue;
+      if (!listId) {
+        continue;
+      }
       due.push({ ...template, listId });
     }
     return due;
@@ -57,7 +62,9 @@ export class InMemoryRecurringTransactionRepository extends RecurringTransaction
 
     let createdCount = 0;
     for (const draft of drafts) {
-      if (existingDates.has(draft.transactionDate.getTime())) continue;
+      if (existingDates.has(draft.transactionDate.getTime())) {
+        continue;
+      }
       existing.push({ id: crypto.randomUUID(), transactionDate: draft.transactionDate, listId: draft.listId });
       existingDates.add(draft.transactionDate.getTime());
       createdCount += 1;
@@ -65,14 +72,18 @@ export class InMemoryRecurringTransactionRepository extends RecurringTransaction
     this.occurrences.set(id, existing);
 
     const template = this.templates.get(id);
-    if (template) this.templates.set(id, { ...template, nextDueDate });
+    if (template) {
+      this.templates.set(id, { ...template, nextDueDate });
+    }
 
     return createdCount;
   }
 
   async deleteOwned(id: string, userId: string): Promise<boolean> {
     const template = this.templates.get(id);
-    if (!template || template.userId !== userId) return false;
+    if (!template || template.userId !== userId) {
+      return false;
+    }
     this.templates.delete(id);
     // Already-generated transactions survive via the DB's `onDelete: SetNull`;
     // this fake deliberately leaves `occurrences` untouched for the same reason.

@@ -65,7 +65,9 @@ export function checkoutBody(input: CheckoutInput, now: Date) {
 
 export function toSubscriptionSnapshot(preapproval: MpPreapproval): SubscriptionSnapshot {
   const status = SUBSCRIPTION_STATUS[preapproval.status];
-  if (!status) throw new BillingProviderError(`Unknown preapproval status: ${preapproval.status}`, 502);
+  if (!status) {
+    throw new BillingProviderError(`Unknown preapproval status: ${preapproval.status}`, 502);
+  }
   return {
     externalId: preapproval.id,
     reference: preapproval.external_reference ?? null,
@@ -76,8 +78,12 @@ export function toSubscriptionSnapshot(preapproval: MpPreapproval): Subscription
 
 function paymentStatus(authorized: MpAuthorizedPayment): PaymentStatus {
   const fromPayment = authorized.payment?.status ? PAYMENT_STATUS[authorized.payment.status] : undefined;
-  if (fromPayment) return fromPayment;
-  if (authorized.status === 'recycling' || authorized.status === 'cancelled') return 'failed';
+  if (fromPayment) {
+    return fromPayment;
+  }
+  if (authorized.status === 'recycling' || authorized.status === 'cancelled') {
+    return 'failed';
+  }
   return 'pending';
 }
 

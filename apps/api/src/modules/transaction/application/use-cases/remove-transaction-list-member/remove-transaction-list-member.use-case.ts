@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import {
   TransactionListForbiddenError,
   TransactionListMembershipNotFoundError,
@@ -14,18 +15,28 @@ export class RemoveTransactionListMemberUseCase {
 
   async execute(input: RemoveTransactionListMemberInput): Promise<void> {
     const membership = await this.transactionListMemberRepository.find(input.listId, input.userId);
-    if (!membership) throw new TransactionListNotFoundError(input.listId);
+    if (!membership) {
+      throw new TransactionListNotFoundError(input.listId);
+    }
 
     const isLeavingList = input.memberId === input.userId;
 
     if (isLeavingList) {
-      if (membership.role === 'owner') throw new TransactionListOwnerCannotLeaveError(input.listId);
+      if (membership.role === 'owner') {
+        throw new TransactionListOwnerCannotLeaveError(input.listId);
+      }
     } else {
-      if (membership.role !== 'owner') throw new TransactionListForbiddenError(input.listId);
+      if (membership.role !== 'owner') {
+        throw new TransactionListForbiddenError(input.listId);
+      }
 
       const target = await this.transactionListMemberRepository.find(input.listId, input.memberId);
-      if (!target) throw new TransactionListMembershipNotFoundError(input.listId, input.memberId);
-      if (target.role === 'owner') throw new TransactionListForbiddenError(input.listId);
+      if (!target) {
+        throw new TransactionListMembershipNotFoundError(input.listId, input.memberId);
+      }
+      if (target.role === 'owner') {
+        throw new TransactionListForbiddenError(input.listId);
+      }
     }
 
     await this.transactionListMemberRepository.remove(input.listId, input.memberId);

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
 import type { PaymentSnapshot } from '../../../domain/billing-provider';
 import { BillingPaymentRepository } from '../../../domain/billing-payment.repository';
@@ -13,7 +14,9 @@ const LOCAL_REFUND_STATUSES: PaymentStatus[] = ['refunded', 'partially_refunded'
 function resolvePaymentStatus(current: PaymentStatus | null, incoming: PaymentStatus): PaymentStatus {
   const refundedLocally = current !== null && LOCAL_REFUND_STATUSES.includes(current);
   const providerStillApproved = incoming === 'approved';
-  if (refundedLocally && providerStillApproved) return current;
+  if (refundedLocally && providerStillApproved) {
+    return current;
+  }
   return incoming;
 }
 
@@ -31,7 +34,9 @@ export class RecordPaymentUseCase {
       providerName,
       snapshot.subscriptionExternalId,
     );
-    if (!subscription) return null;
+    if (!subscription) {
+      return null;
+    }
 
     const currentStatus = await this.billingPaymentRepository.findStatus(providerName, snapshot.externalId);
     await this.billingPaymentRepository.upsert({

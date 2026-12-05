@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
 import type { Budget } from '../../../domain/budget/budget';
 import { BudgetRepository } from '../../../domain/budget/budget.repository';
@@ -23,16 +24,22 @@ export class CreateBudgetUseCase {
     if (input.id) {
       const existing = await this.budgetRepository.findById(input.id);
       if (existing) {
-        if (existing.userId !== input.userId) throw new BudgetIdTakenError(input.id);
+        if (existing.userId !== input.userId) {
+          throw new BudgetIdTakenError(input.id);
+        }
         return this.toOutput(existing, false);
       }
     }
 
     const ownsCategory = await this.categoryBelongsToUser(input.categoryId, input.userId);
-    if (!ownsCategory) throw new CategoryNotOwnedError(input.categoryId);
+    if (!ownsCategory) {
+      throw new CategoryNotOwnedError(input.categoryId);
+    }
 
     const ownsList = await this.listBelongsToUser(input.listId, input.userId);
-    if (!ownsList) throw new TransactionListNotOwnedError(input.listId);
+    if (!ownsList) {
+      throw new TransactionListNotOwnedError(input.listId);
+    }
 
     const now = new Date();
     const draft: Budget = {
@@ -53,10 +60,14 @@ export class CreateBudgetUseCase {
       // Lost the race between our existence check and the insert: another
       // request with the same id landed first.
       const retried = await this.budgetRepository.findOwned(draft.id, input.userId);
-      if (!retried) throw new BudgetIdTakenError(draft.id);
+      if (!retried) {
+        throw new BudgetIdTakenError(draft.id);
+      }
       return this.toOutput(retried, false);
     }
-    if (created === 'duplicate_budget') throw new DuplicateBudgetError(input.listId, input.categoryId);
+    if (created === 'duplicate_budget') {
+      throw new DuplicateBudgetError(input.listId, input.categoryId);
+    }
 
     const limit = await this.budgetLimitRepository.append({
       budgetId: created.id,

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { EmailInbox as EmailInboxRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { EmailInbox, EmailVerification } from '../../domain/email-inbox/email-inbox';
 import { EmailInboxRepository } from '../../domain/email-inbox/email-inbox.repository';
@@ -37,7 +38,9 @@ export class PrismaEmailInboxRepository extends EmailInboxRepository {
       const row = await this.prisma.emailInbox.create({ data: { userId, address } });
       return toDomain(row);
     } catch (error) {
-      if (isUniqueViolation(error)) return 'conflict';
+      if (isUniqueViolation(error)) {
+        return 'conflict';
+      }
       throw error;
     }
   }

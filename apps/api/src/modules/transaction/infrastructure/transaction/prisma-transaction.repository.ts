@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma, Transaction as TransactionRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type {
   FeedCursor,
@@ -81,14 +82,18 @@ export class PrismaTransactionRepository extends TransactionRepository {
       });
       return toDomain(row);
     } catch (error) {
-      if (isUniqueViolation(error)) return 'id_taken';
+      if (isUniqueViolation(error)) {
+        return 'id_taken';
+      }
       throw error;
     }
   }
 
   async update(id: string, userId: string, patch: TransactionPatch): Promise<Transaction | null> {
     const { count } = await this.prisma.transaction.updateMany({ where: { id, userId }, data: patch });
-    if (count === 0) return null;
+    if (count === 0) {
+      return null;
+    }
     return this.findOwned(id, userId);
   }
 

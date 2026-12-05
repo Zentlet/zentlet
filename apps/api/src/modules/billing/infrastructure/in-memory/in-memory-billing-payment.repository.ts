@@ -1,21 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import type { PaymentStatus } from '../domain/billing.types';
-import { BillingPaymentRepository } from '../domain/billing-payment.repository';
-import type { BillingPayment, PaymentRecord, PaymentWithSubscription, Refund } from '../domain/billing-payment';
-import type { Subscription } from '../domain/subscription';
+
+import type { PaymentStatus } from '../../domain/billing.types';
+import { BillingPaymentRepository } from '../../domain/billing-payment.repository';
+import type { BillingPayment, PaymentRecord, PaymentWithSubscription, Refund } from '../../domain/billing-payment';
+import type { Subscription } from '../../domain/subscription';
 
 @Injectable()
 export class InMemoryBillingPaymentRepository extends BillingPaymentRepository {
   private readonly payments = new Map<string, BillingPayment>();
   private readonly subscriptions = new Map<string, Subscription>();
 
-  // Lets tests register the subscriptions this fake should resolve for findWithSubscription.
   registerSubscription(subscription: Subscription): void {
     this.subscriptions.set(subscription.id, subscription);
   }
 
-  // Lets tests seed a payment row directly instead of going through upsert.
-  seed(payment: BillingPayment): void {
+  seedPayment(payment: BillingPayment): void {
     this.payments.set(payment.id, payment);
   }
 
@@ -33,9 +32,13 @@ export class InMemoryBillingPaymentRepository extends BillingPaymentRepository {
 
   async findWithSubscription(id: string): Promise<PaymentWithSubscription | null> {
     const payment = this.payments.get(id);
-    if (!payment) return null;
+    if (!payment) {
+      return null;
+    }
     const subscription = this.subscriptions.get(payment.subscriptionId);
-    if (!subscription) return null;
+    if (!subscription) {
+      return null;
+    }
     return { ...payment, subscription };
   }
 
@@ -50,7 +53,9 @@ export class InMemoryBillingPaymentRepository extends BillingPaymentRepository {
 
   async recordRefund(id: string, { previousRefundedAmount, refundedAmount, status }: Refund): Promise<'recorded' | 'conflict'> {
     const existing = this.payments.get(id);
-    if (!existing || existing.refundedAmount !== previousRefundedAmount) return 'conflict';
+    if (!existing || existing.refundedAmount !== previousRefundedAmount) {
+      return 'conflict';
+    }
     this.payments.set(id, { ...existing, refundedAmount, status, updatedAt: new Date() });
     return 'recorded';
   }

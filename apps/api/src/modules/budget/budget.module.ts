@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { TransactionModule } from '../transaction/index';
 import { CheckBudgetUseCase } from './application/use-cases/check-budget/check-budget.use-case';
 import { CreateBudgetUseCase } from './application/use-cases/create-budget/create-budget.use-case';

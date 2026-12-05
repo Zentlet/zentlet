@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+
 import { GmailClient } from '../../domain/gmail-client';
 
 export class FakeGmailClient extends GmailClient {

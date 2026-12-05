@@ -15,7 +15,11 @@ export function hasAttemptsLeft(attempts: number): boolean {
 }
 
 export function resolveDeliveryOutcome(isSent: boolean, attempts: number, now: Date): DeliveryOutcome {
-  if (isSent) return { status: 'sent', sentAt: now };
-  if (hasAttemptsLeft(attempts)) return { nextAttemptAt: nextAttemptAt(attempts, now) };
+  if (isSent) {
+    return { status: 'sent', sentAt: now };
+  }
+  if (hasAttemptsLeft(attempts)) {
+    return { status: 'pending', nextAttemptAt: nextAttemptAt(attempts, now) };
+  }
   return { status: 'failed' };
 }

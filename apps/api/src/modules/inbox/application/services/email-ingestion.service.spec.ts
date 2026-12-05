@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+
 import type { InboundEmail } from '../../domain/inbox-transaction/inbox-transaction';
 import { InMemoryInboxSenderRepository } from '../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
 import { InMemoryInboxTransactionRepository } from '../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';

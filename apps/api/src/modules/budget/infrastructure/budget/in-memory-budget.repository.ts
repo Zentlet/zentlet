@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { Budget } from '../../domain/budget/budget';
 import { BudgetRepository } from '../../domain/budget/budget.repository';
 
@@ -7,12 +8,16 @@ export class InMemoryBudgetRepository extends BudgetRepository {
   private readonly budgets = new Map<string, Budget>();
 
   async create(budget: Budget): Promise<Budget | 'id_taken' | 'duplicate_budget'> {
-    if (this.budgets.has(budget.id)) return 'id_taken';
+    if (this.budgets.has(budget.id)) {
+      return 'id_taken';
+    }
 
     const duplicate = [...this.budgets.values()].some(
       (existing) => existing.listId === budget.listId && existing.categoryId === budget.categoryId,
     );
-    if (duplicate) return 'duplicate_budget';
+    if (duplicate) {
+      return 'duplicate_budget';
+    }
 
     this.budgets.set(budget.id, budget);
     return budget;
@@ -24,7 +29,9 @@ export class InMemoryBudgetRepository extends BudgetRepository {
 
   async findOwned(id: string, userId: string): Promise<Budget | null> {
     const budget = this.budgets.get(id);
-    if (!budget || budget.userId !== userId) return null;
+    if (!budget || budget.userId !== userId) {
+      return null;
+    }
     return budget;
   }
 

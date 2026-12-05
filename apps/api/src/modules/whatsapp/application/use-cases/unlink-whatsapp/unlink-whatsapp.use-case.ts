@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { WhatsappLinkRepository } from '../../../domain/whatsapp-link/whatsapp-link.repository';
 import type { UnlinkWhatsappInput } from './unlink-whatsapp.input';
 

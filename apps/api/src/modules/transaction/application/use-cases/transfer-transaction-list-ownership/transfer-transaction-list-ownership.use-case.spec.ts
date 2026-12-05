@@ -61,4 +61,13 @@ describe('TransferTransactionListOwnershipUseCase', () => {
       useCase.execute({ userId: OWNER_ID, listId: LIST_ID, newOwnerId: OWNER_ID }),
     ).rejects.toThrow(TransactionListForbiddenError);
   });
+
+  it('rejects when ownership changed between the read and the atomic transfer', async () => {
+    const { useCase, transactionListMemberRepository } = makeUseCase();
+    transactionListMemberRepository.transferOwnership = async () => 'not_current_owner';
+
+    await expect(
+      useCase.execute({ userId: OWNER_ID, listId: LIST_ID, newOwnerId: 'editor-1' }),
+    ).rejects.toThrow(TransactionListForbiddenError);
+  });
 });

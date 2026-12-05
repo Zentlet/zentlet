@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { InviteTokenService } from '../../services/invite-token.service';
 import {
   TransactionListForbiddenError,
@@ -23,12 +24,18 @@ export class InviteToTransactionListUseCase {
 
   async execute(input: InviteToTransactionListInput, now = new Date()): Promise<InviteToTransactionListOutput> {
     const membership = await this.transactionListMemberRepository.find(input.listId, input.userId);
-    if (!membership) throw new TransactionListNotFoundError(input.listId);
-    if (membership.role !== 'owner') throw new TransactionListForbiddenError(input.listId);
+    if (!membership) {
+      throw new TransactionListNotFoundError(input.listId);
+    }
+    if (membership.role !== 'owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
 
     const list = await this.transactionListRepository.findById(input.listId);
     const isPrivateList = list === null || list.privateOwnerId !== null;
-    if (isPrivateList) throw new TransactionListPrivateError(input.listId);
+    if (isPrivateList) {
+      throw new TransactionListPrivateError(input.listId);
+    }
 
     const { token, hash } = this.inviteTokenService.create();
     const invite = await this.transactionListInviteRepository.create({

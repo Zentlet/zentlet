@@ -8,11 +8,12 @@ function bySuccessionPriority(
 ): number {
   const roleDifference =
     SUCCESSION_ORDER.indexOf(a.role) - SUCCESSION_ORDER.indexOf(b.role);
-  if (roleDifference !== 0) return roleDifference;
+  if (roleDifference !== 0) {
+    return roleDifference;
+  }
   return a.joinedAt.getTime() - b.joinedAt.getTime();
 }
 
-/** Editors before viewers, the longest-standing member first; `null` when nobody else is left. */
 export function pickSuccessor(
   members: TransactionListMember[],
   ownerId: string,

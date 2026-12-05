@@ -19,13 +19,17 @@ export function rolloutBucket(slug: string, userId: string): number {
   return hash % BUCKETS;
 }
 
-/**
- * An explicit per-user override always wins. Otherwise the flag must be
- * globally enabled and the user's bucket must fall under the rollout percentage.
- */
+function hasExplicitOverride(override: boolean | null): override is boolean {
+  return override !== null;
+}
+
 export function resolveFeatureFlag(definition: FlagDefinition, userId: string, override: boolean | null): boolean {
-  if (!definition.enabled) return false;
-  if (override !== null) return override;
+  if (!definition.enabled) {
+    return false;
+  }
+  if (hasExplicitOverride(override)) {
+    return override;
+  }
   return rolloutBucket(definition.slug, userId) < definition.rollout;
 }
 

@@ -26,7 +26,9 @@ export function isSupportedCurrency(value: string): value is Currency {
 }
 
 export function isValidTimezone(value: string): boolean {
-  if (value.length < 1 || value.length > TIMEZONE_MAX_LENGTH) return false;
+  if (value.length < 1 || value.length > TIMEZONE_MAX_LENGTH) {
+    return false;
+  }
 
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: value });

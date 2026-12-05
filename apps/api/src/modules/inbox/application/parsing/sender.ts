@@ -31,8 +31,12 @@ function findSenderRule<T extends Pick<SenderRule, 'address'>>(rules: T[], addre
 
 export function senderVerdict(address: string, rules: SenderRule[]): SenderVerdict {
   const rule = findSenderRule(rules, address);
-  if (rule?.status === 'blocked') return 'blocked';
-  if (knownBankFor(address)) return 'known';
+  if (rule?.status === 'blocked') {
+    return 'blocked';
+  }
+  if (knownBankFor(address)) {
+    return 'known';
+  }
   return rule && isTrustedRule(rule) ? 'trusted' : 'unknown';
 }
 
@@ -41,6 +45,8 @@ export function isTrustedRule(rule: Pick<SenderRule, 'status' | 'origin' | 'acce
 }
 
 export function shouldAutoBlock(address: string, rule: Pick<SenderRule, 'origin' | 'acceptedCount' | 'dismissedCount'>): boolean {
-  if (knownBankFor(address) || rule.origin === 'manual') return false;
+  if (knownBankFor(address) || rule.origin === 'manual') {
+    return false;
+  }
   return rule.acceptedCount === 0 && rule.dismissedCount >= AUTO_BLOCK_DISMISSALS;
 }

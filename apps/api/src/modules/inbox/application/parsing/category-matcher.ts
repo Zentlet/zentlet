@@ -23,7 +23,9 @@ function significantWords(normalized: string): string[] {
 }
 
 function wordScore(word: string, name: string, nameWords: string[]): number {
-  if (name === word) return EXACT_MATCH_SCORE;
+  if (name === word) {
+    return EXACT_MATCH_SCORE;
+  }
   const isPartial = nameWords.some((nameWord) => nameWord.startsWith(word) || word.startsWith(nameWord.slice(0, STEM_LENGTH)));
   return isPartial ? PARTIAL_MATCH_SCORE : 0;
 }
@@ -36,12 +38,16 @@ function categoryScore(words: string[], category: MatchableCategory): number {
 
 export function matchCategory(text: string, categories: MatchableCategory[]): string | null {
   const words = significantWords(normalize(text));
-  if (!words.length) return null;
+  if (!words.length) {
+    return null;
+  }
 
   let best: { id: string; score: number } | null = null;
   for (const category of categories) {
     const score = categoryScore(words, category);
-    if (score > (best?.score ?? 0)) best = { id: category.id, score };
+    if (score > (best?.score ?? 0)) {
+      best = { id: category.id, score };
+    }
   }
   return best?.id ?? null;
 }

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { BudgetRepository } from '../../../domain/budget/budget.repository';
 import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
 import { BudgetNotFoundError, InvalidPeriodStartError, LimitBeforeStartDateError, SinglePeriodLimitError } from '../../../domain/budget.errors';
@@ -15,14 +16,22 @@ export class SetBudgetLimitUseCase {
 
   async execute(input: SetBudgetLimitInput): Promise<SetBudgetLimitOutput> {
     const budget = await this.budgetRepository.findOwned(input.budgetId, input.userId);
-    if (!budget) throw new BudgetNotFoundError(input.budgetId);
+    if (!budget) {
+      throw new BudgetNotFoundError(input.budgetId);
+    }
 
     const effectiveFromISO = toISODate(input.effectiveFrom);
     const startDateISO = toISODate(budget.startDate);
 
-    if (!isPeriodStart(budget, effectiveFromISO)) throw new InvalidPeriodStartError(effectiveFromISO);
-    if (effectiveFromISO < startDateISO) throw new LimitBeforeStartDateError(effectiveFromISO, startDateISO);
-    if (budget.kind === 'once' && effectiveFromISO !== startDateISO) throw new SinglePeriodLimitError(budget.id);
+    if (!isPeriodStart(budget, effectiveFromISO)) {
+      throw new InvalidPeriodStartError(effectiveFromISO);
+    }
+    if (effectiveFromISO < startDateISO) {
+      throw new LimitBeforeStartDateError(effectiveFromISO, startDateISO);
+    }
+    if (budget.kind === 'once' && effectiveFromISO !== startDateISO) {
+      throw new SinglePeriodLimitError(budget.id);
+    }
 
     const limit = await this.budgetLimitRepository.append({
       budgetId: budget.id,

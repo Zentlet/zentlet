@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
 import { BillingEventRepository } from '../../../domain/billing-event.repository';
 import { SUBSCRIPTION_HISTORY_LIMIT, type Subscription } from '../../../domain/subscription';
@@ -33,7 +34,9 @@ export class CreateCheckoutUseCase {
     const live = history.find((subscription) => subscription.status !== 'canceled');
     if (live) {
       const resolution = await this.resolveLiveSubscription(live, now);
-      if (resolution !== 'abandoned') return resolution;
+      if (resolution !== 'abandoned') {
+        return resolution;
+      }
     }
 
     const trialDays = isTrialEligible(history) ? input.trialDays ?? TRIAL_DAYS : 0;
@@ -48,7 +51,9 @@ export class CreateCheckoutUseCase {
       provider: this.billingProviderRegistry.current().name,
       trialEndsAt: trialDays > 0 ? firstChargeAt : null,
     });
-    if (pending === 'live_exists') return { kind: 'in_progress' };
+    if (pending === 'live_exists') {
+      return { kind: 'in_progress' };
+    }
 
     const checkoutUrl = await this.openProviderCheckout(pending, input, firstChargeAt);
     await this.billingEventRepository.record({
@@ -63,9 +68,15 @@ export class CreateCheckoutUseCase {
   }
 
   private async resolveLiveSubscription(live: Subscription, now: Date): Promise<CheckoutOutcome | 'abandoned'> {
-    if (live.status !== 'pending') return { kind: 'already_subscribed' };
-    if (!live.checkoutUrl) return { kind: 'in_progress' };
-    if (canReuseCheckout(live, now)) return { kind: 'redirect', checkoutUrl: live.checkoutUrl };
+    if (live.status !== 'pending') {
+      return { kind: 'already_subscribed' };
+    }
+    if (!live.checkoutUrl) {
+      return { kind: 'in_progress' };
+    }
+    if (canReuseCheckout(live, now)) {
+      return { kind: 'redirect', checkoutUrl: live.checkoutUrl };
+    }
 
     await this.subscriptionLifecycle.abandonPending(live, now);
     return 'abandoned';

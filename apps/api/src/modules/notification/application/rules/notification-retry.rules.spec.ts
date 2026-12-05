@@ -19,7 +19,10 @@ describe('notification retry rules', () => {
   });
 
   it('resolves to a scheduled retry while attempts remain', () => {
-    expect(resolveDeliveryOutcome(false, 1, now)).toEqual({ nextAttemptAt: new Date('2026-09-30T12:05:00.000Z') });
+    expect(resolveDeliveryOutcome(false, 1, now)).toEqual({
+      status: 'pending',
+      nextAttemptAt: new Date('2026-09-30T12:05:00.000Z'),
+    });
   });
 
   it('resolves to failed once attempts are exhausted', () => {

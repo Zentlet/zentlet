@@ -9,7 +9,7 @@ import type { DispatchPendingDeliveriesOutput } from './dispatch-pending-deliver
 
 const DEFAULT_BATCH = 50;
 
-type DispatchResult = 'sent' | 'retried' | 'failed' | 'already-claimed';
+type DispatchResult = 'sent' | 'retried' | 'failed' | 'already-claimed' | 'errored';
 
 @Injectable()
 export class DispatchPendingDeliveriesUseCase {
@@ -32,13 +32,30 @@ export class DispatchPendingDeliveriesUseCase {
     };
   }
 
+  // A delivery's own repository/channel errors must stay scoped to that
+  // delivery: Promise.all over the whole batch means one rejected promise
+  // here would abort every other delivery's result and bubble an unmapped
+  // infra error to the caller. The claimed lease already makes an errored
+  // delivery self-healing (it becomes due again once the lease expires), so
+  // swallowing here is safe — not just "report done" ceremony.
   private async dispatchOne(id: string): Promise<DispatchResult> {
+    try {
+      return await this.claimAndSend(id);
+    } catch (error) {
+      this.logger.error({ err: error, deliveryId: id }, 'notification.dispatch_errored');
+      return 'errored';
+    }
+  }
+
+  private async claimAndSend(id: string): Promise<DispatchResult> {
     const now = new Date();
     const leaseUntil = new Date(now.getTime() + CLAIM_LEASE_MS);
 
     const delivery = await this.deliveryRepository.claim(id, now, leaseUntil);
     const claimedByAnotherWorker = delivery === null;
-    if (claimedByAnotherWorker) return 'already-claimed';
+    if (claimedByAnotherWorker) {
+      return 'already-claimed';
+    }
 
     if (!this.channelRegistry.isKnown(delivery.channel)) {
       // An unknown channel is a configuration defect, not a transient send
@@ -52,9 +69,11 @@ export class DispatchPendingDeliveriesUseCase {
     const outcome = resolveDeliveryOutcome(isSent, delivery.attempts, now);
     await this.deliveryRepository.saveOutcome(id, outcome);
 
-    if (isSent) return 'sent';
+    if (isSent) {
+      return 'sent';
+    }
     this.logger.warn({ deliveryId: id, channel: delivery.channel, attempts: delivery.attempts }, 'notification.delivery_failed');
-    return 'status' in outcome ? 'failed' : 'retried';
+    return outcome.status === 'failed' ? 'failed' : 'retried';
   }
 
   private async send(delivery: ClaimedDelivery): Promise<boolean> {

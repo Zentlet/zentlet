@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { InviteTokenService } from '../../services/invite-token.service';
 import { TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
 import { isInviteUsable } from '../../../domain/transaction-list-invite/transaction-list-invite.policy';
@@ -17,15 +18,23 @@ export class AcceptTransactionListInviteUseCase {
 
   async execute(input: AcceptTransactionListInviteInput, now = new Date()): Promise<AcceptTransactionListInviteOutput> {
     const invite = await this.transactionListInviteRepository.findByTokenHash(this.inviteTokenService.hash(input.token));
-    if (!invite) throw new TransactionListInviteInvalidError();
+    if (!invite) {
+      throw new TransactionListInviteInvalidError();
+    }
 
     const existingMembership = await this.transactionListMemberRepository.find(invite.listId, input.userId);
-    if (existingMembership) return { listId: invite.listId, joined: false };
+    if (existingMembership) {
+      return { listId: invite.listId, joined: false };
+    }
 
-    if (!isInviteUsable(invite, now)) throw new TransactionListInviteInvalidError();
+    if (!isInviteUsable(invite, now)) {
+      throw new TransactionListInviteInvalidError();
+    }
 
     const accepted = await this.transactionListInviteRepository.accept(invite.id, input.userId, now);
-    if (accepted === 'not_usable') throw new TransactionListInviteInvalidError();
+    if (accepted === 'not_usable') {
+      throw new TransactionListInviteInvalidError();
+    }
 
     return { listId: invite.listId, joined: true };
   }

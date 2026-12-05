@@ -1,10 +1,9 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+
 import { TokenCipher } from '../domain/token-cipher';
 
-// AES-256-GCM for secrets stored in the database, such as Gmail OAuth refresh
-// tokens. The key is derived from TOKEN_ENCRYPTION_KEY; without it nothing is
-// sealed, and callers must treat this adapter as unavailable.
+// AES-256-GCM for secrets stored in the database, such as Gmail OAuth refresh tokens.
 const ALGORITHM = 'aes-256-gcm';
 const IV_BYTES = 12;
 const VERSION = 'v1';
@@ -31,7 +30,9 @@ export class AesTokenCipher extends TokenCipher {
 
   open(sealed: string): string {
     const [version, iv, tag, encrypted] = sealed.split('.');
-    if (version !== VERSION || !iv || !tag || !encrypted) throw new Error('Unsupported secret format');
+    if (version !== VERSION || !iv || !tag || !encrypted) {
+      throw new Error('Unsupported secret format');
+    }
     const decipher = createDecipheriv(ALGORITHM, this.requireKey(), Buffer.from(iv, 'base64url'));
     decipher.setAuthTag(Buffer.from(tag, 'base64url'));
     return Buffer.concat([decipher.update(Buffer.from(encrypted, 'base64url')), decipher.final()]).toString('utf8');
@@ -39,7 +40,9 @@ export class AesTokenCipher extends TokenCipher {
 
   private requireKey(): Buffer {
     const key = encryptionKey();
-    if (!key) throw new Error('TOKEN_ENCRYPTION_KEY is not configured');
+    if (!key) {
+      throw new Error('TOKEN_ENCRYPTION_KEY is not configured');
+    }
     return key;
   }
 }

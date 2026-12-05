@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
 import type { SummarizeTransactionsInput } from './summarize-transactions.input';
 import type { SummarizeTransactionsOutput } from './summarize-transactions.output';

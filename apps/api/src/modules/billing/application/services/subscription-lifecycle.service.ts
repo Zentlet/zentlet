@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { BillingEventSource } from '../../domain/billing.types';
 import { BillingProviderRegistry } from '../../domain/billing-provider-registry';
 import type { SubscriptionSnapshot } from '../../domain/billing-provider';
@@ -53,7 +54,9 @@ export class SubscriptionLifecycleService {
   }
 
   async sync(subscription: Subscription): Promise<Subscription> {
-    if (!subscription.externalId) return subscription;
+    if (!subscription.externalId) {
+      return subscription;
+    }
 
     const provider = this.billingProviderRegistry.get(subscription.provider);
     const snapshot = await provider.getSubscription(subscription.externalId);

@@ -44,21 +44,27 @@ export class InMemoryNotificationDeliveryRepository extends NotificationDelivery
 
   async claim(id: string, now: Date, leaseUntil: Date): Promise<ClaimedDelivery | null> {
     const delivery = this.deliveries.get(id);
-    if (!delivery || delivery.status !== 'pending' || delivery.nextAttemptAt > now) return null;
+    if (!delivery || delivery.status !== 'pending' || delivery.nextAttemptAt > now) {
+      return null;
+    }
 
     const attempts = delivery.attempts + 1;
     this.deliveries.set(id, { ...delivery, attempts, nextAttemptAt: leaseUntil });
 
     const notification = this.notifications.get(delivery.notificationId);
     const recipient = this.recipients.get(delivery.notificationId) ?? DEFAULT_RECIPIENT;
-    if (!notification) return null;
+    if (!notification) {
+      return null;
+    }
 
     return { id: delivery.id, channel: delivery.channel, attempts, notification, recipient };
   }
 
   async saveOutcome(id: string, outcome: DeliveryOutcome): Promise<void> {
     const delivery = this.deliveries.get(id);
-    if (!delivery) return;
+    if (!delivery) {
+      return;
+    }
     this.deliveries.set(id, { ...delivery, ...outcome });
   }
 

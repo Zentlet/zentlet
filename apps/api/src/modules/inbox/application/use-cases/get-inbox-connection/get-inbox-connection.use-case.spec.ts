@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { InMemoryEmailInboxRepository } from '../../../infrastructure/email-inbox/in-memory-email-inbox.repository';
 import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
 import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';

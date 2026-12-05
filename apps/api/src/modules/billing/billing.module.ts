@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { CancelSubscriptionUseCase } from './application/use-cases/cancel-subscription/cancel-subscription.use-case';
 import { CreateCheckoutUseCase } from './application/use-cases/create-checkout/create-checkout.use-case';
 import { GetSubscriptionUseCase } from './application/use-cases/get-subscription/get-subscription.use-case';
@@ -12,9 +13,9 @@ import { BillingProviderRegistry } from './domain/billing-provider-registry';
 import { SubscriptionRepository } from './domain/subscription.repository';
 import { DefaultBillingProviderRegistry } from './infrastructure/default-billing-provider-registry';
 import { MercadoPagoProvider } from './infrastructure/mercadopago/mercadopago.provider';
-import { PrismaBillingEventRepository } from './infrastructure/prisma-billing-event.repository';
-import { PrismaBillingPaymentRepository } from './infrastructure/prisma-billing-payment.repository';
-import { PrismaSubscriptionRepository } from './infrastructure/prisma-subscription.repository';
+import { PrismaBillingEventRepository } from './infrastructure/prisma/prisma-billing-event.repository';
+import { PrismaBillingPaymentRepository } from './infrastructure/prisma/prisma-billing-payment.repository';
+import { PrismaSubscriptionRepository } from './infrastructure/prisma/prisma-subscription.repository';
 
 @Module({
   providers: [

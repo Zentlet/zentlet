@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { InboxTransactionRepository } from '../../domain/inbox-transaction/inbox-transaction.repository';
 import type { DateWindow, EmailMovement, InboundEmail, NewInboxTransaction } from '../../domain/inbox-transaction/inbox-transaction';
 import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository';
@@ -82,17 +83,25 @@ export class EmailIngestionService {
 
   async ingest(userId: string, email: InboundEmail, body?: string): Promise<IngestOutcome> {
     const from = normalizeAddress(email.from);
-    if (!from) return 'blocked';
+    if (!from) {
+      return 'blocked';
+    }
 
     const rules = await this.inboxSenderRepository.findRules(userId);
     const verdict = senderVerdict(from, rules);
-    if (verdict === 'blocked') return 'blocked';
+    if (verdict === 'blocked') {
+      return 'blocked';
+    }
 
     const movement = parseBankEmail(body ?? emailBody(email.text, email.html), email.subject);
-    if (!movement) return 'ignored';
+    if (!movement) {
+      return 'ignored';
+    }
 
     const isRepeatedEmail = await this.isRepeatedEmail(userId, movement);
-    if (isRepeatedEmail) return 'duplicate';
+    if (isRepeatedEmail) {
+      return 'duplicate';
+    }
 
     const isoDate = await this.transactionDay(userId, movement, email);
     const [category, duplicateOfId] = await Promise.all([
@@ -105,12 +114,16 @@ export class EmailIngestionService {
   }
 
   private async isRepeatedEmail(userId: string, movement: EmailMovement): Promise<boolean> {
-    if (!movement.reference) return false;
+    if (!movement.reference) {
+      return false;
+    }
     return this.inboxTransactionRepository.hasReference(userId, movement.reference, movement.amount);
   }
 
   private async transactionDay(userId: string, movement: EmailMovement, email: InboundEmail): Promise<string> {
-    if (movement.transactionDate) return movement.transactionDate;
+    if (movement.transactionDate) {
+      return movement.transactionDate;
+    }
     return this.userCalendar.localDate(userId, email.receivedAt);
   }
 
@@ -126,7 +139,9 @@ export class EmailIngestionService {
 
   private async findLearnedRule(userId: string, movement: EmailMovement) {
     const key = merchantKey(movement.merchant ?? movement.description);
-    if (!key) return null;
+    if (!key) {
+      return null;
+    }
     return this.merchantRuleRepository.find(userId, key);
   }
 }

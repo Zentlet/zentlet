@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { hashLinkCode } from '../../../domain/whatsapp-link-code/whatsapp-link-code';
 import { WhatsappLinkCodeRepository } from '../../../domain/whatsapp-link-code/whatsapp-link-code.repository';
 import { WhatsappLinkRepository } from '../../../domain/whatsapp-link/whatsapp-link.repository';
@@ -15,7 +16,9 @@ export class ConsumeLinkCodeUseCase {
 
   async execute({ code, phone }: ConsumeLinkCodeInput, now = new Date()): Promise<ConsumeLinkCodeOutput> {
     const userId = await this.linkCodes.consume(hashLinkCode(code), now);
-    if (!userId) return { status: 'invalid_or_expired' };
+    if (!userId) {
+      return { status: 'invalid_or_expired' };
+    }
 
     await this.links.link(userId, phone);
     return { status: 'linked', userId };

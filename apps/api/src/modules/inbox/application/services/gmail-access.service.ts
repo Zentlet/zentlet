@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { isActiveConnection, type GmailConnection } from '../../domain/gmail-connection/gmail-connection';
 import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository';
@@ -16,11 +17,15 @@ export class GmailAccessService {
 
   async accessTokenFor(connection: GmailConnection): Promise<string | null> {
     const canUseGmail = this.gmailClient.isAvailable() && isActiveConnection(connection);
-    if (!canUseGmail) return null;
+    if (!canUseGmail) {
+      return null;
+    }
 
     const refreshToken = this.tokenCipher.open(connection.sealedRefreshToken);
     const refreshed = await this.gmailClient.refreshAccessToken(refreshToken);
-    if (refreshed !== 'revoked') return refreshed.accessToken;
+    if (refreshed !== 'revoked') {
+      return refreshed.accessToken;
+    }
 
     await this.gmailConnectionRepository.markRevoked(connection.id);
     this.logger.warn({ userId: connection.userId }, 'inbox.gmail_revoked');
@@ -29,7 +34,9 @@ export class GmailAccessService {
 
   async disconnect(userId: string): Promise<void> {
     const connection = await this.gmailConnectionRepository.findByUser(userId);
-    if (!connection) return;
+    if (!connection) {
+      return;
+    }
 
     try {
       await this.releaseGoogleAccess(connection);
@@ -42,7 +49,9 @@ export class GmailAccessService {
 
   private async releaseGoogleAccess(connection: GmailConnection): Promise<void> {
     const accessToken = await this.accessTokenFor(connection);
-    if (accessToken) await this.gmailClient.stopWatch(accessToken);
+    if (accessToken) {
+      await this.gmailClient.stopWatch(accessToken);
+    }
     await this.gmailClient.revokeToken(this.tokenCipher.open(connection.sealedRefreshToken));
   }
 }

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { InboxSender } from '../../domain/inbox-sender/inbox-sender';
 import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository';
 
@@ -31,12 +32,16 @@ export class InMemoryInboxSenderRepository extends InboxSenderRepository {
 
   async block(id: string): Promise<void> {
     const sender = this.senders.get(id);
-    if (sender) this.senders.set(id, { ...sender, status: 'blocked' });
+    if (sender) {
+      this.senders.set(id, { ...sender, status: 'blocked' });
+    }
   }
 
   async deleteOwned(userId: string, id: string): Promise<'deleted' | 'not_found'> {
     const sender = this.senders.get(id);
-    if (!sender || sender.userId !== userId) return 'not_found';
+    if (!sender || sender.userId !== userId) {
+      return 'not_found';
+    }
     this.senders.delete(id);
     return 'deleted';
   }

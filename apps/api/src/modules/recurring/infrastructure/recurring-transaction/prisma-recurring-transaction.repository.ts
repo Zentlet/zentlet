@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { RecurringTransaction as RecurringTransactionRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type {
   DueRecurringTransaction,
@@ -87,7 +88,9 @@ export class PrismaRecurringTransactionRepository extends RecurringTransactionRe
     const due: DueRecurringTransaction[] = [];
     for (const row of rows) {
       const listId = row.transactions[0]?.listId;
-      if (!listId) continue;
+      if (!listId) {
+        continue;
+      }
       due.push({ ...toDomain(row), listId });
     }
     return due;

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { BudgetRepository } from '../../../domain/budget/budget.repository';
 import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';
 import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
@@ -18,14 +19,20 @@ export class ReplaceBudgetAlertsUseCase {
 
   async execute(input: ReplaceBudgetAlertsInput): Promise<ReplaceBudgetAlertsOutput> {
     const budget = await this.budgetRepository.findOwned(input.budgetId, input.userId);
-    if (!budget) throw new BudgetNotFoundError(input.budgetId);
+    if (!budget) {
+      throw new BudgetNotFoundError(input.budgetId);
+    }
 
     const limits = await this.budgetLimitRepository.findAllByBudgetId(budget.id);
     const currentLimit = currentLimitOf(limits);
-    if (!currentLimit) throw new BudgetNotFoundError(input.budgetId);
+    if (!currentLimit) {
+      throw new BudgetNotFoundError(input.budgetId);
+    }
 
     const allBelowLimit = input.alerts.every((alert) => isAlertBelowLimit(alert, currentLimit.amount));
-    if (!allBelowLimit) throw new AlertAboveLimitError(input.budgetId);
+    if (!allBelowLimit) {
+      throw new AlertAboveLimitError(input.budgetId);
+    }
 
     const alerts = await this.budgetAlertRepository.replaceAllForBudget(budget.id, input.alerts);
     return { alerts };

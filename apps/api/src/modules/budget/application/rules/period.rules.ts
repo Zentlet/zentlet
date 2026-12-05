@@ -47,19 +47,34 @@ export function isPeriodStart(rule: PeriodRule, date: string): boolean {
   return periodContaining(rule, date).from === date;
 }
 
-/** `null` before the budget's `startDate`; for a `kind: "once"` budget, only the period that contains `startDate` is ever active. */
+function isBeforeBudgetStart(schedule: BudgetSchedule, date: string): boolean {
+  return date < schedule.startDate;
+}
+
+function isOutsideSinglePeriod(schedule: BudgetSchedule, period: PeriodRange): boolean {
+  return schedule.kind === 'once' && period.from !== schedule.startDate;
+}
+
 export function activePeriod(schedule: BudgetSchedule, date: string): PeriodRange | null {
-  if (date < schedule.startDate) return null;
+  if (isBeforeBudgetStart(schedule, date)) {
+    return null;
+  }
   const period = periodContaining(schedule, date);
-  if (schedule.kind === 'once' && period.from !== schedule.startDate) return null;
+  if (isOutsideSinglePeriod(schedule, period)) {
+    return null;
+  }
   return period;
 }
 
-/** The latest limit with `effectiveFrom <= at`, independent of history order. `null` before the budget started or if no limit applies yet. */
-export function limitAt(startDate: string, limits: LimitEntry[], at: string): number | null {
-  if (at < startDate) return null;
-  const current = limits
+function mostRecentLimitAsOf(limits: LimitEntry[], at: string): LimitEntry | null {
+  return limits
     .filter((limit) => limit.effectiveFrom <= at)
     .reduce<LimitEntry | null>((latest, limit) => (!latest || limit.effectiveFrom > latest.effectiveFrom ? limit : latest), null);
-  return current?.amount ?? null;
+}
+
+export function limitAt(startDate: string, limits: LimitEntry[], at: string): number | null {
+  if (at < startDate) {
+    return null;
+  }
+  return mostRecentLimitAsOf(limits, at)?.amount ?? null;
 }

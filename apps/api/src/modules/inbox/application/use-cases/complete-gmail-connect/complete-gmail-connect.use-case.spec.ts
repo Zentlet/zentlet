@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
 import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
 import { FakeTokenCipher } from '../../../infrastructure/fake-token-cipher';

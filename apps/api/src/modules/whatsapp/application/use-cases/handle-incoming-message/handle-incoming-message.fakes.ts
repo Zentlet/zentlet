@@ -1,4 +1,5 @@
 import type { ZodTypeAny, z } from 'zod';
+
 import { AiService } from '../../../../../shared/infrastructure/ai/ai.service';
 import { ObjectGenerator, type GenerateObjectRequest, type GenerateObjectResult } from '../../../../../shared/infrastructure/ai/object-generator';
 import { Logger, type LogContext } from '../../../../../shared/infrastructure/logger/logger';
@@ -25,7 +26,9 @@ export class FakeObjectGenerator extends ObjectGenerator {
 
   async generate<T extends ZodTypeAny>(_request: GenerateObjectRequest<T>): Promise<GenerateObjectResult<T>> {
     this.calls += 1;
-    if (this.shouldFail) throw new Error('ai generation failed');
+    if (this.shouldFail) {
+      throw new Error('ai generation failed');
+    }
     return { output: this.outputs.shift() as z.infer<T> };
   }
 }

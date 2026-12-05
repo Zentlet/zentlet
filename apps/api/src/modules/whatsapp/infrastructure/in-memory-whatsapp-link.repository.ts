@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { Conversation, WhatsappLink } from '../domain/whatsapp-link/whatsapp-link';
 import { WhatsappLinkRepository } from '../domain/whatsapp-link/whatsapp-link.repository';
 
@@ -16,7 +17,9 @@ export class InMemoryWhatsappLinkRepository extends WhatsappLinkRepository {
 
   async link(userId: string, phone: string): Promise<void> {
     for (const [existingUserId, link] of this.byUserId) {
-      if (link.phone === phone && existingUserId !== userId) this.byUserId.delete(existingUserId);
+      if (link.phone === phone && existingUserId !== userId) {
+        this.byUserId.delete(existingUserId);
+      }
     }
     this.byUserId.set(userId, { userId, phone, conversation: null, createdAt: new Date() });
   }
@@ -27,7 +30,9 @@ export class InMemoryWhatsappLinkRepository extends WhatsappLinkRepository {
 
   async saveConversation(userId: string, conversation: Conversation): Promise<void> {
     const link = this.byUserId.get(userId);
-    if (!link) return;
+    if (!link) {
+      return;
+    }
     this.byUserId.set(userId, { ...link, conversation });
   }
 }

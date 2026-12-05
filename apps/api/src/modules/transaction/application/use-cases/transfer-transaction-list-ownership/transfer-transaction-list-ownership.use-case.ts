@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import {
   TransactionListForbiddenError,
   TransactionListMembershipNotFoundError,
@@ -13,13 +14,26 @@ export class TransferTransactionListOwnershipUseCase {
 
   async execute(input: TransferTransactionListOwnershipInput): Promise<void> {
     const membership = await this.transactionListMemberRepository.find(input.listId, input.userId);
-    if (!membership) throw new TransactionListNotFoundError(input.listId);
-    if (membership.role !== 'owner') throw new TransactionListForbiddenError(input.listId);
+    if (!membership) {
+      throw new TransactionListNotFoundError(input.listId);
+    }
+    if (membership.role !== 'owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
 
     const target = await this.transactionListMemberRepository.find(input.listId, input.newOwnerId);
-    if (!target) throw new TransactionListMembershipNotFoundError(input.listId, input.newOwnerId);
-    if (target.role === 'owner') throw new TransactionListForbiddenError(input.listId);
+    if (!target) {
+      throw new TransactionListMembershipNotFoundError(input.listId, input.newOwnerId);
+    }
+    if (target.role === 'owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
 
-    await this.transactionListMemberRepository.transferOwnership(input.listId, input.userId, input.newOwnerId);
+    // `membership`/`target` were read moments ago: re-check ownership atomically with
+    // the write, since a concurrent transfer could have moved it since.
+    const result = await this.transactionListMemberRepository.transferOwnership(input.listId, input.userId, input.newOwnerId);
+    if (result === 'not_current_owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
   }
 }

@@ -42,8 +42,12 @@ function parseJson(text: string): Record<string, unknown> {
 }
 
 function errorReason(error: unknown): string {
-  if (typeof error === 'string') return error;
-  if (typeof error === 'object' && error && 'status' in error) return String((error as { status: unknown }).status);
+  if (typeof error === 'string') {
+    return error;
+  }
+  if (typeof error === 'object' && error && 'status' in error) {
+    return String((error as { status: unknown }).status);
+  }
   return '';
 }
 
@@ -117,7 +121,9 @@ export async function stopWatch(accessToken: string): Promise<void> {
 
 export function listHistory(accessToken: string, startHistoryId: string, pageToken?: string): Promise<GmailHistoryPage> {
   const params = new URLSearchParams({ startHistoryId, historyTypes: 'messageAdded' });
-  if (pageToken) params.set('pageToken', pageToken);
+  if (pageToken) {
+    params.set('pageToken', pageToken);
+  }
   return request(`${GMAIL_URL}/history?${params}`, { headers: bearer(accessToken) });
 }
 

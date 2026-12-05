@@ -1,14 +1,27 @@
 import { Injectable } from '@nestjs/common';
+
 import type { FeedCursor, Transaction, TransactionFilters, TransactionPatch } from '../../domain/transaction/transaction';
 import { TransactionRepository } from '../../domain/transaction/transaction.repository';
 
 function matchesFilters(transaction: Transaction, filters: TransactionFilters): boolean {
-  if (transaction.userId !== filters.userId) return false;
-  if (filters.type && transaction.type !== filters.type) return false;
-  if (filters.categoryId && transaction.categoryId !== filters.categoryId) return false;
-  if (filters.listId && transaction.listId !== filters.listId) return false;
-  if (filters.from && transaction.transactionDate.getTime() < filters.from.getTime()) return false;
-  if (filters.to && transaction.transactionDate.getTime() > filters.to.getTime()) return false;
+  if (transaction.userId !== filters.userId) {
+    return false;
+  }
+  if (filters.type && transaction.type !== filters.type) {
+    return false;
+  }
+  if (filters.categoryId && transaction.categoryId !== filters.categoryId) {
+    return false;
+  }
+  if (filters.listId && transaction.listId !== filters.listId) {
+    return false;
+  }
+  if (filters.from && transaction.transactionDate.getTime() < filters.from.getTime()) {
+    return false;
+  }
+  if (filters.to && transaction.transactionDate.getTime() > filters.to.getTime()) {
+    return false;
+  }
   return true;
 }
 
@@ -21,7 +34,9 @@ function compareDesc(a: Transaction, b: FeedCursor): number {
   const left = toCursorTuple({ transactionDate: a.transactionDate, createdAt: a.createdAt, id: a.id });
   const right = toCursorTuple(b);
   for (let index = 0; index < left.length; index += 1) {
-    if (left[index] === right[index]) continue;
+    if (left[index] === right[index]) {
+      continue;
+    }
     return left[index] < right[index] ? 1 : -1;
   }
   return 0;
@@ -36,14 +51,18 @@ export class InMemoryTransactionRepository extends TransactionRepository {
   private readonly transactions = new Map<string, Transaction>();
 
   async create(transaction: Transaction): Promise<Transaction | 'id_taken'> {
-    if (this.transactions.has(transaction.id)) return 'id_taken';
+    if (this.transactions.has(transaction.id)) {
+      return 'id_taken';
+    }
     this.transactions.set(transaction.id, transaction);
     return transaction;
   }
 
   async update(id: string, userId: string, patch: TransactionPatch): Promise<Transaction | null> {
     const existing = await this.findOwned(id, userId);
-    if (!existing) return null;
+    if (!existing) {
+      return null;
+    }
 
     const updated: Transaction = { ...existing, ...patch, updatedAt: new Date() };
     this.transactions.set(id, updated);
@@ -52,7 +71,9 @@ export class InMemoryTransactionRepository extends TransactionRepository {
 
   async delete(id: string, userId: string): Promise<boolean> {
     const existing = await this.findOwned(id, userId);
-    if (!existing) return false;
+    if (!existing) {
+      return false;
+    }
     this.transactions.delete(id);
     return true;
   }
@@ -63,7 +84,9 @@ export class InMemoryTransactionRepository extends TransactionRepository {
 
   async findOwned(id: string, userId: string): Promise<Transaction | null> {
     const transaction = this.transactions.get(id);
-    if (!transaction || transaction.userId !== userId) return null;
+    if (!transaction || transaction.userId !== userId) {
+      return null;
+    }
     return transaction;
   }
 

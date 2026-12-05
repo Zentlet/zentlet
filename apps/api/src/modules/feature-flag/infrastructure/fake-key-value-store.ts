@@ -12,7 +12,9 @@ export class FakeKeyValueStore extends KeyValueStore {
   }
 
   async setIfAbsent(key: string, value: string, _ttlSeconds: number): Promise<boolean> {
-    if (this.values.has(key)) return false;
+    if (this.values.has(key)) {
+      return false;
+    }
     this.values.set(key, value);
     return true;
   }

@@ -16,7 +16,5 @@ export abstract class InboxTransactionRepository {
   abstract findMatchableCategories(userId: string): Promise<MatchableCategory[]>;
   abstract findSimilarTransactionId(userId: string, movement: EmailMovement, window: DateWindow): Promise<string | null>;
   abstract markDismissed(id: string): Promise<void>;
-  // Marks the candidate resolved and returns the data a caller needs to create
-  // the real Transaction elsewhere (this module never writes to that table).
   abstract markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<void>;
 }

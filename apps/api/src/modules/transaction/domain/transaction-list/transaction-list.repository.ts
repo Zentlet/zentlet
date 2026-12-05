@@ -12,7 +12,6 @@ export abstract class TransactionListRepository {
 
   abstract findOwnedIds(ownerId: string): Promise<string[]>;
 
-  /** Removes the list and every transaction placed in it. */
   abstract deleteWithTransactions(listId: string): Promise<void>;
 
   abstract create(list: NewTransactionList): Promise<TransactionList | 'id_taken'>;

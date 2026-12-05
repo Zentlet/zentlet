@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { TransactionListMember as TransactionListMemberRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { TransactionListRole } from '../../domain/transaction-list/transaction-list';
 import type { TransactionListMember } from '../../domain/transaction-list-member/transaction-list-member';
@@ -22,7 +23,10 @@ export class PrismaTransactionListMemberRepository extends TransactionListMember
 
   async find(listId: string, userId: string): Promise<TransactionListMember | null> {
     const row = await this.prisma.transactionListMember.findUnique({ where: { listId_userId: { listId, userId } } });
-    return row ? toDomain(row) : null;
+    if (!row) {
+      return null;
+    }
+    return toDomain(row);
   }
 
   async findAll(listId: string): Promise<TransactionListMember[]> {
@@ -42,14 +46,22 @@ export class PrismaTransactionListMemberRepository extends TransactionListMember
     await this.prisma.transactionListMember.deleteMany({ where: { listId, userId } });
   }
 
-  async transferOwnership(listId: string, fromUserId: string, toUserId: string): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.transactionList.update({ where: { id: listId }, data: { ownerId: toUserId } }),
-      this.prisma.transactionListMember.update({
+  async transferOwnership(listId: string, fromUserId: string, toUserId: string): Promise<'transferred' | 'not_current_owner'> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.transactionList.updateMany({
+        where: { id: listId, ownerId: fromUserId },
+        data: { ownerId: toUserId },
+      });
+      if (count === 0) {
+        return 'not_current_owner';
+      }
+
+      await tx.transactionListMember.update({
         where: { listId_userId: { listId, userId: toUserId } },
         data: { role: 'owner' },
-      }),
-      this.prisma.transactionListMember.deleteMany({ where: { listId, userId: fromUserId } }),
-    ]);
+      });
+      await tx.transactionListMember.deleteMany({ where: { listId, userId: fromUserId } });
+      return 'transferred';
+    });
   }
 }

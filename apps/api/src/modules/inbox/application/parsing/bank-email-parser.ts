@@ -20,7 +20,9 @@ const REFERENCE = /^[A-Z0-9-]{4,}$/i;
 function labeled(lines: string[], label: RegExp): string | null {
   for (let index = 0; index < lines.length; index++) {
     const match = label.exec(lines[index]);
-    if (!match) continue;
+    if (!match) {
+      continue;
+    }
     const rest = lines[index].slice(match[0].length).replace(/^[\s:\t-]+/, '').trim();
     return rest || lines[index + 1]?.trim() || null;
   }
@@ -29,7 +31,9 @@ function labeled(lines: string[], label: RegExp): string | null {
 
 function cleanMerchant(value: string | null | undefined): string | null {
   const trimmed = value?.replace(/\s+/g, ' ').trim();
-  if (!trimmed) return null;
+  if (!trimmed) {
+    return null;
+  }
   return trimmed === trimmed.toUpperCase() ? trimmed.toLowerCase().replace(/(^|\s)\p{L}/gu, (l) => l.toUpperCase()) : trimmed;
 }
 
@@ -42,7 +46,9 @@ export function parseBankEmail(body: string, subject = ''): EmailMovement | null
   const lines = body.split('\n');
   const labeledAmount = labeled(lines, AMOUNT_LABEL);
   const money = (labeledAmount && findMoney(labeledAmount)) || findMoney(body);
-  if (!money) return null;
+  if (!money) {
+    return null;
+  }
 
   const merchant = cleanMerchant(labeled(lines, MERCHANT_LABEL) ?? INTRO.exec(body)?.[1]);
   const operation = labeled(lines, OPERATION_LABEL);

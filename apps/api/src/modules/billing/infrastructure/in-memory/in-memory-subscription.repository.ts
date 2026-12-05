@@ -1,13 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { isLive } from '../application/rules/subscription-lifecycle.rules';
+
+import { isLive } from '../../application/rules/subscription-lifecycle.rules';
 import type {
   Cancellation,
   DueSubscriptionsQuery,
   NewSubscription,
   ProviderState,
   Subscription,
-} from '../domain/subscription';
-import { SubscriptionRepository } from '../domain/subscription.repository';
+} from '../../domain/subscription';
+import { SubscriptionRepository } from '../../domain/subscription.repository';
 
 @Injectable()
 export class InMemorySubscriptionRepository extends SubscriptionRepository {
@@ -60,7 +61,9 @@ export class InMemorySubscriptionRepository extends SubscriptionRepository {
     const alreadyLive = [...this.subscriptions.values()].some(
       (existing) => existing.userId === subscription.userId && isLive(existing.status),
     );
-    if (alreadyLive) return 'live_exists';
+    if (alreadyLive) {
+      return 'live_exists';
+    }
 
     const now = new Date();
     const created: Subscription = {
@@ -96,7 +99,9 @@ export class InMemorySubscriptionRepository extends SubscriptionRepository {
 
   private update(id: string, patch: Partial<Subscription>): Subscription {
     const existing = this.subscriptions.get(id);
-    if (!existing) throw new Error(`Subscription not found: ${id}`);
+    if (!existing) {
+      throw new Error(`Subscription not found: ${id}`);
+    }
     const updated: Subscription = { ...existing, ...patch, updatedAt: new Date() };
     this.subscriptions.set(id, updated);
     return updated;

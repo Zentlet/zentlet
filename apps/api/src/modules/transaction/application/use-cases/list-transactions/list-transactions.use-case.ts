@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { FeedCursor, Transaction, TransactionFilters } from '../../../domain/transaction/transaction';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
 import { InvalidTransactionCursorError } from '../../../domain/transaction.errors';
@@ -56,9 +57,13 @@ export class ListTransactionsUseCase {
   }
 
   private nextCursor(transactions: Transaction[], limit: number): string | null {
-    if (transactions.length < limit) return null;
+    if (transactions.length < limit) {
+      return null;
+    }
     const last = transactions[transactions.length - 1];
-    if (!last) return null;
+    if (!last) {
+      return null;
+    }
     return encodeCursor({ transactionDate: last.transactionDate, createdAt: last.createdAt, id: last.id });
   }
 }

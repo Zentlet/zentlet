@@ -37,10 +37,16 @@ function toMillis(ts: string): number {
 // Mercado Pago signs `ts` + `id` + `request-id` with HMAC-SHA256 and a 5-minute
 // tolerance window; timingSafeEqual avoids leaking the secret through timing.
 export function checkSignature({ header, requestId, dataId, secret, now }: SignatureInput): SignatureCheck {
-  if (!header || !secret) return 'missing';
+  if (!header || !secret) {
+    return 'missing';
+  }
   const { ts, v1 } = parseHeader(header);
-  if (!ts || !v1) return 'missing';
-  if (Math.abs(now - toMillis(ts)) > SIGNATURE_TOLERANCE_MS) return 'stale';
+  if (!ts || !v1) {
+    return 'missing';
+  }
+  if (Math.abs(now - toMillis(ts)) > SIGNATURE_TOLERANCE_MS) {
+    return 'stale';
+  }
 
   const expected = createHmac('sha256', secret).update(signatureManifest({ dataId, requestId, ts })).digest('hex');
   const given = Buffer.from(v1);

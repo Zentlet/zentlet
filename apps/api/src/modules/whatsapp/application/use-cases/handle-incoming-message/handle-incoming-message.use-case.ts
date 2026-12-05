@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { AiService } from '../../../../../shared/infrastructure/ai/ai.service';
 import { generateMovementId } from '../../../domain/whatsapp-ledger/movement-id';
 import { WhatsappLedger, type RecordableMovement, type WhatsappCategory } from '../../../domain/whatsapp-ledger/whatsapp-ledger';
@@ -62,10 +63,14 @@ export class HandleIncomingMessageUseCase {
 
   async execute(input: HandleIncomingMessageInput): Promise<HandleIncomingMessageOutcome> {
     const isFirstDelivery = await this.messages.markSeen(input.id);
-    if (!isFirstDelivery) return 'duplicate';
+    if (!isFirstDelivery) {
+      return 'duplicate';
+    }
 
     const linkCode = parseLinkCommand(input.text);
-    if (linkCode) return this.handleLinkCommand(input.phone, linkCode);
+    if (linkCode) {
+      return this.handleLinkCommand(input.phone, linkCode);
+    }
 
     const link = await this.links.findByPhone(input.phone);
     if (!link) {
@@ -167,30 +172,49 @@ export class HandleIncomingMessageUseCase {
       const missing = missingField(pending);
       if (missing === 'amount') {
         const amount = parseAmount(text);
-        if (amount !== null) return { intent: 'record', type: null, amount, categoryId: null, description: null, reply: null };
+        if (amount !== null) {
+          return { intent: 'record', type: null, amount, categoryId: null, description: null, reply: null };
+        }
       }
       if (missing === 'category') {
         const categoryId = matchCategoryByName(text, categories);
-        if (categoryId) return { intent: 'record', type: null, amount: null, categoryId, description: null, reply: null };
+        if (categoryId) {
+          return { intent: 'record', type: null, amount: null, categoryId, description: null, reply: null };
+        }
       }
     }
 
-    if (this.ai.isConfigured()) {
-      try {
-        return await this.ai.generateObject({
-          operation: AI_OPERATION,
-          prompt: buildInterpretationPrompt({ text, pending, categories }),
-          schema: whatsappInterpretationSchema,
-          timeoutMs: AI_TIMEOUT_MS,
-        });
-      } catch {
-        // Falls through to the deterministic parser below.
-      }
+    const aiInterpretation = await this.attemptAiInterpretation(text, pending, categories);
+    if (aiInterpretation) {
+      return aiInterpretation;
     }
 
     const amount = parseAmount(text);
     const categoryId = matchCategoryByName(text, categories);
-    if (amount === null && categoryId === null) return 'not_understood';
+    if (amount === null && categoryId === null) {
+      return 'not_understood';
+    }
     return { intent: 'record', type: null, amount, categoryId, description: null, reply: null };
+  }
+
+  private async attemptAiInterpretation(
+    text: string,
+    pending: PendingMovement,
+    categories: WhatsappCategory[],
+  ): Promise<WhatsappInterpretation | null> {
+    if (!this.ai.isConfigured()) {
+      return null;
+    }
+
+    try {
+      return await this.ai.generateObject({
+        operation: AI_OPERATION,
+        prompt: buildInterpretationPrompt({ text, pending, categories }),
+        schema: whatsappInterpretationSchema,
+        timeoutMs: AI_TIMEOUT_MS,
+      });
+    } catch {
+      return null;
+    }
   }
 }

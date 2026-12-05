@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { fail } from '../../../domain/inbox.errors';
 import { InboxTransactionRepository } from '../../../domain/inbox-transaction/inbox-transaction.repository';
 import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository';
@@ -17,10 +18,14 @@ export class AcceptInboxTransactionUseCase {
 
   async execute(userId: string, id: string, input: AcceptInboxTransactionInput) {
     const item = await this.inboxTransactionRepository.findPendingOwned(userId, id);
-    if (!item) return fail('not_found');
+    if (!item) {
+      return fail('not_found');
+    }
 
     const ownsCategory = await this.inboxTransactionRepository.categoryBelongsTo(userId, input.categoryId);
-    if (!ownsCategory) return fail('category_not_found');
+    if (!ownsCategory) {
+      return fail('category_not_found');
+    }
 
     const draft = {
       userId,
@@ -35,7 +40,9 @@ export class AcceptInboxTransactionUseCase {
     await this.inboxTransactionRepository.markAccepted(item, draft);
 
     const key = merchantKey(item.merchant ?? item.description);
-    if (key) await this.merchantRuleRepository.upsert(userId, key, input.categoryId, input.description);
+    if (key) {
+      await this.merchantRuleRepository.upsert(userId, key, input.categoryId, input.description);
+    }
     await this.inboxSenderRepository.recordAcceptance(userId, item.senderAddress);
 
     return { inboxTransactionId: item.id, transaction: draft } satisfies AcceptInboxTransactionOutput;

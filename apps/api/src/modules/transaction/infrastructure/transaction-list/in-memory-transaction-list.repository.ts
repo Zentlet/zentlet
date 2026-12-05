@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { ListMembership, NewTransactionList, TransactionList } from '../../domain/transaction-list/transaction-list';
 import { TransactionListRepository } from '../../domain/transaction-list/transaction-list.repository';
 
@@ -22,10 +23,14 @@ export class InMemoryTransactionListRepository extends TransactionListRepository
 
   async ensurePrivateList(userId: string): Promise<TransactionList> {
     const existing = await this.findPrivateList(userId);
-    if (existing) return existing;
+    if (existing) {
+      return existing;
+    }
 
     const inFlight = this.creating.get(userId);
-    if (inFlight) return inFlight;
+    if (inFlight) {
+      return inFlight;
+    }
 
     const creation = this.createPrivateList(userId).finally(() => this.creating.delete(userId));
     this.creating.set(userId, creation);
@@ -47,9 +52,13 @@ export class InMemoryTransactionListRepository extends TransactionListRepository
 
   async findMembership(listId: string, userId: string): Promise<ListMembership | null> {
     const list = this.lists.get(listId);
-    if (!list) return null;
+    if (!list) {
+      return null;
+    }
     const member = this.members.find((row) => row.listId === listId && row.userId === userId);
-    if (!member) return null;
+    if (!member) {
+      return null;
+    }
 
     return {
       role: member.role,
@@ -74,7 +83,9 @@ export class InMemoryTransactionListRepository extends TransactionListRepository
   }
 
   async create(input: NewTransactionList): Promise<TransactionList | 'id_taken'> {
-    if (this.lists.has(input.id)) return 'id_taken';
+    if (this.lists.has(input.id)) {
+      return 'id_taken';
+    }
 
     const list: TransactionList = {
       id: input.id,

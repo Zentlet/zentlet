@@ -38,7 +38,9 @@ export class InMemoryInboxTransactionRepository extends InboxTransactionReposito
 
   async insert(item: NewInboxTransaction): Promise<'created' | 'duplicate'> {
     const isDuplicate = [...this.items.values()].some((existing) => existing.userId === item.userId && existing.externalId === item.externalId);
-    if (isDuplicate) return 'duplicate';
+    if (isDuplicate) {
+      return 'duplicate';
+    }
 
     const row: InboxTransaction = {
       ...item,
@@ -66,12 +68,16 @@ export class InMemoryInboxTransactionRepository extends InboxTransactionReposito
 
   async markDismissed(id: string): Promise<void> {
     const item = this.items.get(id);
-    if (item) this.items.set(id, { ...item, status: 'dismissed', resolvedAt: new Date() });
+    if (item) {
+      this.items.set(id, { ...item, status: 'dismissed', resolvedAt: new Date() });
+    }
   }
 
   async markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<void> {
     const current = this.items.get(item.id);
-    if (!current) return;
+    if (!current) {
+      return;
+    }
     this.items.set(item.id, { ...current, status: 'accepted', categoryId: draft.categoryId, resolvedAt: new Date() });
   }
 }

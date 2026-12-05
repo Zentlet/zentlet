@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../../../shared/infrastructure/logger/logger';
-import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
-import type { WebhookNotification } from '../domain/billing-provider';
-import { BillingEventRepository } from '../domain/billing-event.repository';
-import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from '../domain/billing-event';
+
+import { Logger } from '../../../../shared/infrastructure/logger/logger';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
+import type { WebhookNotification } from '../../domain/billing-provider';
+import { BillingEventRepository } from '../../domain/billing-event.repository';
+import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from '../../domain/billing-event';
 import { isUniqueViolation } from './db-errors';
 
 @Injectable()
@@ -38,7 +39,9 @@ export class PrismaBillingEventRepository extends BillingEventRepository {
         },
       });
     } catch (error) {
-      if (!isUniqueViolation(error)) throw error;
+      if (!isUniqueViolation(error)) {
+        throw error;
+      }
 
       return this.prisma.billingEvent.findUniqueOrThrow({
         where: { provider_externalId: { provider, externalId: notification.eventId } },

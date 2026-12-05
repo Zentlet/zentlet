@@ -9,7 +9,9 @@ const DEFAULT_GRAPH_VERSION = 'v23.0';
 export function readWhatsappMessengerConfig(): WhatsappMessengerConfig | null {
   const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
-  if (!accessToken || !phoneNumberId) return null;
+  if (!accessToken || !phoneNumberId) {
+    return null;
+  }
 
   return {
     accessToken,

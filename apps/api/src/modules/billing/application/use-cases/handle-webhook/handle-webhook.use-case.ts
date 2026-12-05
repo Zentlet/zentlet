@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
 import {
@@ -30,14 +31,20 @@ export class HandleWebhookUseCase {
   ) {}
 
   async execute(providerName: string, request: WebhookRequest): Promise<WebhookOutcome> {
-    if (!this.billingProviderRegistry.isKnown(providerName)) return 'invalid';
+    if (!this.billingProviderRegistry.isKnown(providerName)) {
+      return 'invalid';
+    }
     const provider = this.billingProviderRegistry.get(providerName);
 
     const notification = provider.parseWebhook(request);
-    if (!notification) return 'invalid';
+    if (!notification) {
+      return 'invalid';
+    }
 
     const event = await this.billingEventRepository.claimWebhook(provider.name, notification);
-    if (event.processedAt) return 'duplicate';
+    if (event.processedAt) {
+      return 'duplicate';
+    }
 
     if (notification.resource === 'ignored') {
       await this.billingEventRepository.markProcessed(event.id, { kind: 'ignored' });
@@ -53,11 +60,15 @@ export class HandleWebhookUseCase {
 
   private async processResource(provider: BillingProvider, { resource, resourceId }: WebhookNotification) {
     try {
-      if (resource === 'subscription') return await this.processSubscription(provider, resourceId);
+      if (resource === 'subscription') {
+        return await this.processSubscription(provider, resourceId);
+      }
       return await this.processPayment(provider, resourceId);
     } catch (error) {
       const resourceGone = error instanceof BillingProviderError && error.status === NOT_FOUND;
-      if (resourceGone) return null;
+      if (resourceGone) {
+        return null;
+      }
       throw error;
     }
   }
@@ -65,7 +76,9 @@ export class HandleWebhookUseCase {
   private async processSubscription(provider: BillingProvider, resourceId: string) {
     const snapshot = await provider.getSubscription(resourceId);
     const subscription = await this.findSubscriptionForSnapshot(provider, snapshot);
-    if (!subscription) return null;
+    if (!subscription) {
+      return null;
+    }
 
     const referencesAnotherSubscription = Boolean(snapshot.reference) && snapshot.reference !== subscription.id;
     if (referencesAnotherSubscription) {
@@ -83,8 +96,12 @@ export class HandleWebhookUseCase {
 
   private async findSubscriptionForSnapshot(provider: BillingProvider, snapshot: SubscriptionSnapshot) {
     const byExternalId = await this.subscriptionRepository.findByExternalId(provider.name, snapshot.externalId);
-    if (byExternalId) return byExternalId;
-    if (!snapshot.reference) return null;
+    if (byExternalId) {
+      return byExternalId;
+    }
+    if (!snapshot.reference) {
+      return null;
+    }
 
     return this.subscriptionRepository.findByReference(provider.name, snapshot.reference);
   }

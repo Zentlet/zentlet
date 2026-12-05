@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { Logger } from '../../../shared/infrastructure/logger/logger';
 import { WhatsappMessenger } from '../domain/whatsapp-messenger/whatsapp-messenger';
 import { readWhatsappMessengerConfig, type WhatsappMessengerConfig } from './whatsapp.config';
@@ -35,6 +36,8 @@ export class WhatsappCloudMessenger extends WhatsappMessenger {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
-    if (!response.ok) throw new Error(`WhatsApp send failed with ${response.status}: ${await response.text()}`);
+    if (!response.ok) {
+      throw new Error(`WhatsApp send failed with ${response.status}: ${await response.text()}`);
+    }
   }
 }

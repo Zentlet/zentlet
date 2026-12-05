@@ -12,5 +12,6 @@ export abstract class TransactionListMemberRepository {
 
   abstract remove(listId: string, userId: string): Promise<void>;
 
-  abstract transferOwnership(listId: string, fromUserId: string, toUserId: string): Promise<void>;
+  /** Transfers only if `fromUserId` still holds ownership at write time — the caller's earlier read can be stale under a race. */
+  abstract transferOwnership(listId: string, fromUserId: string, toUserId: string): Promise<'transferred' | 'not_current_owner'>;
 }

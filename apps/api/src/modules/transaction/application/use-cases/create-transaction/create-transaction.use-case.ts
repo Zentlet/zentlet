@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
+
+import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import type { Transaction } from '../../../domain/transaction/transaction';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
 import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction.errors';
@@ -12,22 +13,28 @@ export class CreateTransactionUseCase {
   constructor(
     private readonly transactionRepository: TransactionRepository,
     private readonly listPlacement: ListPlacementService,
-    private readonly prisma: PrismaService,
+    private readonly categoryOwnership: CategoryOwnershipPort,
   ) {}
 
   async execute(input: CreateTransactionInput): Promise<CreateTransactionOutput> {
     if (input.id) {
       const existing = await this.transactionRepository.findById(input.id);
       if (existing) {
-        if (existing.userId !== input.userId) throw new TransactionIdTakenError(input.id);
+        if (existing.userId !== input.userId) {
+          throw new TransactionIdTakenError(input.id);
+        }
         return { transaction: existing, created: false };
       }
     }
 
-    if (!(input.amount > 0)) throw new InvalidTransactionAmountError(input.amount);
+    if (!(input.amount > 0)) {
+      throw new InvalidTransactionAmountError(input.amount);
+    }
 
-    const ownsCategory = await this.categoryBelongsToUser(input.categoryId, input.userId);
-    if (!ownsCategory) throw new CategoryNotOwnedError(input.categoryId);
+    const ownsCategory = await this.categoryOwnership.belongsToUser(input.categoryId, input.userId);
+    if (!ownsCategory) {
+      throw new CategoryNotOwnedError(input.categoryId);
+    }
 
     const listId = await this.listPlacement.resolveTargetListId(input.userId, input.listId ?? null);
 
@@ -48,17 +55,18 @@ export class CreateTransactionUseCase {
     };
 
     const created = await this.transactionRepository.create(draft);
-    if (created !== 'id_taken') return { transaction: created, created: true };
+    if (created !== 'id_taken') {
+      return { transaction: created, created: true };
+    }
 
-    // Lost the race between our existence check and the insert: another
-    // request with the same id landed first.
-    const retried = await this.transactionRepository.findOwned(draft.id, input.userId);
-    if (!retried) throw new TransactionIdTakenError(draft.id);
-    return { transaction: retried, created: false };
+    return this.recoverFromLostIdRace(draft.id, input.userId);
   }
 
-  private async categoryBelongsToUser(categoryId: string, userId: string): Promise<boolean> {
-    const category = await this.prisma.category.findFirst({ where: { id: categoryId, userId }, select: { id: true } });
-    return category !== null;
+  private async recoverFromLostIdRace(id: string, userId: string): Promise<CreateTransactionOutput> {
+    const retried = await this.transactionRepository.findOwned(id, userId);
+    if (!retried) {
+      throw new TransactionIdTakenError(id);
+    }
+    return { transaction: retried, created: false };
   }
 }

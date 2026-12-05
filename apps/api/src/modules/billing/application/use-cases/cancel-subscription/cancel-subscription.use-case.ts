@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { BillingEventSource } from '../../../domain/billing.types';
 import { SubscriptionRepository } from '../../../domain/subscription.repository';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
@@ -12,7 +13,9 @@ export class CancelSubscriptionUseCase {
 
   async execute(userId: string, source: BillingEventSource = 'user'): Promise<boolean> {
     const live = await this.subscriptionRepository.findLive(userId);
-    if (!live) return false;
+    if (!live) {
+      return false;
+    }
 
     await this.subscriptionLifecycle.cancel(live, { source });
     return true;

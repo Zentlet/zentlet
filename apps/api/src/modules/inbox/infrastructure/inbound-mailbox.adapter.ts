@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { InboundMailbox } from '../domain/inbound-mailbox';
 
 @Injectable()

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { EmailInbox, EmailVerification } from '../../domain/email-inbox/email-inbox';
 import { EmailInboxRepository } from '../../domain/email-inbox/email-inbox.repository';
 
@@ -16,7 +17,9 @@ export class InMemoryEmailInboxRepository extends EmailInboxRepository {
 
   async insert(userId: string, address: string): Promise<EmailInbox | 'conflict'> {
     const taken = [...this.inboxes.values()].some((inbox) => inbox.address === address);
-    if (taken) return 'conflict';
+    if (taken) {
+      return 'conflict';
+    }
 
     const inbox: EmailInbox = { id: crypto.randomUUID(), userId, address, verificationCode: null, verificationUrl: null, lastReceivedAt: null };
     this.inboxes.set(inbox.id, inbox);
@@ -25,7 +28,9 @@ export class InMemoryEmailInboxRepository extends EmailInboxRepository {
 
   async recordReceipt(id: string, receivedAt: Date, verification: EmailVerification | null): Promise<void> {
     const inbox = this.inboxes.get(id);
-    if (!inbox) return;
+    if (!inbox) {
+      return;
+    }
     this.inboxes.set(id, {
       ...inbox,
       lastReceivedAt: receivedAt,

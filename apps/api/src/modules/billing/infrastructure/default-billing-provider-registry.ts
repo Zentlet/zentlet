@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { BillingProviderError, type BillingProvider } from '../domain/billing-provider';
 import { BillingProviderRegistry } from '../domain/billing-provider-registry';
 import { MercadoPagoProvider } from './mercadopago/mercadopago.provider';
@@ -20,7 +21,9 @@ export class DefaultBillingProviderRegistry extends BillingProviderRegistry {
 
   get(name: string): BillingProvider {
     const provider = this.providers.get(name);
-    if (!provider) throw new BillingProviderError(`Unknown billing provider: ${name}`, 500);
+    if (!provider) {
+      throw new BillingProviderError(`Unknown billing provider: ${name}`, 500);
+    }
     return provider;
   }
 

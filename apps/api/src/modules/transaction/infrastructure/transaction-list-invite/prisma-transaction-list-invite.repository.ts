@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { TransactionListInvite as TransactionListInviteRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type {
   NewTransactionListInvite,
@@ -34,7 +35,9 @@ export class PrismaTransactionListInviteRepository extends TransactionListInvite
 
   async findByTokenHash(tokenHash: string): Promise<StoredTransactionListInvite | null> {
     const row = await this.prisma.transactionListInvite.findUnique({ where: { tokenHash } });
-    if (!row) return null;
+    if (!row) {
+      return null;
+    }
 
     return { ...toDomain(row), acceptedAt: row.acceptedAt, revokedAt: row.revokedAt };
   }
@@ -52,20 +55,26 @@ export class PrismaTransactionListInviteRepository extends TransactionListInvite
       where: { id: inviteId, listId, acceptedAt: null, revokedAt: null },
       data: { revokedAt: now },
     });
-    if (count === 0) return 'not_revocable';
+    if (count === 0) {
+      return 'not_revocable';
+    }
     return 'revoked';
   }
 
   async accept(inviteId: string, userId: string, now: Date): Promise<'accepted' | 'not_usable'> {
     return this.prisma.$transaction(async (tx) => {
       const invite = await tx.transactionListInvite.findUnique({ where: { id: inviteId } });
-      if (!invite) return 'not_usable' as const;
+      if (!invite) {
+        return 'not_usable' as const;
+      }
 
       const { count } = await tx.transactionListInvite.updateMany({
         where: { id: inviteId, ...usableInvite(now) },
         data: { acceptedAt: now },
       });
-      if (count === 0) return 'not_usable' as const;
+      if (count === 0) {
+        return 'not_usable' as const;
+      }
 
       await tx.transactionListMember.create({ data: { listId: invite.listId, userId, role: invite.role } });
       return 'accepted' as const;

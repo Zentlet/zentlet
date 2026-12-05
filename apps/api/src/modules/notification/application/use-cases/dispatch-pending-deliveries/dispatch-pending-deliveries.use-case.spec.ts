@@ -77,7 +77,7 @@ describe('DispatchPendingDeliveriesUseCase', () => {
     const [id] = await deliveries.createPending('notification-1', ['email']);
     for (let attempt = 1; attempt < MAX_ATTEMPTS; attempt += 1) {
       await deliveries.claim(id, NOW, NOW);
-      await deliveries.saveOutcome(id, { nextAttemptAt: NOW });
+      await deliveries.saveOutcome(id, { status: 'pending', nextAttemptAt: NOW });
     }
     emailChannel.send.mockResolvedValue(false);
 
@@ -107,5 +107,25 @@ describe('DispatchPendingDeliveriesUseCase', () => {
 
     expect(emailChannel.send).not.toHaveBeenCalled();
     expect(result).toEqual({ processed: 0, sent: 0, retried: 0, failed: 0 });
+  });
+
+  it("isolates one delivery's repository error from the rest of the batch", async () => {
+    const { deliveries, emailChannel, logger, useCase } = setup();
+    const [failingId] = await deliveries.createPending('notification-1', ['email']);
+    await deliveries.createPending('notification-1', ['email']);
+    const errorSpy = vi.spyOn(logger, 'error');
+    const claimSpy = vi.spyOn(deliveries, 'claim').mockImplementationOnce(() => {
+      throw new Error('connection reset');
+    });
+
+    const result = await useCase.execute();
+
+    expect(result).toEqual({ processed: 2, sent: 1, retried: 0, failed: 0 });
+    expect(claimSpy).toHaveBeenCalledTimes(2);
+    expect(emailChannel.send).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ deliveryId: failingId }),
+      'notification.dispatch_errored',
+    );
   });
 });

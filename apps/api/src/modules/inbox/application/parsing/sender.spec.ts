@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { isTrustedRule, normalizeAddress, normalizeSenderPattern, senderVerdict, shouldAutoBlock } from './sender';
 
 const rule = (overrides: Partial<{ address: string; status: string; origin: string; acceptedCount: number; dismissedCount: number }> = {}) => ({

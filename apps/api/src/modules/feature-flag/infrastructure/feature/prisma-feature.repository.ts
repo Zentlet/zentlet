@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Feature as FeatureRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { Feature, FeatureChanges } from '../../domain/feature/feature';
 import { FeatureRepository } from '../../domain/feature/feature.repository';
@@ -39,7 +40,9 @@ export class PrismaFeatureRepository extends FeatureRepository {
       const row = await this.prisma.feature.update({ where: { slug }, data: { ...changes, updatedBy: actor } });
       return toFeature(row);
     } catch (error) {
-      if (isRecordNotFound(error)) return null;
+      if (isRecordNotFound(error)) {
+        return null;
+      }
       throw error;
     }
   }
@@ -49,7 +52,9 @@ export class PrismaFeatureRepository extends FeatureRepository {
       const row = await this.prisma.feature.update({ where: { slug }, data: { stale } });
       return toFeature(row);
     } catch (error) {
-      if (isRecordNotFound(error)) return null;
+      if (isRecordNotFound(error)) {
+        return null;
+      }
       throw error;
     }
   }

@@ -28,7 +28,9 @@ export function isAlertBelowLimit(alert: AlertRule, limit: number): boolean {
  * storage. Only the single highest reached alert fires, same as the source.
  */
 export function crossedAlert(spent: number, limit: number, alerts: RankedAlert[]): CrossedAlert | null {
-  if (spent > limit) return { kind: 'exceeded' };
+  if (spent > limit) {
+    return { kind: 'exceeded' };
+  }
 
   const reached = alerts
     .filter((alert) => isAlertBelowLimit(alert, limit) && alertThreshold(alert, limit) <= spent)
@@ -36,6 +38,8 @@ export function crossedAlert(spent: number, limit: number, alerts: RankedAlert[]
       (top, alert) => (!top || alertThreshold(alert, limit) > alertThreshold(top, limit) ? alert : top),
       null,
     );
-  if (!reached) return null;
+  if (!reached) {
+    return null;
+  }
   return { kind: 'alert', alertId: reached.id, threshold: alertThreshold(reached, limit) };
 }

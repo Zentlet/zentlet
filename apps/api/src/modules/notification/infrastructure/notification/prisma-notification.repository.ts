@@ -24,7 +24,9 @@ export class PrismaNotificationRepository extends NotificationRepository {
       });
       return toNotification(row);
     } catch (error) {
-      if (isUniqueViolation(error)) return 'duplicate';
+      if (isUniqueViolation(error)) {
+        return 'duplicate';
+      }
       throw error;
     }
   }

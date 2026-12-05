@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
 import { RecurringTransactionNotFoundError } from '../../../domain/recurring.errors';
 import type { StopRecurringTransactionInput } from './stop-recurring-transaction.input';
@@ -9,6 +10,8 @@ export class StopRecurringTransactionUseCase {
 
   async execute(input: StopRecurringTransactionInput): Promise<void> {
     const stopped = await this.recurringTransactionRepository.deleteOwned(input.id, input.userId);
-    if (!stopped) throw new RecurringTransactionNotFoundError(input.id);
+    if (!stopped) {
+      throw new RecurringTransactionNotFoundError(input.id);
+    }
   }
 }

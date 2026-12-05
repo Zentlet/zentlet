@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import {
   TransactionListForbiddenError,
   TransactionListInviteInvalidError,
@@ -17,10 +18,16 @@ export class RevokeTransactionListInviteUseCase {
 
   async execute(input: RevokeTransactionListInviteInput, now = new Date()): Promise<void> {
     const membership = await this.transactionListMemberRepository.find(input.listId, input.userId);
-    if (!membership) throw new TransactionListNotFoundError(input.listId);
-    if (membership.role !== 'owner') throw new TransactionListForbiddenError(input.listId);
+    if (!membership) {
+      throw new TransactionListNotFoundError(input.listId);
+    }
+    if (membership.role !== 'owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
 
     const revoked = await this.transactionListInviteRepository.revoke(input.listId, input.inviteId, now);
-    if (revoked === 'not_revocable') throw new TransactionListInviteInvalidError();
+    if (revoked === 'not_revocable') {
+      throw new TransactionListInviteInvalidError();
+    }
   }
 }

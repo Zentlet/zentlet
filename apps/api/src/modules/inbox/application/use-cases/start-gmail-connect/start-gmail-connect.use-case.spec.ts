@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
 import { StartGmailConnectUseCase } from './start-gmail-connect.use-case';
 

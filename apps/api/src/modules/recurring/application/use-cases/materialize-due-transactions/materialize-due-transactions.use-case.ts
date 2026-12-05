@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import type {
   DueRecurringTransaction,
@@ -47,7 +48,9 @@ export class MaterializeDueTransactionsUseCase {
       nextDueDate: template.nextDueDate,
     };
     const { dates, nextDueDate } = dueDatesThrough(schedule, today, MAX_OCCURRENCES_PER_RUN);
-    if (dates.length === 0) return 0;
+    if (dates.length === 0) {
+      return 0;
+    }
 
     const occurrences: OccurrenceDraft[] = dates.map((transactionDate) => ({
       userId: template.userId,

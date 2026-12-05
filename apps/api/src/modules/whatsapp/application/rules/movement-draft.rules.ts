@@ -6,10 +6,14 @@ const AMOUNT_PATTERN = /(-?\d+(?:[.,]\d{1,2})?)/;
 
 export function parseAmount(text: string): number | null {
   const match = AMOUNT_PATTERN.exec(text);
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
 
   const value = Number(match[1].replace(',', '.'));
-  if (!Number.isFinite(value) || value <= 0 || value > MAX_AMOUNT) return null;
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_AMOUNT) {
+    return null;
+  }
 
   return Math.round(value * 100) / 100;
 }
@@ -24,24 +28,30 @@ export function mergeMovement(base: PendingMovement, patch: PendingMovement): Pe
 }
 
 export function missingField(movement: PendingMovement): 'amount' | 'category' | null {
-  if (movement.amount === null) return 'amount';
-  if (movement.categoryId === null) return 'category';
+  if (movement.amount === null) {
+    return 'amount';
+  }
+  if (movement.categoryId === null) {
+    return 'category';
+  }
   return null;
 }
 
 export const defaultMovementType = (type: MovementType | null): MovementType => type ?? 'expense';
 
-// Narrows a draft into a recordable movement once both required fields are
-// known, filling the description from the category name when the user never
-// gave one.
-export function toRecordableMovement(movement: PendingMovement, categories: WhatsappCategory[]): RecordableMovement | null {
-  if (movement.amount === null || movement.categoryId === null) return null;
+function fallbackDescription(movement: PendingMovement, categories: WhatsappCategory[]): string {
+  return movement.description ?? categories.find((category) => category.id === movement.categoryId)?.name ?? '';
+}
 
-  const description = movement.description ?? categories.find((category) => category.id === movement.categoryId)?.name ?? '';
+export function toRecordableMovement(movement: PendingMovement, categories: WhatsappCategory[]): RecordableMovement | null {
+  if (movement.amount === null || movement.categoryId === null) {
+    return null;
+  }
+
   return {
     type: defaultMovementType(movement.type),
     amount: movement.amount,
     categoryId: movement.categoryId,
-    description,
+    description: fallbackDescription(movement, categories),
   };
 }

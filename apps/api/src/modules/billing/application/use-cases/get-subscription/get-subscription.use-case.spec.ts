@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryBillingEventRepository } from '../../../infrastructure/in-memory-billing-event.repository';
-import { InMemoryBillingPaymentRepository } from '../../../infrastructure/in-memory-billing-payment.repository';
-import { InMemorySubscriptionRepository } from '../../../infrastructure/in-memory-subscription.repository';
+import { InMemoryBillingEventRepository } from '../../../infrastructure/in-memory/in-memory-billing-event.repository';
+import { InMemoryBillingPaymentRepository } from '../../../infrastructure/in-memory/in-memory-billing-payment.repository';
+import { InMemorySubscriptionRepository } from '../../../infrastructure/in-memory/in-memory-subscription.repository';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
-import { FakeBillingProvider } from '../../../infrastructure/fake-billing-provider';
-import { FakeBillingProviderRegistry } from '../../../infrastructure/fake-billing-provider-registry';
+import { FakeBillingProvider } from '../../../infrastructure/fake/fake-billing-provider';
+import { FakeBillingProviderRegistry } from '../../../infrastructure/fake/fake-billing-provider-registry';
 import { GetSubscriptionUseCase } from './get-subscription.use-case';
 
 describe('GetSubscriptionUseCase', () => {
@@ -60,7 +60,7 @@ describe('GetSubscriptionUseCase', () => {
     await subscriptionRepository.attachCheckout(pending.id, 'pre-1', 'https://mp/checkout');
     provider.getSubscription.mockResolvedValue({ externalId: 'pre-1', reference: pending.id, status: 'active', currentPeriodEnd: null });
 
-    const subscription = await useCase.execute({ userId: 'user-1', sync: true });
+    const subscription = await useCase.execute({ userId: 'user-1', refreshFromProvider: true });
 
     expect(subscription).toMatchObject({ status: 'active' });
     expect(provider.getSubscription).toHaveBeenCalledWith('pre-1');

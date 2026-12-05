@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
+import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction.errors';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
 import { UpdateTransactionUseCase } from './update-transaction.use-case';
@@ -7,13 +7,10 @@ import { UpdateTransactionUseCase } from './update-transaction.use-case';
 const USER_ID = 'user-1';
 const OTHER_CATEGORY_ID = 'category-2';
 
-function makePrismaStub() {
-  return {
-    category: {
-      findFirst: async ({ where }: { where: { id: string; userId: string } }) =>
-        where.userId === USER_ID && where.id === OTHER_CATEGORY_ID ? { id: where.id } : null,
-    },
-  };
+class FakeCategoryOwnershipPort extends CategoryOwnershipPort {
+  async belongsToUser(categoryId: string, userId: string): Promise<boolean> {
+    return userId === USER_ID && categoryId === OTHER_CATEGORY_ID;
+  }
 }
 
 async function seedTransaction(repository: InMemoryTransactionRepository) {
@@ -38,8 +35,8 @@ async function seedTransaction(repository: InMemoryTransactionRepository) {
 
 function makeUseCase() {
   const transactionRepository = new InMemoryTransactionRepository();
-  const prisma = makePrismaStub() as unknown as PrismaService;
-  return { useCase: new UpdateTransactionUseCase(transactionRepository, prisma), transactionRepository };
+  const categoryOwnership = new FakeCategoryOwnershipPort();
+  return { useCase: new UpdateTransactionUseCase(transactionRepository, categoryOwnership), transactionRepository };
 }
 
 describe('UpdateTransactionUseCase', () => {

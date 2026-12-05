@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { WebhookNotification } from '../domain/billing-provider';
-import { BillingEventRepository } from '../domain/billing-event.repository';
-import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from '../domain/billing-event';
+
+import type { WebhookNotification } from '../../domain/billing-provider';
+import { BillingEventRepository } from '../../domain/billing-event.repository';
+import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from '../../domain/billing-event';
 
 type StoredEvent = ClaimedWebhookEvent & { provider: string; externalId: string; outcome?: WebhookEventOutcome };
 
@@ -17,7 +18,9 @@ export class InMemoryBillingEventRepository extends BillingEventRepository {
   async claimWebhook(provider: string, notification: WebhookNotification): Promise<ClaimedWebhookEvent> {
     const key = `${provider}:${notification.eventId}`;
     const existing = this.webhookEvents.get(key);
-    if (existing) return existing;
+    if (existing) {
+      return existing;
+    }
 
     const created: StoredEvent = { id: crypto.randomUUID(), processedAt: null, provider, externalId: notification.eventId };
     this.webhookEvents.set(key, created);
@@ -26,7 +29,9 @@ export class InMemoryBillingEventRepository extends BillingEventRepository {
 
   async markProcessed(id: string, outcome: WebhookEventOutcome): Promise<void> {
     for (const [key, event] of this.webhookEvents) {
-      if (event.id === id) this.webhookEvents.set(key, { ...event, processedAt: new Date(), outcome });
+      if (event.id === id) {
+        this.webhookEvents.set(key, { ...event, processedAt: new Date(), outcome });
+      }
     }
   }
 }

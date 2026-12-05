@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { UserFeature } from '../../domain/user-feature/user-feature';
 import { UserFeatureRepository } from '../../domain/user-feature/user-feature.repository';
 
@@ -20,7 +21,9 @@ export class InMemoryUserFeatureRepository extends UserFeatureRepository {
   }
 
   async assign(userId: string, slug: string, enabled: boolean, actor: string): Promise<UserFeature | 'flag_not_found'> {
-    if (!this.knownSlugs.has(slug)) return 'flag_not_found';
+    if (!this.knownSlugs.has(slug)) {
+      return 'flag_not_found';
+    }
 
     const override: UserFeature = { userId, featureId: slug, enabled, assignedBy: actor, assignedAt: new Date() };
     this.overrides.set(this.key(userId, slug), override);

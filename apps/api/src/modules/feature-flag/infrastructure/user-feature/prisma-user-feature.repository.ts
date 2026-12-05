@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UserFeature as UserFeatureRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { UserFeature } from '../../domain/user-feature/user-feature';
 import { UserFeatureRepository } from '../../domain/user-feature/user-feature.repository';
@@ -37,7 +38,9 @@ export class PrismaUserFeatureRepository extends UserFeatureRepository {
       });
       return toUserFeature(row);
     } catch (error) {
-      if (isForeignKeyViolation(error)) return 'flag_not_found';
+      if (isForeignKeyViolation(error)) {
+        return 'flag_not_found';
+      }
       throw error;
     }
   }

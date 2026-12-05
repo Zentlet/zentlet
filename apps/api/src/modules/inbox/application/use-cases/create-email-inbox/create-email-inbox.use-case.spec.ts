@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+
 import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository';
 import { InMemoryEmailInboxRepository } from '../../../infrastructure/email-inbox/in-memory-email-inbox.repository';
 import { FakeInboundMailbox } from '../../../infrastructure/fake-inbound-mailbox';

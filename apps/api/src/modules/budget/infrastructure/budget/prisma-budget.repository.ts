@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Budget as BudgetRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { Budget, BudgetKind, BudgetPeriodUnit } from '../../domain/budget/budget';
 import { BudgetRepository } from '../../domain/budget/budget.repository';
@@ -45,8 +46,12 @@ export class PrismaBudgetRepository extends BudgetRepository {
       return toDomain(row);
     } catch (error) {
       const target = uniqueViolationTarget(error);
-      if (target?.includes('listId') && target?.includes('categoryId')) return 'duplicate_budget';
-      if (isUniqueViolation(error)) return 'id_taken';
+      if (target?.includes('listId') && target?.includes('categoryId')) {
+        return 'duplicate_budget';
+      }
+      if (isUniqueViolation(error)) {
+        return 'id_taken';
+      }
       throw error;
     }
   }

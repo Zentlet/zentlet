@@ -25,8 +25,12 @@ export class SubmitFeedbackUseCase {
 
   async execute(input: SubmitFeedbackInput): Promise<SubmitFeedbackOutput> {
     const message = input.message.trim();
-    if (message.length === 0) throw new EmptyFeedbackMessageError();
-    if (message.length > FEEDBACK_MESSAGE_MAX_LENGTH) throw new FeedbackMessageTooLongError(FEEDBACK_MESSAGE_MAX_LENGTH);
+    if (message.length === 0) {
+      throw new EmptyFeedbackMessageError();
+    }
+    if (message.length > FEEDBACK_MESSAGE_MAX_LENGTH) {
+      throw new FeedbackMessageTooLongError(FEEDBACK_MESSAGE_MAX_LENGTH);
+    }
 
     const type = this.resolveType(input.type);
     const context = this.toContext(input.context);
@@ -48,13 +52,19 @@ export class SubmitFeedbackUseCase {
   }
 
   private resolveType(type: string | undefined): FeedbackType {
-    if (type === undefined) return DEFAULT_FEEDBACK_TYPE;
-    if (!(FEEDBACK_TYPES as readonly string[]).includes(type)) throw new InvalidFeedbackTypeError(type);
+    if (type === undefined) {
+      return DEFAULT_FEEDBACK_TYPE;
+    }
+    if (!(FEEDBACK_TYPES as readonly string[]).includes(type)) {
+      throw new InvalidFeedbackTypeError(type);
+    }
     return type as FeedbackType;
   }
 
   private toContext(input: SubmitFeedbackContextInput | undefined): FeedbackContext | null {
-    if (!input) return null;
+    if (!input) {
+      return null;
+    }
 
     this.assertWithinLimit('locale', input.locale, FEEDBACK_CONTEXT_LIMITS.locale);
     this.assertWithinLimit('path', input.path, FEEDBACK_CONTEXT_LIMITS.path);
@@ -69,6 +79,8 @@ export class SubmitFeedbackUseCase {
   }
 
   private assertWithinLimit(field: string, value: string | undefined, maxLength: number): void {
-    if (value !== undefined && value.length > maxLength) throw new FeedbackContextFieldTooLongError(field, maxLength);
+    if (value !== undefined && value.length > maxLength) {
+      throw new FeedbackContextFieldTooLongError(field, maxLength);
+    }
   }
 }

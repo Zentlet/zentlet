@@ -12,8 +12,6 @@ export type RecordableMovement = {
   description: string;
 };
 
-// Owned by this module so it stays self-contained: a future composition root
-// adapts it onto the category and transaction modules.
 export abstract class WhatsappLedger {
   abstract categories(userId: string): Promise<WhatsappCategory[]>;
   // Returns false when the movement could not be recorded (e.g. rejected by

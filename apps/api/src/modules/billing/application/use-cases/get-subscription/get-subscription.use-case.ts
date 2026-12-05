@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { Subscription } from '../../../domain/subscription';
 import { SubscriptionRepository } from '../../../domain/subscription.repository';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
@@ -11,9 +12,11 @@ export class GetSubscriptionUseCase {
     private readonly subscriptionLifecycle: SubscriptionLifecycleService,
   ) {}
 
-  async execute({ userId, sync = false }: GetSubscriptionInput): Promise<Subscription | null> {
+  async execute({ userId, refreshFromProvider = false }: GetSubscriptionInput): Promise<Subscription | null> {
     const live = await this.subscriptionRepository.findLive(userId);
-    if (!live || !sync) return live;
+    if (!live || !refreshFromProvider) {
+      return live;
+    }
 
     return this.subscriptionLifecycle.sync(live);
   }

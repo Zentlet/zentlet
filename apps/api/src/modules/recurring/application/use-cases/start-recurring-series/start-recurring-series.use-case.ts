@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
+
+import { CategoryOwnershipChecker } from '../../../domain/category-ownership/category-ownership-checker';
 import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
 import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
 import { nextOccurrenceAfter, toUtcDateOnly } from '../../schedule/schedule';
@@ -10,14 +11,18 @@ import type { StartRecurringSeriesOutput } from './start-recurring-series.output
 export class StartRecurringSeriesUseCase {
   constructor(
     private readonly recurringTransactionRepository: RecurringTransactionRepository,
-    private readonly prisma: PrismaService,
+    private readonly categoryOwnershipChecker: CategoryOwnershipChecker,
   ) {}
 
   async execute(input: StartRecurringSeriesInput): Promise<StartRecurringSeriesOutput> {
-    if (!(input.amount > 0)) throw new InvalidRecurringAmountError(input.amount);
+    if (!(input.amount > 0)) {
+      throw new InvalidRecurringAmountError(input.amount);
+    }
 
-    const ownsCategory = await this.categoryBelongsToUser(input.categoryId, input.userId);
-    if (!ownsCategory) throw new CategoryNotOwnedError(input.categoryId);
+    const ownsCategory = await this.categoryOwnershipChecker.belongsToUser(input.categoryId, input.userId);
+    if (!ownsCategory) {
+      throw new CategoryNotOwnedError(input.categoryId);
+    }
 
     const anchorDate = toUtcDateOnly(input.anchorDate);
     const today = toUtcDateOnly(new Date());
@@ -44,10 +49,5 @@ export class StartRecurringSeriesUseCase {
         listId: input.listId,
       },
     });
-  }
-
-  private async categoryBelongsToUser(categoryId: string, userId: string): Promise<boolean> {
-    const category = await this.prisma.category.findFirst({ where: { id: categoryId, userId }, select: { id: true } });
-    return category !== null;
   }
 }

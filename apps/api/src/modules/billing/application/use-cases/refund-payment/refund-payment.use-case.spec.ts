@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { BillingPayment } from '../../../domain/billing-payment';
-import { InMemoryBillingEventRepository } from '../../../infrastructure/in-memory-billing-event.repository';
-import { InMemoryBillingPaymentRepository } from '../../../infrastructure/in-memory-billing-payment.repository';
-import { InMemorySubscriptionRepository } from '../../../infrastructure/in-memory-subscription.repository';
+import { InMemoryBillingEventRepository } from '../../../infrastructure/in-memory/in-memory-billing-event.repository';
+import { InMemoryBillingPaymentRepository } from '../../../infrastructure/in-memory/in-memory-billing-payment.repository';
+import { InMemorySubscriptionRepository } from '../../../infrastructure/in-memory/in-memory-subscription.repository';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
-import { FakeBillingProvider } from '../../../infrastructure/fake-billing-provider';
-import { FakeBillingProviderRegistry } from '../../../infrastructure/fake-billing-provider-registry';
+import { FakeBillingProvider } from '../../../infrastructure/fake/fake-billing-provider';
+import { FakeBillingProviderRegistry } from '../../../infrastructure/fake/fake-billing-provider-registry';
 import { RefundPaymentUseCase } from './refund-payment.use-case';
 
 const NOW = new Date('2026-10-15T12:00:00Z');
@@ -61,7 +61,7 @@ describe('RefundPaymentUseCase', () => {
       createdAt: NOW,
       updatedAt: NOW,
     };
-    billingPaymentRepository.seed(payment);
+    billingPaymentRepository.seedPayment(payment);
 
     return { subscriptionId: subscription.id };
   }
@@ -72,7 +72,7 @@ describe('RefundPaymentUseCase', () => {
 
   it('refuses to refund a payment that was never charged', async () => {
     const { subscriptionId } = await seedActiveSubscriptionWithPayment();
-    billingPaymentRepository.seed({
+    billingPaymentRepository.seedPayment({
       id: 'pay-2',
       subscriptionId,
       provider: 'mercadopago',

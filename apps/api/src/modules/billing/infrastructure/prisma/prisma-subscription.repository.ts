@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@repo/database';
-import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
-import { LIVE_STATUSES } from '../application/rules/subscription-lifecycle.rules';
+
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
+import { LIVE_STATUSES } from '../../application/rules/subscription-lifecycle.rules';
 import type {
   Cancellation,
   DueSubscriptionsQuery,
   NewSubscription,
   ProviderState,
   Subscription,
-} from '../domain/subscription';
-import { SubscriptionRepository } from '../domain/subscription.repository';
+} from '../../domain/subscription';
+import { SubscriptionRepository } from '../../domain/subscription.repository';
 import { isUniqueViolation } from './db-errors';
 import { toSubscription, toSubscriptionOrNull } from './prisma-billing.mapper';
 
@@ -71,7 +72,9 @@ export class PrismaSubscriptionRepository extends SubscriptionRepository {
       const row = await this.prisma.subscription.create({ data: { ...subscription, status: 'pending' } });
       return toSubscription(row);
     } catch (error) {
-      if (isUniqueViolation(error)) return 'live_exists';
+      if (isUniqueViolation(error)) {
+        return 'live_exists';
+      }
       throw error;
     }
   }

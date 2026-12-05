@@ -1,5 +1,6 @@
-import { z } from 'zod';
 import type { WhatsappLink as WhatsappLinkRow } from '@repo/database';
+import { z } from 'zod';
+
 import type { Conversation, WhatsappLink } from '../domain/whatsapp-link/whatsapp-link';
 
 const pendingMovementSchema = z.object({
@@ -21,7 +22,9 @@ const conversationSchema = z
   .catch(null);
 
 function activeConversation(row: WhatsappLinkRow, now: Date): Conversation | null {
-  if (!row.conversationExpiresAt || row.conversationExpiresAt <= now) return null;
+  if (!row.conversationExpiresAt || row.conversationExpiresAt <= now) {
+    return null;
+  }
   return conversationSchema.parse(row.conversation);
 }
 

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import {
   BillingProvider,
   BillingProviderError,
@@ -57,7 +58,9 @@ export class MercadoPagoProvider extends BillingProvider {
       body: checkoutBody({ ...input, payerEmail: this.sandboxPayerEmail() ?? input.payerEmail }, new Date()),
       idempotencyKey: `checkout:${input.subscriptionId}`,
     });
-    if (!created.init_point) throw new BillingProviderError('Mercado Pago returned no checkout url', 502);
+    if (!created.init_point) {
+      throw new BillingProviderError('Mercado Pago returned no checkout url', 502);
+    }
     return { externalId: created.id, checkoutUrl: created.init_point };
   }
 
@@ -103,7 +106,9 @@ export class MercadoPagoProvider extends BillingProvider {
     // validly-signed webhook at an arbitrary resource id.
     const resourceId = validatedDataId;
     const eventId = body.id === undefined ? headers.requestId : `${type}:${body.id}`;
-    if (!eventId) return null;
+    if (!eventId) {
+      return null;
+    }
 
     return { eventId, type, resource: WEBHOOK_RESOURCES[type] ?? 'ignored', resourceId };
   }
@@ -124,7 +129,9 @@ export class MercadoPagoProvider extends BillingProvider {
 
   private requireEnv(name: string): string {
     const value = process.env[name];
-    if (!value) throw new BillingProviderError(`${name} is not configured`, 500);
+    if (!value) {
+      throw new BillingProviderError(`${name} is not configured`, 500);
+    }
     return value;
   }
 
@@ -139,7 +146,9 @@ export class MercadoPagoProvider extends BillingProvider {
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) throw await this.providerError(response, `${method} ${path.split('?')[0]}`);
+    if (!response.ok) {
+      throw await this.providerError(response, `${method} ${path.split('?')[0]}`);
+    }
     return (await response.json()) as T;
   }
 
@@ -153,7 +162,9 @@ export class MercadoPagoProvider extends BillingProvider {
   }
 
   private readWebhookBody(rawBody: string): WebhookBody | null {
-    if (Buffer.byteLength(rawBody) > MAX_WEBHOOK_BYTES) return null;
+    if (Buffer.byteLength(rawBody) > MAX_WEBHOOK_BYTES) {
+      return null;
+    }
     try {
       return JSON.parse(rawBody) as WebhookBody;
     } catch {
@@ -173,7 +184,9 @@ export class MercadoPagoProvider extends BillingProvider {
     };
     const checks = dataIds.map((dataId) => ({ dataId, check: checkSignature({ ...input, dataId }) }));
     const validated = checks.find((entry) => entry.check === 'valid');
-    if (validated) return { check: 'valid', validatedDataId: validated.dataId };
+    if (validated) {
+      return { check: 'valid', validatedDataId: validated.dataId };
+    }
     return { check: checks[0]?.check ?? 'missing', validatedDataId: null };
   }
 }

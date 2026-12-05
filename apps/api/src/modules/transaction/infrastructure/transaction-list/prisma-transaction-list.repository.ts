@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { TransactionList as TransactionListRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { ListMembership, NewTransactionList, TransactionList } from '../../domain/transaction-list/transaction-list';
 import { TransactionListRepository } from '../../domain/transaction-list/transaction-list.repository';
@@ -36,7 +37,9 @@ export class PrismaTransactionListRepository extends TransactionListRepository {
 
   async ensurePrivateList(userId: string): Promise<TransactionList> {
     const existing = await this.findPrivateList(userId);
-    if (existing) return existing;
+    if (existing) {
+      return existing;
+    }
 
     try {
       const created = await this.prisma.transactionList.create({
@@ -52,7 +55,9 @@ export class PrismaTransactionListRepository extends TransactionListRepository {
     } catch (error) {
       if (isUniqueViolation(error)) {
         const raced = await this.findPrivateList(userId);
-        if (raced) return raced;
+        if (raced) {
+          return raced;
+        }
       }
       throw error;
     }
@@ -66,7 +71,9 @@ export class PrismaTransactionListRepository extends TransactionListRepository {
         list: { select: { currency: true, privateOwnerId: true, archivedAt: true } },
       },
     });
-    if (!membership) return null;
+    if (!membership) {
+      return null;
+    }
 
     return {
       role: membership.role,
@@ -106,7 +113,9 @@ export class PrismaTransactionListRepository extends TransactionListRepository {
       });
       return toDomain(created);
     } catch (error) {
-      if (isUniqueViolation(error)) return 'id_taken';
+      if (isUniqueViolation(error)) {
+        return 'id_taken';
+      }
       throw error;
     }
   }

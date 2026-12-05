@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository';
 import type {
   NewTransactionListInvite,
@@ -39,7 +40,9 @@ export class InMemoryTransactionListInviteRepository extends TransactionListInvi
 
   async findByTokenHash(tokenHash: string): Promise<StoredTransactionListInvite | null> {
     const row = [...this.invites.values()].find((invite) => invite.tokenHash === tokenHash);
-    if (!row) return null;
+    if (!row) {
+      return null;
+    }
 
     const { tokenHash: _tokenHash, ...stored } = row;
     return stored;
@@ -64,7 +67,9 @@ export class InMemoryTransactionListInviteRepository extends TransactionListInvi
 
   async accept(inviteId: string, userId: string, now: Date): Promise<'accepted' | 'not_usable'> {
     const row = this.invites.get(inviteId);
-    if (!row || !isInviteUsable(row, now)) return 'not_usable';
+    if (!row || !isInviteUsable(row, now)) {
+      return 'not_usable';
+    }
 
     row.acceptedAt = now;
     await this.memberRepository.create(row.listId, userId, row.role);

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { fail } from '../../../domain/inbox.errors';
 import { InboxTransactionRepository } from '../../../domain/inbox-transaction/inbox-transaction.repository';
 import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository';
@@ -13,7 +14,9 @@ export class DismissInboxTransactionUseCase {
 
   async execute(userId: string, id: string) {
     const item = await this.inboxTransactionRepository.findPendingOwned(userId, id);
-    if (!item) return fail('not_found');
+    if (!item) {
+      return fail('not_found');
+    }
 
     await this.inboxTransactionRepository.markDismissed(item.id);
     const sender = await this.inboxSenderRepository.recordDismissal(userId, item.senderAddress);

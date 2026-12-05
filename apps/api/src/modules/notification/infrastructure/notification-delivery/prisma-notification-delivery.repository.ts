@@ -20,7 +20,9 @@ export class PrismaNotificationDeliveryRepository extends NotificationDeliveryRe
   }
 
   async createPending(notificationId: string, channels: string[]): Promise<string[]> {
-    if (channels.length === 0) return [];
+    if (channels.length === 0) {
+      return [];
+    }
 
     const created = await this.prisma.$transaction(
       channels.map((channel) =>
@@ -35,10 +37,14 @@ export class PrismaNotificationDeliveryRepository extends NotificationDeliveryRe
       where: { id, status: 'pending', nextAttemptAt: { lte: now } },
       data: { attempts: { increment: 1 }, nextAttemptAt: leaseUntil },
     });
-    if (count === 0) return null;
+    if (count === 0) {
+      return null;
+    }
 
     const row = await this.prisma.notificationDelivery.findUnique({ where: { id }, select: CLAIMED_DELIVERY_SELECT });
-    if (!row) return null;
+    if (!row) {
+      return null;
+    }
 
     const { user, ...notificationRow } = row.notification;
     return {

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import type { GmailConnection } from '../../../domain/gmail-connection/gmail-connection';
 import { GmailConnectionRepository } from '../../../domain/gmail-connection/gmail-connection.repository';
@@ -18,13 +19,17 @@ export class RenewGmailWatchesUseCase {
 
   async execute(): Promise<{ renewed: number; failed: number }> {
     const totals = { renewed: 0, failed: 0 };
-    if (!this.gmailClient.isAvailable()) return totals;
+    if (!this.gmailClient.isAvailable()) {
+      return totals;
+    }
 
     const connections = await this.gmailConnectionRepository.findActive();
     for (const connection of connections) {
       try {
         const renewed = await this.renewWatch(connection);
-        if (renewed) totals.renewed++;
+        if (renewed) {
+          totals.renewed++;
+        }
       } catch (error) {
         totals.failed++;
         this.logger.error({ userId: connection.userId, err: error }, 'inbox.gmail_renew_failed');
@@ -36,7 +41,9 @@ export class RenewGmailWatchesUseCase {
 
   private async renewWatch(connection: GmailConnection): Promise<boolean> {
     const accessToken = await this.gmailAccess.accessTokenFor(connection);
-    if (!accessToken) return false;
+    if (!accessToken) {
+      return false;
+    }
 
     const { watchExpiresAt } = await this.gmailClient.watch(accessToken);
     await this.gmailConnectionRepository.updateWatchExpiry(connection.id, watchExpiresAt);

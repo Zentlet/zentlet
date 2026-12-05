@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { BudgetAlert, NewBudgetAlert } from '../../domain/budget-alert/budget-alert';
 import { BudgetAlertRepository } from '../../domain/budget-alert/budget-alert.repository';
 

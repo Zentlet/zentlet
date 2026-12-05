@@ -28,12 +28,16 @@ function addMonthsKeepingDay(anchor: Date, months: number): Date {
 }
 
 export function occurrenceDate(anchorDate: Date, frequency: RecurrenceFrequency, index: number): Date {
-  if (frequency === 'WEEKLY') return new Date(anchorDate.getTime() + index * WEEK_MS);
+  if (frequency === 'WEEKLY') {
+    return new Date(anchorDate.getTime() + index * WEEK_MS);
+  }
   return addMonthsKeepingDay(anchorDate, index * MONTHS_PER_STEP[frequency]);
 }
 
 function estimateIndex(anchorDate: Date, frequency: RecurrenceFrequency, date: Date): number {
-  if (frequency === 'WEEKLY') return Math.floor((date.getTime() - anchorDate.getTime()) / WEEK_MS);
+  if (frequency === 'WEEKLY') {
+    return Math.floor((date.getTime() - anchorDate.getTime()) / WEEK_MS);
+  }
   const months =
     (date.getUTCFullYear() - anchorDate.getUTCFullYear()) * 12 + (date.getUTCMonth() - anchorDate.getUTCMonth());
   return Math.floor(months / MONTHS_PER_STEP[frequency]);

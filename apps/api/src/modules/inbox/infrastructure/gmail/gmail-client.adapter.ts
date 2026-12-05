@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { GmailClient, type GmailGrant, type GmailHistoryPage, type GmailMessage } from '../../domain/gmail-client';
 import type { GmailWatch } from '../../domain/gmail-connection/gmail-connection';
 import { TokenCipher } from '../../domain/token-cipher';
@@ -31,7 +32,9 @@ async function nullWhenNotFound<T>(request: Promise<T>): Promise<T | null> {
   try {
     return await request;
   } catch (error) {
-    if (isNotFound(error)) return null;
+    if (isNotFound(error)) {
+      return null;
+    }
     throw error;
   }
 }
@@ -47,14 +50,18 @@ export class FetchGmailClient extends GmailClient {
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
     const topic = process.env.GMAIL_PUBSUB_TOPIC?.trim();
     const baseUrl = process.env.API_BASE_URL?.trim();
-    if (!clientId || !clientSecret || !topic || !baseUrl || !this.tokenCipher.isConfigured()) return null;
+    if (!clientId || !clientSecret || !topic || !baseUrl || !this.tokenCipher.isConfigured()) {
+      return null;
+    }
 
     return { clientId, clientSecret, topic, redirectUri: new URL(CALLBACK_PATH, baseUrl).toString() };
   }
 
   private requireConfig(): GmailConfig {
     const config = this.config();
-    if (!config) throw new Error('Gmail is not configured');
+    if (!config) {
+      throw new Error('Gmail is not configured');
+    }
     return config;
   }
 
@@ -77,7 +84,9 @@ export class FetchGmailClient extends GmailClient {
       const accessToken = await refreshAccessToken(this.requireConfig(), refreshToken);
       return { accessToken };
     } catch (error) {
-      if (error instanceof GmailApiError && error.isRevoked) return 'revoked';
+      if (error instanceof GmailApiError && error.isRevoked) {
+        return 'revoked';
+      }
       throw error;
     }
   }

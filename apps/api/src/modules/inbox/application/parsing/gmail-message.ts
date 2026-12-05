@@ -20,9 +20,14 @@ function collectBodies(
   part: NonNullable<GmailMessage['payload']> | undefined,
   bodies: { text: string[]; html: string[] },
 ): { text: string[]; html: string[] } {
-  if (!part) return bodies;
-  if (part.mimeType === 'text/plain') bodies.text.push(decodeBody(part.body?.data));
-  else if (part.mimeType === 'text/html') bodies.html.push(decodeBody(part.body?.data));
+  if (!part) {
+    return bodies;
+  }
+  if (part.mimeType === 'text/plain') {
+    bodies.text.push(decodeBody(part.body?.data));
+  } else if (part.mimeType === 'text/html') {
+    bodies.html.push(decodeBody(part.body?.data));
+  }
   part.parts?.forEach((child) => collectBodies(child, bodies));
   return bodies;
 }

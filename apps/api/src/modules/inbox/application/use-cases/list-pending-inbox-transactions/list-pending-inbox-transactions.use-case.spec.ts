@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
 import { ListPendingInboxTransactionsUseCase } from './list-pending-inbox-transactions.use-case';
 

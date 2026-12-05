@@ -31,4 +31,4 @@ export type ClaimedDelivery = {
 export type DeliveryOutcome =
   | { status: 'sent'; sentAt: Date }
   | { status: 'failed' }
-  | { nextAttemptAt: Date };
+  | { status: 'pending'; nextAttemptAt: Date };

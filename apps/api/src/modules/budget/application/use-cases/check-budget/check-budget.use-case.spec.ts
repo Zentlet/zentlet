@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import type { SummarizeTransactionsUseCase } from '../../../../transaction/application/use-cases/summarize-transactions/summarize-transactions.use-case';
 import type { Budget } from '../../../domain/budget/budget';
 import type { BudgetNotification, BudgetNotifier } from '../../../domain/budget-notifier';
@@ -24,22 +26,24 @@ const budget: Budget = {
   updatedAt: new Date('2026-09-01'),
 };
 
-async function setup(overrides: Partial<Budget> = {}, spent = 0) {
+async function setup(overrides: Partial<Budget> = {}, spent = 0, notifyImpl?: () => Promise<void>) {
   const budgetRepository = new InMemoryBudgetRepository();
   const budgetLimitRepository = new InMemoryBudgetLimitRepository();
   const budgetAlertRepository = new InMemoryBudgetAlertRepository();
   const executeSpy = vi.fn().mockResolvedValue({ total: spent });
-  const notifySpy = vi.fn();
+  const notifySpy = notifyImpl ? vi.fn(notifyImpl) : vi.fn();
+  const loggerErrorSpy = vi.fn();
   const summarize = { execute: executeSpy } as unknown as SummarizeTransactionsUseCase;
   const notifier = { notify: notifySpy } as unknown as BudgetNotifier;
+  const logger = { error: loggerErrorSpy } as unknown as Logger;
 
   const stored = { ...budget, ...overrides };
   await budgetRepository.create(stored);
   await budgetLimitRepository.append({ budgetId: stored.id, effectiveFrom: new Date('2026-09-01'), amount: 1000 });
   await budgetAlertRepository.replaceAllForBudget(stored.id, [{ kind: 'percent', value: 80 }]);
 
-  const useCase = new CheckBudgetUseCase(budgetRepository, budgetLimitRepository, budgetAlertRepository, summarize, notifier);
-  return { useCase, executeSpy, notifySpy };
+  const useCase = new CheckBudgetUseCase(budgetRepository, budgetLimitRepository, budgetAlertRepository, summarize, notifier, logger);
+  return { useCase, executeSpy, notifySpy, loggerErrorSpy };
 }
 
 describe('CheckBudgetUseCase', () => {
@@ -83,6 +87,17 @@ describe('CheckBudgetUseCase', () => {
 
     expect(result).toEqual({ checked: true, spent: 400, limit: 1000, notified: false });
     expect(notifySpy).not.toHaveBeenCalled();
+  });
+
+  it('reports notified: false and logs instead of throwing when the notifier fails', async () => {
+    const { useCase, loggerErrorSpy } = await setup({}, 850, async () => {
+      throw new Error('dispatch unavailable');
+    });
+
+    const result = await useCase.execute({ userId: USER_ID, budgetId: 'b1' });
+
+    expect(result).toEqual({ checked: true, spent: 850, limit: 1000, notified: false });
+    expect(loggerErrorSpy).toHaveBeenCalledWith(expect.objectContaining({ budgetId: 'b1' }), 'budget.notify_failed');
   });
 
   it('does not check before the budget has started', async () => {

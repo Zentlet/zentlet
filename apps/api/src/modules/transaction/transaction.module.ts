@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { InviteTokenService } from './application/services/invite-token.service';
 import { ListPlacementService } from './application/services/list-placement.service';
 import { AcceptTransactionListInviteUseCase } from './application/use-cases/accept-transaction-list-invite/accept-transaction-list-invite.use-case';
@@ -16,10 +17,12 @@ import { SummarizeTransactionsUseCase } from './application/use-cases/summarize-
 import { TransferTransactionListOwnershipUseCase } from './application/use-cases/transfer-transaction-list-ownership/transfer-transaction-list-ownership.use-case';
 import { UpdateTransactionListMemberRoleUseCase } from './application/use-cases/update-transaction-list-member-role/update-transaction-list-member-role.use-case';
 import { UpdateTransactionUseCase } from './application/use-cases/update-transaction/update-transaction.use-case';
+import { CategoryOwnershipPort } from './domain/category-ownership.port';
 import { TransactionListInviteRepository } from './domain/transaction-list-invite/transaction-list-invite.repository';
 import { TransactionListMemberRepository } from './domain/transaction-list-member/transaction-list-member.repository';
 import { TransactionListRepository } from './domain/transaction-list/transaction-list.repository';
 import { TransactionRepository } from './domain/transaction/transaction.repository';
+import { PrismaCategoryOwnershipAdapter } from './infrastructure/prisma-category-ownership.adapter';
 import { PrismaTransactionListInviteRepository } from './infrastructure/transaction-list-invite/prisma-transaction-list-invite.repository';
 import { PrismaTransactionListMemberRepository } from './infrastructure/transaction-list-member/prisma-transaction-list-member.repository';
 import { PrismaTransactionListRepository } from './infrastructure/transaction-list/prisma-transaction-list.repository';
@@ -48,6 +51,7 @@ import { PrismaTransactionRepository } from './infrastructure/transaction/prisma
     { provide: TransactionListRepository, useClass: PrismaTransactionListRepository },
     { provide: TransactionListMemberRepository, useClass: PrismaTransactionListMemberRepository },
     { provide: TransactionListInviteRepository, useClass: PrismaTransactionListInviteRepository },
+    { provide: CategoryOwnershipPort, useClass: PrismaCategoryOwnershipAdapter },
   ],
   exports: [
     CreateTransactionUseCase,

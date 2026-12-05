@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryBillingEventRepository } from '../../../infrastructure/in-memory-billing-event.repository';
-import { InMemoryBillingPaymentRepository } from '../../../infrastructure/in-memory-billing-payment.repository';
-import { InMemorySubscriptionRepository } from '../../../infrastructure/in-memory-subscription.repository';
+import { InMemoryBillingEventRepository } from '../../../infrastructure/in-memory/in-memory-billing-event.repository';
+import { InMemoryBillingPaymentRepository } from '../../../infrastructure/in-memory/in-memory-billing-payment.repository';
+import { InMemorySubscriptionRepository } from '../../../infrastructure/in-memory/in-memory-subscription.repository';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
-import { FakeBillingProvider } from '../../../infrastructure/fake-billing-provider';
-import { FakeBillingProviderRegistry } from '../../../infrastructure/fake-billing-provider-registry';
+import { FakeBillingProvider } from '../../../infrastructure/fake/fake-billing-provider';
+import { FakeBillingProviderRegistry } from '../../../infrastructure/fake/fake-billing-provider-registry';
 import { RecordPaymentUseCase } from './record-payment.use-case';
 
 describe('RecordPaymentUseCase', () => {

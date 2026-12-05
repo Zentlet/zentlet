@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
+import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction.errors';
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
@@ -9,25 +9,27 @@ import { CreateTransactionUseCase } from './create-transaction.use-case';
 const USER_ID = 'user-1';
 const CATEGORY_ID = 'category-1';
 
-function makePrismaStub(ownedCategoryIds: Set<string>) {
-  return {
-    category: {
-      findFirst: async ({ where }: { where: { id: string; userId: string } }) => {
-        if (where.userId !== USER_ID) return null;
-        return ownedCategoryIds.has(where.id) ? { id: where.id } : null;
-      },
-    },
-  };
+class FakeCategoryOwnershipPort extends CategoryOwnershipPort {
+  constructor(private readonly ownedCategoryIds: Set<string>) {
+    super();
+  }
+
+  async belongsToUser(categoryId: string, userId: string): Promise<boolean> {
+    if (userId !== USER_ID) {
+      return false;
+    }
+    return this.ownedCategoryIds.has(categoryId);
+  }
 }
 
 function makeUseCase(ownedCategoryIds: Set<string> = new Set([CATEGORY_ID])) {
   const transactionRepository = new InMemoryTransactionRepository();
   const transactionListRepository = new InMemoryTransactionListRepository();
   const listPlacement = new ListPlacementService(transactionListRepository);
-  const prisma = makePrismaStub(ownedCategoryIds) as unknown as PrismaService;
+  const categoryOwnership = new FakeCategoryOwnershipPort(ownedCategoryIds);
 
   return {
-    useCase: new CreateTransactionUseCase(transactionRepository, listPlacement, prisma),
+    useCase: new CreateTransactionUseCase(transactionRepository, listPlacement, categoryOwnership),
     transactionRepository,
     transactionListRepository,
   };

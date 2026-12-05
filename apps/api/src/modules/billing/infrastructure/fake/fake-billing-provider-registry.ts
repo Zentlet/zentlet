@@ -1,5 +1,5 @@
-import { BillingProvider, BillingProviderError } from '../domain/billing-provider';
-import { BillingProviderRegistry } from '../domain/billing-provider-registry';
+import { BillingProvider, BillingProviderError } from '../../domain/billing-provider';
+import { BillingProviderRegistry } from '../../domain/billing-provider-registry';
 
 // Not a *.spec.ts file, so vitest's `**/*.spec.ts` include does not run it as a test.
 export class FakeBillingProviderRegistry extends BillingProviderRegistry {
@@ -12,7 +12,9 @@ export class FakeBillingProviderRegistry extends BillingProviderRegistry {
   }
 
   get(name: string): BillingProvider {
-    if (name !== this.provider.name) throw new BillingProviderError(`Unknown billing provider: ${name}`, 500);
+    if (name !== this.provider.name) {
+      throw new BillingProviderError(`Unknown billing provider: ${name}`, 500);
+    }
     return this.provider;
   }
 

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { GmailConnection as GmailConnectionRow } from '@repo/database';
+
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { GmailConnection, GmailConnectionData } from '../../domain/gmail-connection/gmail-connection';
 import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository';
@@ -45,7 +46,9 @@ export class PrismaGmailConnectionRepository extends GmailConnectionRepository {
       await this.prisma.gmailConnection.upsert({ where: { userId }, create: { userId, ...data }, update: data });
       return 'saved';
     } catch (error) {
-      if (isUniqueViolation(error)) return 'taken';
+      if (isUniqueViolation(error)) {
+        return 'taken';
+      }
       throw error;
     }
   }

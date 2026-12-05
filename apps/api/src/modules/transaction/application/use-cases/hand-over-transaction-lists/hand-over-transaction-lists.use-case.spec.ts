@@ -101,4 +101,16 @@ describe('HandOverTransactionListsUseCase', () => {
     expect(output).toEqual({ handedOver: [], deletedListIds: [] });
     expect(await lists.findById('theirs')).not.toBeNull();
   });
+
+  it('skips a list whose ownership already changed instead of reporting a hand-over', async () => {
+    const { members, useCase, seedList } = build();
+    seedList('shared');
+    members.seedMember('shared', OWNER_ID, 'owner');
+    members.seedMember('shared', 'editor-1', 'editor');
+    members.transferOwnership = async () => 'not_current_owner';
+
+    const output = await useCase.execute(OWNER_ID);
+
+    expect(output).toEqual({ handedOver: [], deletedListIds: [] });
+  });
 });

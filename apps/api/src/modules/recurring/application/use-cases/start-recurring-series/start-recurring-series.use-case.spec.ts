@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
+
 import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
+import { InMemoryCategoryOwnershipChecker } from '../../../infrastructure/category-ownership/in-memory-category-ownership-checker';
 import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
 import { StartRecurringSeriesUseCase } from './start-recurring-series.use-case';
 
@@ -8,22 +9,14 @@ const USER_ID = 'user-1';
 const CATEGORY_ID = 'category-1';
 const LIST_ID = 'list-1';
 
-function makePrismaStub(ownedCategoryIds: Set<string>) {
-  return {
-    category: {
-      findFirst: async ({ where }: { where: { id: string; userId: string } }) => {
-        if (where.userId !== USER_ID) return null;
-        return ownedCategoryIds.has(where.id) ? { id: where.id } : null;
-      },
-    },
-  };
-}
-
 function makeUseCase(ownedCategoryIds: Set<string> = new Set([CATEGORY_ID])) {
   const recurringTransactionRepository = new InMemoryRecurringTransactionRepository();
-  const prisma = makePrismaStub(ownedCategoryIds) as unknown as PrismaService;
+  const categoryOwnershipChecker = new InMemoryCategoryOwnershipChecker();
+  for (const categoryId of ownedCategoryIds) {
+    categoryOwnershipChecker.seedOwnedCategory(categoryId, USER_ID);
+  }
   return {
-    useCase: new StartRecurringSeriesUseCase(recurringTransactionRepository, prisma),
+    useCase: new StartRecurringSeriesUseCase(recurringTransactionRepository, categoryOwnershipChecker),
     recurringTransactionRepository,
   };
 }

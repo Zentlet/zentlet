@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import type { GmailConnection } from '../../domain/gmail-connection/gmail-connection';
 import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository';
@@ -43,18 +44,24 @@ export class GmailSyncService {
 
   async sync(connection: GmailConnection): Promise<GmailSyncOutcome> {
     const accessToken = await this.gmailAccess.accessTokenFor(connection);
-    if (!accessToken) return 'revoked';
+    if (!accessToken) {
+      return 'revoked';
+    }
     return this.syncWithAccessToken(connection, accessToken);
   }
 
   async syncWithAccessToken(connection: GmailConnection, accessToken: string): Promise<GmailSyncOutcome> {
     const { id, userId, historyId } = connection;
     const neverSynced = historyId === null;
-    if (neverSynced) return this.resetHistory(id, accessToken);
+    if (neverSynced) {
+      return this.resetHistory(id, accessToken);
+    }
 
     const newMessages = await this.findNewMessages(accessToken, historyId.toString());
     const historyExpired = newMessages === null;
-    if (historyExpired) return this.resetHistory(id, accessToken);
+    if (historyExpired) {
+      return this.resetHistory(id, accessToken);
+    }
 
     const isWatched = await this.watchedSenderFilter(userId);
     const context: SyncContext = { accessToken, userId, isWatched };
@@ -62,7 +69,9 @@ export class GmailSyncService {
     let created = 0;
     for (const messageId of newMessages.ids) {
       const outcome = await this.ingestMessage(context, messageId);
-      if (outcome === 'created') created++;
+      if (outcome === 'created') {
+        created++;
+      }
     }
 
     await this.saveProgress(id, newMessages.latestHistoryId);
@@ -87,17 +96,23 @@ export class GmailSyncService {
 
     for (let page = 0; page < MAX_HISTORY_PAGES; page++) {
       const history = await this.gmailClient.listHistory(accessToken, startHistoryId, pageToken);
-      if (history === 'expired') return null;
+      if (history === 'expired') {
+        return null;
+      }
 
       latestHistoryId = history.historyId ?? latestHistoryId;
       const entries = history.history ?? [];
       const added = entries.flatMap((entry) => entry.messagesAdded ?? []);
       for (const { message } of added) {
-        if (isIncomingMessage(message.labelIds)) ids.add(message.id);
+        if (isIncomingMessage(message.labelIds)) {
+          ids.add(message.id);
+        }
       }
 
       pageToken = history.nextPageToken;
-      if (!pageToken) break;
+      if (!pageToken) {
+        break;
+      }
     }
 
     return { ids: [...ids].slice(0, MAX_MESSAGES_PER_SYNC), latestHistoryId };
@@ -110,13 +125,19 @@ export class GmailSyncService {
 
   private async ingestMessage({ accessToken, userId, isWatched }: SyncContext, id: string) {
     const metadata = await this.gmailClient.getMessageSender(accessToken, id);
-    if (!metadata) return 'skipped';
+    if (!metadata) {
+      return 'skipped';
+    }
 
     const from = normalizeAddress(gmailHeader(metadata, 'From'));
-    if (!isWatched(from)) return 'skipped';
+    if (!isWatched(from)) {
+      return 'skipped';
+    }
 
     const message = await this.gmailClient.getMessage(accessToken, id);
-    if (!message) return 'skipped';
+    if (!message) {
+      return 'skipped';
+    }
 
     return this.emailIngestion.ingest(userId, fromGmailMessage(message));
   }

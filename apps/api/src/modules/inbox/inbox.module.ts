@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { EmailIngestionService } from './application/services/email-ingestion.service';
 import { GmailAccessService } from './application/services/gmail-access.service';
 import { GmailSyncService } from './application/services/gmail-sync.service';

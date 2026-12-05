@@ -4,7 +4,7 @@ import {
   InvalidCurrencyError,
   InvalidLanguageError,
   InvalidTimezoneError,
-} from '../../../domain/user-preference.errors';
+} from '../../../domain/user-preference/user-preference.errors';
 import { InMemoryUserPreferenceRepository } from '../../../infrastructure/user-preference/in-memory-user-preference.repository';
 import { UpdateUserPreferenceUseCase } from './update-user-preference.use-case';
 

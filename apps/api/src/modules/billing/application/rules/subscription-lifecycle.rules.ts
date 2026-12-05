@@ -21,9 +21,15 @@ export type ResolveStatusInput = {
 };
 
 export function resolveStatus({ providerStatus, lastPaymentStatus, trialEndsAt, now }: ResolveStatusInput): SubscriptionStatus {
-  if (providerStatus !== 'active') return providerStatus;
-  if (lastPaymentStatus === 'failed') return 'past_due';
-  if (lastPaymentStatus === null && trialEndsAt && now < trialEndsAt) return 'trialing';
+  if (providerStatus !== 'active') {
+    return providerStatus;
+  }
+  if (lastPaymentStatus === 'failed') {
+    return 'past_due';
+  }
+  if (lastPaymentStatus === null && trialEndsAt && now < trialEndsAt) {
+    return 'trialing';
+  }
   return 'active';
 }
 

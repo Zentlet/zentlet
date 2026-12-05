@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import type { Feature, FeatureChanges } from '../../domain/feature/feature';
 import { FeatureRepository } from '../../domain/feature/feature.repository';
 
@@ -20,7 +21,9 @@ export class InMemoryFeatureRepository extends FeatureRepository {
 
   async update(slug: string, changes: FeatureChanges, actor: string): Promise<Feature | null> {
     const existing = this.features.get(slug);
-    if (!existing) return null;
+    if (!existing) {
+      return null;
+    }
 
     const updated: Feature = { ...existing, ...changes, updatedBy: actor };
     this.features.set(slug, updated);
@@ -29,7 +32,9 @@ export class InMemoryFeatureRepository extends FeatureRepository {
 
   async markStale(slug: string, stale: boolean): Promise<Feature | null> {
     const existing = this.features.get(slug);
-    if (!existing) return null;
+    if (!existing) {
+      return null;
+    }
 
     const updated: Feature = { ...existing, stale };
     this.features.set(slug, updated);
@@ -38,8 +43,12 @@ export class InMemoryFeatureRepository extends FeatureRepository {
 
   async markUsed(slug: string, notUsedSince: Date, usedAt: Date): Promise<void> {
     const existing = this.features.get(slug);
-    if (!existing) return;
-    if (existing.lastUsedAt && existing.lastUsedAt >= notUsedSince) return;
+    if (!existing) {
+      return;
+    }
+    if (existing.lastUsedAt && existing.lastUsedAt >= notUsedSince) {
+      return;
+    }
 
     this.features.set(slug, { ...existing, lastUsedAt: usedAt });
   }

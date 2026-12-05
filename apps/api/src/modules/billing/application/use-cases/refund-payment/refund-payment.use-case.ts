@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
 import { BillingEventRepository } from '../../../domain/billing-event.repository';
 import { BillingPaymentRepository } from '../../../domain/billing-payment.repository';
@@ -26,14 +27,20 @@ export class RefundPaymentUseCase {
 
   async execute({ paymentId, mode, revokeAccess }: RefundPaymentInput, now = new Date()): Promise<RefundOutcome> {
     const payment = await this.billingPaymentRepository.findWithSubscription(paymentId);
-    if (!payment) return { kind: 'not_found' };
+    if (!payment) {
+      return { kind: 'not_found' };
+    }
 
     const { providerPaymentId } = payment;
     const isRefundableStatus = REFUNDABLE_STATUSES.includes(payment.status);
-    if (!providerPaymentId || !isRefundableStatus) return { kind: 'not_refundable' };
+    if (!providerPaymentId || !isRefundableStatus) {
+      return { kind: 'not_refundable' };
+    }
 
     const amount = refundableAmount(payment, mode, payment.subscription.interval, now);
-    if (amount <= 0) return { kind: 'not_refundable' };
+    if (amount <= 0) {
+      return { kind: 'not_refundable' };
+    }
 
     await this.billingProviderRegistry.get(payment.provider).refundPayment({
       providerPaymentId,
@@ -50,7 +57,9 @@ export class RefundPaymentUseCase {
       refundedAmount,
       status,
     });
-    if (recorded === 'conflict') return { kind: 'conflict' };
+    if (recorded === 'conflict') {
+      return { kind: 'conflict' };
+    }
 
     if (revokeAccess) {
       await this.subscriptionLifecycle.cancel(payment.subscription, { source: 'admin', immediate: true, now });
