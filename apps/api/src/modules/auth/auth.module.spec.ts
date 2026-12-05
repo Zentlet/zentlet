@@ -14,7 +14,6 @@ import { RateLimitService } from '../../shared/infrastructure/rate-limit/rate-li
 import { EmailService } from '../../shared/infrastructure/email/email.service';
 import { Logger } from '../../shared/infrastructure/logger/logger';
 import { PrismaService } from '../../shared/infrastructure/prisma/prisma.service';
-import { AppleIdentityVerifier } from './domain/credentials/apple-identity-verifier';
 import { AuthModule } from './auth.module';
 import { buildAuthenticationOptions } from './authentication-options';
 import { FakeLogger } from '../../shared/infrastructure/logger/fake-logger';
@@ -67,10 +66,7 @@ describe('AuthModule (production wiring)', () => {
         ),
         AuthModule,
       ],
-    })
-      .overrideProvider(AppleIdentityVerifier)
-      .useValue({})
-      .compile();
+    }).compile();
 
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(new StandardSchemaValidationPipe());

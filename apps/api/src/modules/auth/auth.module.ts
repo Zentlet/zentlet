@@ -1,14 +1,8 @@
 import { Module } from '@nestjs/common';
-import { GetSessionUseCase } from './application/use-cases/get-session/get-session.use-case';
-import { SignInWithAppleUseCase } from './application/use-cases/sign-in-with-apple/sign-in-with-apple.use-case';
 import { SignInWithPasswordUseCase } from './application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
-import { SignOutUseCase } from './application/use-cases/sign-out/sign-out.use-case';
 import { SignUpWithCredentialUseCase } from './application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { AccountRepository } from './domain/account/account.repository';
-import { AppleIdentityVerifier } from './domain/credentials/apple-identity-verifier';
 import { PasswordHasher } from './domain/credentials/password-hasher';
-import { SessionRepository } from './domain/session/session.repository';
-import { JoseAppleIdentityVerifier } from './infrastructure/credentials/jose-apple-identity-verifier';
 import { PrismaAuthSessionStore } from './infrastructure/session/prisma-auth-session.store';
 import { EmailVerificationMailer } from './infrastructure/auth-email/email-verification.mailer';
 import { PasswordResetMailer } from './infrastructure/auth-email/password-reset.mailer';
@@ -31,7 +25,6 @@ import { TransactionModule } from '../transaction/transaction.module';
 import { UsersModule } from '../users/users.module';
 import { NodePasswordHasher } from './infrastructure/credentials/node-password-hasher';
 import { PrismaAccountRepository } from './infrastructure/account/prisma-account.repository';
-import { PrismaSessionRepository } from './infrastructure/session/prisma-session.repository';
 
 @Module({
   imports: [UsersModule, TransactionModule],
@@ -52,24 +45,13 @@ import { PrismaSessionRepository } from './infrastructure/session/prisma-session
     PasswordResetMailer,
     SignUpWithCredentialUseCase,
     SignInWithPasswordUseCase,
-    SignInWithAppleUseCase,
     DeleteAccountUseCase,
     NewUserOnboardingService,
     { provide: LegalConsentRepository, useClass: PrismaLegalConsentRepository },
-    GetSessionUseCase,
-    SignOutUseCase,
-    { provide: SessionRepository, useClass: PrismaSessionRepository },
     { provide: AccountRepository, useClass: PrismaAccountRepository },
     { provide: PasswordHasher, useClass: NodePasswordHasher },
     { provide: CaptchaVerifier, useClass: TurnstileCaptchaVerifier },
-    { provide: AppleIdentityVerifier, useClass: JoseAppleIdentityVerifier },
   ],
-  exports: [
-    SignUpWithCredentialUseCase,
-    SignInWithPasswordUseCase,
-    SignInWithAppleUseCase,
-    GetSessionUseCase,
-    SignOutUseCase,
-  ],
+  exports: [SignUpWithCredentialUseCase, SignInWithPasswordUseCase],
 })
 export class AuthModule {}
