@@ -1,14 +1,18 @@
 import { Injectable } from '@nestjs/common';
 
-import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
-import { BillingEventRepository } from '../../../domain/billing-event.repository';
-import { BillingPaymentRepository } from '../../../domain/billing-payment.repository';
+import { BillingProviderRegistry } from '../../../domain/billing-provider/billing-provider-registry';
+import { BillingEventRepository } from '../../../domain/billing-event/billing-event.repository';
+import { BillingPaymentRepository } from '../../../domain/billing-payment/billing-payment.repository';
 import type { PaymentStatus } from '../../../domain/billing.types';
 import { refundableAmount, refundedStatus } from '../../rules/refund.rules';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
 import type { RefundPaymentInput } from './refund-payment.input';
 
 const REFUNDABLE_STATUSES: PaymentStatus[] = ['approved', 'partially_refunded'];
+
+function retrySafeRefundIdempotencyKey(payment: { id: string; refundedAmount: number }): string {
+  return `refund:${payment.id}:${payment.refundedAmount}`;
+}
 
 export type RefundOutcome =
   | { kind: 'refunded'; amount: number; status: PaymentStatus }
@@ -45,9 +49,7 @@ export class RefundPaymentUseCase {
     await this.billingProviderRegistry.get(payment.provider).refundPayment({
       providerPaymentId,
       amount,
-      // Reusing the same key on a retry (same payment, same prior refunded
-      // amount) tells Mercado Pago it's the same request, not a double refund.
-      idempotencyKey: `refund:${payment.id}:${payment.refundedAmount}`,
+      idempotencyKey: retrySafeRefundIdempotencyKey(payment),
     });
 
     const refundedAmount = payment.refundedAmount + amount;

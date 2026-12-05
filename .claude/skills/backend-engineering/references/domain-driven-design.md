@@ -14,6 +14,34 @@ column is true for the actual problem — otherwise skip it.
 | **Bounded Context** | A boundary where a term has one specific meaning | The same word means different things in two parts of the system (e.g. "account" in billing vs in auth) | Don't invent contexts preemptively — most small/medium apps have very few real ones |
 | **Domain Event** | A fact that happened, broadcast to decoupled listeners | Multiple current or clearly-planned listeners, or the reaction must not block the triggering use case | One known listener today — call it directly; add the event when a second listener actually shows up |
 
+## Service placement
+
+"Service" is not one thing — where it lives depends on what it does with
+I/O and how many entry points it serves:
+
+| It is... | Lives in | Because |
+|---|---|---|
+| **Domain Service** | `domain/<concept>/` | Pure business logic spanning multiple entities/VOs, zero I/O, zero framework imports. A function is enough unless it genuinely needs to hold no state but group several related operations. |
+| **Use Case** | `application/use-cases/<use-case>/` | The entry point for one specific business operation, invoked once from `presentation/`. Orchestrates: loads via repository/port, calls domain, persists, returns. |
+| **Application Service** | `application/services/` | Orchestration logic (I/O, ports, repositories — same rights as a use case) that is **reused by ≥2 use cases**, so it is not itself an entry point. Exists to avoid duplicating the orchestration, not to wrap a single call. |
+| **Infrastructure Service** | `infrastructure/` | Implements a domain port against a real technology (DB, email provider, cache). Knows the framework/SDK; the domain never calls it directly, only through its port. |
+
+**Use case vs. Application Service — the actual test:** does something in
+`presentation/` call it directly as the operation's entry point? If yes,
+it's a use case, even if short. If it exists only because 2+ use cases
+needed the same multi-step orchestration, it's an Application Service.
+
+Precedent in this repo: `billing/application/services/subscription-lifecycle.service.ts`
+is an Application Service — `cancel-subscription`, `record-payment`,
+`refund-payment` and `handle-webhook` use cases all call into it to apply
+a subscription status transition. It is never itself invoked from
+`presentation/`; if it were called from only one use case, it should have
+stayed inlined there instead of becoming its own file (YAGNI).
+
+Don't invent an Application Service for logic one use case owns — that's
+premature extraction of the same kind Hard Rule 3 warns against for any
+other duplication-of-two.
+
 ## One entity per table? No.
 
 A database table is a storage decision. A domain entity models an

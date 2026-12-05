@@ -26,7 +26,7 @@ function buildUseCases() {
     accountRepository,
     passwordHasher,
   );
-  return { signUp, signIn };
+  return { signUp, signIn, accountRepository, passwordHasher };
 }
 
 describe('SignInWithPasswordUseCase', () => {
@@ -186,5 +186,57 @@ describe('SignInWithPasswordUseCase', () => {
 
       expect(hasher.verifyCalls).toBe(1);
     });
+  });
+
+  it('replaces an outdated password hash after a successful sign-in', async () => {
+    const { signUp, signIn, accountRepository, passwordHasher } =
+      buildUseCases();
+    const { user } = await signUp.execute({
+      email: 'upgrade@example.com',
+      password: 'correct-password',
+      name: 'Upgrade User',
+      acceptedLegalVersion: LEGAL_VERSION,
+    });
+    const weakHash = await new NodePasswordHasher({
+      N: 1024,
+      r: 8,
+      p: 1,
+    }).hash('correct-password');
+    await accountRepository.setCredentialPassword(user.id, weakHash);
+
+    await signIn.execute({
+      email: 'upgrade@example.com',
+      password: 'correct-password',
+    });
+
+    const stored = (await accountRepository.findCredentialByUserId(user.id))
+      ?.password as string;
+    expect(stored).not.toBe(weakHash);
+    expect(passwordHasher.needsRehash(stored)).toBe(false);
+    expect(await passwordHasher.verify(stored, 'correct-password')).toBe(true);
+  });
+
+  it('keeps the stored hash when the password is wrong', async () => {
+    const { signUp, signIn, accountRepository } = buildUseCases();
+    const { user } = await signUp.execute({
+      email: 'keep@example.com',
+      password: 'correct-password',
+      name: 'Keep User',
+      acceptedLegalVersion: LEGAL_VERSION,
+    });
+    const weakHash = await new NodePasswordHasher({
+      N: 1024,
+      r: 8,
+      p: 1,
+    }).hash('correct-password');
+    await accountRepository.setCredentialPassword(user.id, weakHash);
+
+    await expect(
+      signIn.execute({ email: 'keep@example.com', password: 'wrong-password' }),
+    ).rejects.toThrow(InvalidCredentialsError);
+
+    expect(
+      (await accountRepository.findCredentialByUserId(user.id))?.password,
+    ).toBe(weakHash);
   });
 });

@@ -35,10 +35,28 @@ export class SignInWithPasswordUseCase {
       throw new InvalidCredentialsError();
     }
 
+    await this.upgradeOutdatedHash(
+      user.id,
+      credential.password,
+      input.password,
+    );
+
     if (input.requireVerifiedEmail && !user.emailVerified) {
       throw new EmailNotVerifiedError(user);
     }
 
     return { user };
+  }
+
+  private async upgradeOutdatedHash(
+    userId: string,
+    storedHash: string,
+    password: string,
+  ): Promise<void> {
+    if (!this.passwordHasher.needsRehash(storedHash)) {
+      return;
+    }
+    const upgradedHash = await this.passwordHasher.hash(password);
+    await this.accountRepository.setCredentialPassword(userId, upgradedHash);
   }
 }

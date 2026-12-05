@@ -1,5 +1,5 @@
-import type { BillingEventSource } from './billing.types';
-import type { Subscription } from './subscription';
+import type { BillingEventSource } from '../billing.types';
+import type { Subscription } from '../subscription/subscription';
 
 export type BillingEventData = Record<string, string | number | boolean | null>;
 

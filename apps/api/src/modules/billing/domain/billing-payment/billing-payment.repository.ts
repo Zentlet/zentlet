@@ -1,4 +1,4 @@
-import type { PaymentStatus } from './billing.types';
+import type { PaymentStatus } from '../billing.types';
 import type { PaymentRecord, PaymentWithSubscription, Refund } from './billing-payment';
 
 export abstract class BillingPaymentRepository {

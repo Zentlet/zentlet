@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
-import { BillingEventRepository } from '../../../domain/billing-event.repository';
-import { SUBSCRIPTION_HISTORY_LIMIT, type Subscription } from '../../../domain/subscription';
-import { SubscriptionRepository } from '../../../domain/subscription.repository';
+import { BillingProviderRegistry } from '../../../domain/billing-provider/billing-provider-registry';
+import { BillingEventRepository } from '../../../domain/billing-event/billing-event.repository';
+import { SUBSCRIPTION_HISTORY_LIMIT, type Subscription } from '../../../domain/subscription/subscription';
+import { SubscriptionRepository } from '../../../domain/subscription/subscription.repository';
 import { grantsAccess } from '../../rules/subscription-access.rules';
 import { canReuseCheckout, firstChargeDate, isTrialEligible, TRIAL_DAYS } from '../../rules/subscription-lifecycle.rules';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
@@ -45,7 +45,7 @@ export class CreateCheckoutUseCase {
     const pending = await this.subscriptionRepository.createPending({
       userId: input.userId,
       planKey: input.planKey,
-      amount: input.amount,
+      amount: input.amountCentsResolvedByCaller,
       currency: input.currency,
       interval: input.interval,
       provider: this.billingProviderRegistry.current().name,

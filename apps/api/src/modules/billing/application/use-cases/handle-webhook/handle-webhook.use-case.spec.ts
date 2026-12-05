@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Logger } from '../../../../../shared/infrastructure/logger/logger';
-import { BillingProviderError, type WebhookNotification, type WebhookRequest } from '../../../domain/billing-provider';
+import { BillingProviderError, type WebhookNotification, type WebhookRequest } from '../../../domain/billing-provider/billing-provider';
 import { InMemoryBillingEventRepository } from '../../../infrastructure/in-memory/in-memory-billing-event.repository';
 import { InMemoryBillingPaymentRepository } from '../../../infrastructure/in-memory/in-memory-billing-payment.repository';
 import { InMemorySubscriptionRepository } from '../../../infrastructure/in-memory/in-memory-subscription.repository';

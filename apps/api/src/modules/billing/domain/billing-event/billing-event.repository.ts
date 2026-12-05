@@ -1,4 +1,4 @@
-import type { WebhookNotification } from './billing-provider';
+import type { WebhookNotification } from '../billing-provider/billing-provider';
 import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from './billing-event';
 
 export abstract class BillingEventRepository {

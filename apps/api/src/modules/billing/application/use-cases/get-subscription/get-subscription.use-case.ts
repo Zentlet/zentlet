@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Subscription } from '../../../domain/subscription';
-import { SubscriptionRepository } from '../../../domain/subscription.repository';
+import type { Subscription } from '../../../domain/subscription/subscription';
+import { SubscriptionRepository } from '../../../domain/subscription/subscription.repository';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
 import type { GetSubscriptionInput } from './get-subscription.input';
 

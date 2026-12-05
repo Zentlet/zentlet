@@ -33,6 +33,25 @@ actually simulate two interleaved operations against something with real
 (or realistically faked) race potential; otherwise it's noise that looks
 like coverage.
 
+## Test file organization
+
+- **1-2 source files in a folder, each with its own spec**: colocate —
+  `create-checkout.use-case.ts` next to `create-checkout.use-case.spec.ts`,
+  same folder. No `__tests__/` for a single pair; that's a folder for a
+  folder's sake (same test as `architecture.md#folder-organization`).
+- **≥3 source files in one folder each growing their own `.spec.ts`**
+  (typically `infrastructure/` with several repository adapters, or a
+  `domain/` subfolder with several entities): move every spec for that
+  folder into a sibling `__tests__/` folder, one file per source file,
+  same base name. The folder stops being "half source, half spec" and
+  both halves stay easy to scan.
+- Never scatter specs so a directory listing is dominated by `.spec.ts`
+  siblings interleaved with source — that's the concrete smell this rule
+  prevents, not a stylistic preference.
+- This mirrors the frontend convention already used in this repo
+  (`apps/web` features keep tests under `__tests__/`) — the backend
+  should not diverge without a reason.
+
 ## External integrations
 
 Fake the boundary, never call the real third party in tests. This repo's

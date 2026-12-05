@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
 import type { BillingEventSource } from '../../domain/billing.types';
-import { BillingProviderRegistry } from '../../domain/billing-provider-registry';
-import type { SubscriptionSnapshot } from '../../domain/billing-provider';
-import { BillingEventRepository } from '../../domain/billing-event.repository';
-import type { Subscription } from '../../domain/subscription';
-import { SubscriptionRepository } from '../../domain/subscription.repository';
+import { BillingProviderRegistry } from '../../domain/billing-provider/billing-provider-registry';
+import type { SubscriptionSnapshot } from '../../domain/billing-provider/billing-provider';
+import { BillingEventRepository } from '../../domain/billing-event/billing-event.repository';
+import type { Subscription } from '../../domain/subscription/subscription';
+import { SubscriptionRepository } from '../../domain/subscription/subscription.repository';
 import { resolveStatus } from '../rules/subscription-lifecycle.rules';
-import { BillingPaymentRepository } from '../../domain/billing-payment.repository';
+import { BillingPaymentRepository } from '../../domain/billing-payment/billing-payment.repository';
 
 export type CancelOptions = {
   source: BillingEventSource;

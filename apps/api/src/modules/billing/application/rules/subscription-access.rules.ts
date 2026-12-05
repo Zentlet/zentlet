@@ -12,8 +12,6 @@ export type AccessWindow = {
 const isBefore = (now: Date, limit: Date | null, extraMs = 0) =>
   limit !== null && now.getTime() < limit.getTime() + extraMs;
 
-// Whether this subscription currently grants paid access, independent of any
-// plan catalog — that projection (plan name, features) lives outside this module.
 export function grantsAccess(subscription: AccessWindow, now: Date): boolean {
   switch (subscription.status) {
     case 'active':

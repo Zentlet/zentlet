@@ -1,8 +1,8 @@
 import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Logger } from '../../../../shared/infrastructure/logger/logger';
-import { BillingProviderError } from '../../domain/billing-provider';
-import type { WebhookRequest } from '../../domain/billing-provider';
+import { BillingProviderError } from '../../domain/billing-provider/billing-provider';
+import type { WebhookRequest } from '../../domain/billing-provider/billing-provider';
 import { MercadoPagoProvider } from './mercadopago.provider';
 
 const SECRET = 'webhook-secret';

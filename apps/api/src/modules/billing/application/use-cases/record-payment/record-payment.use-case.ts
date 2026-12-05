@@ -1,23 +1,28 @@
 import { Injectable } from '@nestjs/common';
 
-import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
-import type { PaymentSnapshot } from '../../../domain/billing-provider';
-import { BillingPaymentRepository } from '../../../domain/billing-payment.repository';
+import { BillingProviderRegistry } from '../../../domain/billing-provider/billing-provider-registry';
+import type { PaymentSnapshot } from '../../../domain/billing-provider/billing-provider';
+import { BillingPaymentRepository } from '../../../domain/billing-payment/billing-payment.repository';
 import type { PaymentStatus } from '../../../domain/billing.types';
-import { SubscriptionRepository } from '../../../domain/subscription.repository';
+import { SubscriptionRepository } from '../../../domain/subscription/subscription.repository';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
 
 const LOCAL_REFUND_STATUSES: PaymentStatus[] = ['refunded', 'partially_refunded'];
 
-// If we already recorded a refund locally, a stale "approved" snapshot from
-// the provider (webhook re-delivery, out-of-order sync) must not overwrite it.
 function resolvePaymentStatus(current: PaymentStatus | null, incoming: PaymentStatus): PaymentStatus {
-  const refundedLocally = current !== null && LOCAL_REFUND_STATUSES.includes(current);
-  const providerStillApproved = incoming === 'approved';
-  if (refundedLocally && providerStillApproved) {
-    return current;
+  if (isStaleApprovedSnapshotAfterLocalRefund(current, incoming)) {
+    return current as PaymentStatus;
   }
   return incoming;
+}
+
+function isStaleApprovedSnapshotAfterLocalRefund(
+  current: PaymentStatus | null,
+  incoming: PaymentStatus,
+): boolean {
+  const refundedLocally = current !== null && LOCAL_REFUND_STATUSES.includes(current);
+  const providerStillApproved = incoming === 'approved';
+  return refundedLocally && providerStillApproved;
 }
 
 @Injectable()

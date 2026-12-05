@@ -4,7 +4,7 @@ description: "Trigger: backend code, NestJS, guard, service, use case, module, c
 license: Apache-2.0
 metadata:
   author: "cesarcunyarache"
-  version: "2.0"
+  version: "2.1"
 ---
 
 # Backend Engineering
@@ -16,6 +16,13 @@ Load before writing, editing, or reviewing backend TypeScript in this repo
 requests for "buenas prácticas", "clean code", "SOLID", "clean
 architecture", "DDD".
 
+**This skill governs implementation, not just audit.** "Apply this skill to
+module X" means refactor X until every Hard Rule holds — rename, extract,
+move files, delete comments, add braces — then verify. A report that only
+lists findings without changing the code has not applied the skill. Reading
+first (Execution Steps #1-3) is preparation for that change, never the
+deliverable by itself — unless the request is explicitly "review only".
+
 ## Hard Rules
 
 Clean Code, SOLID, DRY, YAGNI, KISS guide every rule below — but a
@@ -26,8 +33,15 @@ and maintainability.**
 
 0. **(Judgment over reflex)** Don't apply a pattern because its name
    matches. If you can't name the concrete failure it prevents here, skip it.
-1. **(Naming)** Every name reads as what it is, no comment needed. A name
-   that needs explaining gets renamed, not commented.
+1. **(Naming)** Every name — variable, function, class, field — reads as
+   what it is, no comment needed. A name that needs explaining gets
+   renamed, not commented. A name earns its length from what it must
+   disambiguate; `amount` next to three other kinds of amount is a bug
+   waiting to happen (e.g. `amountCentsResolvedByCaller` vs a provider's
+   own `amount` on a different type), while `i` in a 2-line loop is fine.
+   Never name a variable, log field, or error message after data it must
+   not leak (password, token, full card/account number, raw secret) —
+   naming is part of the security surface, not just readability.
 2. **(No comments)** Default to zero comments — readability comes from the
    code itself, never from text next to it. Don't explain what a block
    does; rename or extract until it's obvious instead. The only exception
@@ -42,6 +56,9 @@ and maintainability.**
    Otherwise depend on the concrete class.
 6. **(YAGNI)** No entity per table, no module per entity, no
    event/factory/adapter without a current need — `domain-driven-design.md`.
+   Same discipline applies to folders: don't create one for a single file,
+   and don't leave ≥2 clearly distinct sub-concepts flattened together
+   either — `architecture.md#folder-organization`.
 7. **(Consistency)** Every `if` uses braces, even one-line. Imports:
    external packages first (alphabetical, inline `type` modifier for mixed
    imports), one blank line, then relative imports ordered by depth —
@@ -64,6 +81,9 @@ and maintainability.**
 | Concurrent write | Transaction, explicit lock, or store's atomic primitive | `data-integrity.md` |
 | HTTP-layer logic | Guard, interceptor, pipe, or controller | `nestjs.md#request-lifecycle` |
 | Persisted entity | Domain model or infra row model | `domain-driven-design.md#entities-vs-persistence` |
+| A layer folder (`domain/`, `infrastructure/`) growing flat files | Keep flat or split into sub-concept folders | `architecture.md#folder-organization` |
+| Shared logic reused by ≥2 use cases | Domain Service, Application Service, or stays duplicated-but-simple | `domain-driven-design.md#service-placement` |
+| Several `.spec.ts` siblings in one folder | Colocated next to source, or grouped under `__tests__/` | `testing.md#test-file-organization` |
 
 ## Execution Steps
 

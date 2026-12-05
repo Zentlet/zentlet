@@ -1,5 +1,5 @@
-import { BillingProvider, BillingProviderError } from '../../domain/billing-provider';
-import { BillingProviderRegistry } from '../../domain/billing-provider-registry';
+import { BillingProvider, BillingProviderError } from '../../domain/billing-provider/billing-provider';
+import { BillingProviderRegistry } from '../../domain/billing-provider/billing-provider-registry';
 
 // Not a *.spec.ts file, so vitest's `**/*.spec.ts` include does not run it as a test.
 export class FakeBillingProviderRegistry extends BillingProviderRegistry {

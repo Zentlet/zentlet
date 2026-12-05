@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import type { WebhookNotification } from '../../domain/billing-provider';
-import { BillingEventRepository } from '../../domain/billing-event.repository';
-import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from '../../domain/billing-event';
+import type { WebhookNotification } from '../../domain/billing-provider/billing-provider';
+import { BillingEventRepository } from '../../domain/billing-event/billing-event.repository';
+import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from '../../domain/billing-event/billing-event';
 import { isUniqueViolation } from './db-errors';
 
 @Injectable()

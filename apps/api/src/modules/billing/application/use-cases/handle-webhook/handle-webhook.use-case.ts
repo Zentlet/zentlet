@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
 
 import { Logger } from '../../../../../shared/infrastructure/logger/logger';
-import { BillingProviderRegistry } from '../../../domain/billing-provider-registry';
+import { BillingProviderRegistry } from '../../../domain/billing-provider/billing-provider-registry';
 import {
   BillingProviderError,
   type BillingProvider,
   type SubscriptionSnapshot,
   type WebhookNotification,
   type WebhookRequest,
-} from '../../../domain/billing-provider';
-import { BillingEventRepository } from '../../../domain/billing-event.repository';
-import type { WebhookEventOutcome } from '../../../domain/billing-event';
-import { SubscriptionRepository } from '../../../domain/subscription.repository';
+} from '../../../domain/billing-provider/billing-provider';
+import { BillingEventRepository } from '../../../domain/billing-event/billing-event.repository';
+import type { WebhookEventOutcome } from '../../../domain/billing-event/billing-event';
+import { SubscriptionRepository } from '../../../domain/subscription/subscription.repository';
 import { SubscriptionLifecycleService } from '../../services/subscription-lifecycle.service';
 import { RecordPaymentUseCase } from '../record-payment/record-payment.use-case';
 

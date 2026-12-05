@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { BillingProviderError, type BillingProvider } from '../domain/billing-provider';
-import { BillingProviderRegistry } from '../domain/billing-provider-registry';
+import { BillingProviderError, type BillingProvider } from '../domain/billing-provider/billing-provider';
+import { BillingProviderRegistry } from '../domain/billing-provider/billing-provider-registry';
 import { MercadoPagoProvider } from './mercadopago/mercadopago.provider';
 
 const DEFAULT_PROVIDER = 'mercadopago';

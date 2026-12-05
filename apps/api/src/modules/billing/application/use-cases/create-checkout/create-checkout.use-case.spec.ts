@@ -13,7 +13,7 @@ const input = {
   userId: 'user-1',
   planKey: 'pro',
   payerEmail: 'ana@example.com',
-  amount: 1490,
+  amountCentsResolvedByCaller: 1490,
   currency: 'PEN',
   interval: 'month' as const,
   reason: 'Zentlet Pro',

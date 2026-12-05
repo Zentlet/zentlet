@@ -7,8 +7,8 @@ import type {
   NewSubscription,
   ProviderState,
   Subscription,
-} from '../../domain/subscription';
-import { SubscriptionRepository } from '../../domain/subscription.repository';
+} from '../../domain/subscription/subscription';
+import { SubscriptionRepository } from '../../domain/subscription/subscription.repository';
 
 @Injectable()
 export class InMemorySubscriptionRepository extends SubscriptionRepository {

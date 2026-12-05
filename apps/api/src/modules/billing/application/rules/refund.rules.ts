@@ -30,7 +30,11 @@ export function unusedAmount({
   if (now <= start) {
     return amount;
   }
-  return Math.floor((amount * (end.getTime() - now.getTime())) / total);
+  return roundDownToMerchantAdvantage((amount * (end.getTime() - now.getTime())) / total);
+}
+
+function roundDownToMerchantAdvantage(value: number): number {
+  return Math.floor(value);
 }
 
 export type RefundablePayment = {
@@ -39,8 +43,6 @@ export type RefundablePayment = {
   paidAt: Date | null;
 };
 
-// Math.floor rounds the refund down to the merchant's advantage, mirroring
-// Mercado Pago's own rounding so we never promise more than it will pay out.
 export function refundableAmount(payment: RefundablePayment, mode: RefundMode, interval: BillingInterval, now: Date): number {
   const remaining = payment.amount - payment.refundedAmount;
   if (mode === 'full' || !payment.paidAt) {

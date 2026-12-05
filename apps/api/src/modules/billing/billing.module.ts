@@ -7,10 +7,10 @@ import { HandleWebhookUseCase } from './application/use-cases/handle-webhook/han
 import { RecordPaymentUseCase } from './application/use-cases/record-payment/record-payment.use-case';
 import { RefundPaymentUseCase } from './application/use-cases/refund-payment/refund-payment.use-case';
 import { SubscriptionLifecycleService } from './application/services/subscription-lifecycle.service';
-import { BillingEventRepository } from './domain/billing-event.repository';
-import { BillingPaymentRepository } from './domain/billing-payment.repository';
-import { BillingProviderRegistry } from './domain/billing-provider-registry';
-import { SubscriptionRepository } from './domain/subscription.repository';
+import { BillingEventRepository } from './domain/billing-event/billing-event.repository';
+import { BillingPaymentRepository } from './domain/billing-payment/billing-payment.repository';
+import { BillingProviderRegistry } from './domain/billing-provider/billing-provider-registry';
+import { SubscriptionRepository } from './domain/subscription/subscription.repository';
 import { DefaultBillingProviderRegistry } from './infrastructure/default-billing-provider-registry';
 import { MercadoPagoProvider } from './infrastructure/mercadopago/mercadopago.provider';
 import { PrismaBillingEventRepository } from './infrastructure/prisma/prisma-billing-event.repository';

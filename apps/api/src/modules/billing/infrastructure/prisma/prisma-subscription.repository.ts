@@ -9,8 +9,8 @@ import type {
   NewSubscription,
   ProviderState,
   Subscription,
-} from '../../domain/subscription';
-import { SubscriptionRepository } from '../../domain/subscription.repository';
+} from '../../domain/subscription/subscription';
+import { SubscriptionRepository } from '../../domain/subscription/subscription.repository';
 import { isUniqueViolation } from './db-errors';
 import { toSubscription, toSubscriptionOrNull } from './prisma-billing.mapper';
 

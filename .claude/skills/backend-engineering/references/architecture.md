@@ -55,6 +55,55 @@ abstraction boundary that matters (it hides Redis vs Postgres internally).
 A port on top of it would have one implementation and no second one
 planned — ceremony, not DIP.
 
+## Folder organization
+
+A layer folder (`domain/`, `infrastructure/`, sometimes `application/use-cases/`)
+starts flat. Split it into sub-concept subfolders only when you can name
+the concrete problem flatness causes here — never "to organize" by itself,
+and never for a single file.
+
+**Split when ALL of these hold:**
+
+- The folder has **≥2 distinct sub-concepts**, each already made of
+  **≥2 related files** (e.g. an entity + its repository port, or an
+  entity + its own error types). One file alone never justifies its own
+  folder — that's ceremony, not organization.
+- The sub-concepts don't share most of their imports/types with each
+  other — if they did, splitting them hides the coupling instead of
+  clarifying it.
+- Finding "where does X live" by filename prefix is already failing, or
+  about to: usually the moment a 3rd or 4th sub-concept lands flat in the
+  same folder.
+
+**Stay flat when:**
+
+- The folder is one cohesive concept with a handful of files
+  (`entity.ts`, `entity.repository.ts`, `entity.errors.ts`) — nothing to
+  disambiguate, a subfolder would just add a path segment.
+- Files are genuinely shared across every sub-concept in the folder (e.g.
+  a `billing.types.ts` every sibling imports) — these stay at the
+  layer's root even after sibling concepts get their own subfolders.
+
+**Precedents in this repo:**
+
+- `auth/domain/{account,credentials,consent}/` — 3 sub-concepts, each
+  with its own entity + port + errors, near-zero shared imports between
+  them. A clean split.
+- `billing/domain/{billing-provider,subscription,billing-payment,billing-event}/`
+  — 4 sub-concepts, 2 files each (entity + repository port);
+  `billing.types.ts` stayed flat at `domain/` root because every
+  sub-concept imports it — moving it into one of the four folders would
+  have been arbitrary.
+- `category/domain/` — one entity, one repository, no second sub-concept
+  waiting to happen. Stays flat; splitting it would be a folder for a
+  folder's sake.
+
+Apply the same test to `infrastructure/`: this repo's `billing/infrastructure/`
+splits into `prisma/`, `in-memory/`, `fake/` — that's not sub-concept
+splitting, it's splitting by **implementation strategy**, justified because
+each strategy has several adapters and the three strategies are never used
+together.
+
 ## Constants
 
 - **Local** (stays a file-local `const`): exactly one consumer.
