@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   EmailAlreadyRegisteredError,
   LegalConsentRequiredError,
@@ -69,6 +69,28 @@ describe('SignUpWithPasswordUseCase', () => {
         acceptedLegalVersion: LEGAL_VERSION,
       }),
     ).rejects.toThrow(EmailAlreadyRegisteredError);
+  });
+
+  it('hashes the submitted password before rejecting an already-registered email, so the rejection is not measurably faster than a real sign-up', async () => {
+    const { useCase, passwordHasher } = buildUseCase();
+    await useCase.execute({
+      email: 'taken@example.com',
+      password: 'first-password',
+      name: 'First',
+      acceptedLegalVersion: LEGAL_VERSION,
+    });
+    const hash = vi.spyOn(passwordHasher, 'hash');
+
+    await expect(
+      useCase.execute({
+        email: 'taken@example.com',
+        password: 'second-password',
+        name: 'Second',
+        acceptedLegalVersion: LEGAL_VERSION,
+      }),
+    ).rejects.toThrow(EmailAlreadyRegisteredError);
+
+    expect(hash).toHaveBeenCalledWith('second-password');
   });
 
   it('rejects sign-up when a user already exists for the email without a credential account (e.g. an Apple-only user), instead of attaching a password to it', async () => {

@@ -33,7 +33,14 @@ export class SignUpWithPasswordUseCase {
     // anyone who knows that email can take over the account. Always create a
     // brand-new user for sign-up; deliberate linking is a separate, verified feature.
     const existingUser = await this.userRepository.findByEmail(input.email);
-    if (existingUser) throw new EmailAlreadyRegisteredError(input.email);
+    if (existingUser) {
+      // Pay the same password-hashing cost a real sign-up would before
+      // rejecting, so this branch does not return measurably faster than a
+      // successful one — otherwise response time becomes an enumeration
+      // side channel even once the response body is made identical.
+      await this.passwordHasher.hash(input.password);
+      throw new EmailAlreadyRegisteredError(input.email);
+    }
 
     const now = new Date();
     const user = await this.userRepository.create({
