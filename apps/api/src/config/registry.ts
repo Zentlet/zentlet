@@ -1,6 +1,7 @@
 import appConfig from './app/app.config';
 import appleConfig from './apple/apple.config';
 import databaseConfig from './database/database.config';
+import githubConfig from './github/github.config';
 import googleConfig from './google/google.config';
 
 export const configRegistry = {
@@ -8,6 +9,7 @@ export const configRegistry = {
   database: databaseConfig,
   apple: appleConfig,
   google: googleConfig,
+  github: githubConfig,
 };
 
 export const configurations = Object.values(configRegistry);

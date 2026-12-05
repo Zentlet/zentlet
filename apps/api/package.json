@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.24",
+    "@nestjs/authentication": "^1.0.0",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",

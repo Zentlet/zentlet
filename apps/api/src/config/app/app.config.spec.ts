@@ -9,6 +9,8 @@ describe('app config', () => {
     delete process.env.PORT;
     delete process.env.API_BASE_URL;
     delete process.env.LOG_LEVEL;
+    delete process.env.TRUSTED_ORIGINS;
+    delete process.env.APP_URL;
   });
 
   afterAll(() => {
@@ -21,6 +23,7 @@ describe('app config', () => {
 
   it('returns the value of NODE_ENV', () => {
     process.env.NODE_ENV = 'production';
+    process.env.APP_URL = 'https://app.example.com';
     expect(getAppConfig().nodeEnv).toBe('production');
   });
 
@@ -56,5 +59,42 @@ describe('app config', () => {
   it('throws when LOG_LEVEL is invalid', () => {
     process.env.LOG_LEVEL = 'loud';
     expect(() => getAppConfig()).toThrow('LOG_LEVEL');
+  });
+
+  it('defaults trustedOrigins to an empty list', () => {
+    expect(getAppConfig().trustedOrigins).toEqual([]);
+  });
+
+  it('splits TRUSTED_ORIGINS by comma', () => {
+    process.env.TRUSTED_ORIGINS =
+      'https://app.example.com, http://localhost:3000';
+    expect(getAppConfig().trustedOrigins).toEqual([
+      'https://app.example.com',
+      'http://localhost:3000',
+    ]);
+  });
+
+  it('throws when TRUSTED_ORIGINS contains an invalid url', () => {
+    process.env.TRUSTED_ORIGINS = 'https://app.example.com,nope';
+    expect(() => getAppConfig()).toThrow('TRUSTED_ORIGINS');
+  });
+
+  it('defaults appUrl to localhost outside production', () => {
+    expect(getAppConfig().appUrl).toBe('http://localhost:3000');
+  });
+
+  it('returns APP_URL without a trailing slash', () => {
+    process.env.APP_URL = 'https://app.example.com/';
+    expect(getAppConfig().appUrl).toBe('https://app.example.com');
+  });
+
+  it('throws when APP_URL is not a url', () => {
+    process.env.APP_URL = 'nope';
+    expect(() => getAppConfig()).toThrow('APP_URL');
+  });
+
+  it('requires APP_URL in production', () => {
+    process.env.NODE_ENV = 'production';
+    expect(() => getAppConfig()).toThrow('APP_URL');
   });
 });

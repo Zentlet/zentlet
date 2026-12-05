@@ -4,18 +4,44 @@ import { validateConfig } from '../validate-config';
 import type { AppConfig } from './app-config.type';
 
 const DEFAULT_PORT = 3001;
+const DEFAULT_APP_URL = 'http://localhost:3000';
 
-const environmentSchema = z.object({
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z
-    .string()
-    .regex(/^\d+$/, 'must be a non-negative integer')
-    .transform(Number)
-    .pipe(z.number().max(65535))
-    .optional(),
-  API_BASE_URL: z.url().optional(),
-  LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent']).optional(),
-});
+const environmentSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(['development', 'production', 'test'])
+      .default('development'),
+    PORT: z
+      .string()
+      .regex(/^\d+$/, 'must be a non-negative integer')
+      .transform(Number)
+      .pipe(z.number().max(65535))
+      .optional(),
+    API_BASE_URL: z.url().optional(),
+    TRUSTED_ORIGINS: z
+      .string()
+      .optional()
+      .transform((value) =>
+        (value ?? '')
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+      )
+      .pipe(z.array(z.url())),
+    APP_URL: z.url().optional(),
+    LOG_LEVEL: z
+      .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent'])
+      .optional(),
+  })
+  .superRefine((env, context) => {
+    if (env.NODE_ENV === 'production' && !env.APP_URL) {
+      context.addIssue({
+        code: 'custom',
+        path: ['APP_URL'],
+        message: 'is required in production',
+      });
+    }
+  });
 
 export function getAppConfig(): AppConfig {
   const env = validateConfig(process.env, environmentSchema);
@@ -25,6 +51,8 @@ export function getAppConfig(): AppConfig {
     port: env.PORT ?? DEFAULT_PORT,
     apiBaseUrl: env.API_BASE_URL,
     logLevel: env.LOG_LEVEL,
+    trustedOrigins: env.TRUSTED_ORIGINS,
+    appUrl: (env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, ''),
   };
 }
 

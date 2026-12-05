@@ -11,11 +11,20 @@ export class InMemoryUserRepository extends UserRepository {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return [...this.users.values()].find((user) => user.email === email) ?? null;
+    return (
+      [...this.users.values()].find((user) => user.email === email) ?? null
+    );
   }
 
   async create(user: User): Promise<User> {
     this.users.set(user.id, user);
     return user;
+  }
+
+  async markEmailVerified(id: string, email: string): Promise<boolean> {
+    const user = this.users.get(id);
+    if (!user || user.email !== email) return false;
+    this.users.set(id, { ...user, emailVerified: true });
+    return true;
   }
 }

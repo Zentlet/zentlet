@@ -1,7 +1,14 @@
 import type { Account } from './account';
 
 export abstract class AccountRepository {
-  abstract findByProvider(providerId: string, accountId: string): Promise<Account | null>;
+  abstract findByProvider(
+    providerId: string,
+    accountId: string,
+  ): Promise<Account | null>;
   abstract findCredentialByUserId(userId: string): Promise<Account | null>;
   abstract create(account: Account): Promise<Account>;
+  abstract setCredentialPassword(
+    userId: string,
+    passwordHash: string,
+  ): Promise<void>;
 }

@@ -3,4 +3,6 @@ export type AppConfig = {
   port: number;
   apiBaseUrl: string | undefined;
   logLevel: string | undefined;
+  trustedOrigins: string[];
+  appUrl: string;
 };

@@ -1,10 +1,15 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
+import appConfig from './config/app/app.config';
+import githubConfig from './config/github/github.config';
+import googleConfig from './config/google/google.config';
 import { configurations } from './config/registry';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
+import { buildAuthenticationOptions } from './modules/auth/authentication-options';
 import { BillingModule } from './modules/billing/billing.module';
 import { BudgetModule } from './modules/budget/budget.module';
 import { CategoryModule } from './modules/category/category.module';
@@ -35,6 +40,14 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'api',
+    }),
+    AuthenticationModule.forRootAsync({
+      inject: [appConfig.KEY, googleConfig.KEY, githubConfig.KEY],
+      useFactory: (
+        config: ConfigType<typeof appConfig>,
+        google: ConfigType<typeof googleConfig>,
+        github: ConfigType<typeof githubConfig>,
+      ) => buildAuthenticationOptions({ ...config, google, github }),
     }),
     LoggerModule,
     PrismaModule,
