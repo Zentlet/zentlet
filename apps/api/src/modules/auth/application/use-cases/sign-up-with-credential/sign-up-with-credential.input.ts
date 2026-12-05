@@ -1,4 +1,4 @@
-export type SignUpWithPasswordInput = {
+export type SignUpWithCredentialInput = {
   email: string;
   password: string;
   name: string;

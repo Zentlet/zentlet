@@ -8,13 +8,13 @@ import { LEGAL_VERSION } from '../../../domain/legal-consent';
 import { PasswordHasher } from '../../../domain/credentials/password-hasher';
 import { UserRepository } from '../../../../users/domain/user/user.repository';
 import { NewUserOnboardingService } from '../../services/new-user-onboarding.service';
-import type { SignUpWithPasswordInput } from './sign-up-with-password.input';
-import type { SignUpWithPasswordOutput } from './sign-up-with-password.output';
+import type { SignUpWithCredentialInput } from './sign-up-with-credential.input';
+import type { SignUpWithCredentialOutput } from './sign-up-with-credential.output';
 
 const CREDENTIAL_PROVIDER_ID = 'credential';
 
 @Injectable()
-export class SignUpWithPasswordUseCase {
+export class SignUpWithCredentialUseCase {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly accountRepository: AccountRepository,
@@ -23,8 +23,8 @@ export class SignUpWithPasswordUseCase {
   ) {}
 
   async execute(
-    input: SignUpWithPasswordInput,
-  ): Promise<SignUpWithPasswordOutput> {
+    input: SignUpWithCredentialInput,
+  ): Promise<SignUpWithCredentialOutput> {
     if (input.acceptedLegalVersion !== LEGAL_VERSION)
       throw new LegalConsentRequiredError();
 

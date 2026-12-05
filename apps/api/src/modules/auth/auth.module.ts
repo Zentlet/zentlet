@@ -3,7 +3,7 @@ import { GetSessionUseCase } from './application/use-cases/get-session/get-sessi
 import { SignInWithAppleUseCase } from './application/use-cases/sign-in-with-apple/sign-in-with-apple.use-case';
 import { SignInWithPasswordUseCase } from './application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
 import { SignOutUseCase } from './application/use-cases/sign-out/sign-out.use-case';
-import { SignUpWithPasswordUseCase } from './application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
+import { SignUpWithCredentialUseCase } from './application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { AccountRepository } from './domain/account/account.repository';
 import { AppleIdentityVerifier } from './domain/credentials/apple-identity-verifier';
 import { PasswordHasher } from './domain/credentials/password-hasher';
@@ -50,7 +50,7 @@ import { PrismaSessionRepository } from './infrastructure/session/prisma-session
     ResolveOAuthAccountUseCase,
     EmailVerificationMailer,
     PasswordResetMailer,
-    SignUpWithPasswordUseCase,
+    SignUpWithCredentialUseCase,
     SignInWithPasswordUseCase,
     SignInWithAppleUseCase,
     DeleteAccountUseCase,
@@ -65,7 +65,7 @@ import { PrismaSessionRepository } from './infrastructure/session/prisma-session
     { provide: AppleIdentityVerifier, useClass: JoseAppleIdentityVerifier },
   ],
   exports: [
-    SignUpWithPasswordUseCase,
+    SignUpWithCredentialUseCase,
     SignInWithPasswordUseCase,
     SignInWithAppleUseCase,
     GetSessionUseCase,

@@ -22,7 +22,7 @@ import {
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
 import { DeleteAccountUseCase } from '../../application/use-cases/delete-account/delete-account.use-case';
 import { SignInWithPasswordUseCase } from '../../application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
-import { SignUpWithPasswordUseCase } from '../../application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
+import { SignUpWithCredentialUseCase } from '../../application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import {
   EmailAlreadyRegisteredError,
   EmailNotVerifiedError,
@@ -48,7 +48,7 @@ import { LEGAL_CONSENT_HEADER } from '../auth.constants';
 @Controller()
 export class AuthController {
   constructor(
-    private readonly signUpWithPassword: SignUpWithPasswordUseCase,
+    private readonly signUpWithCredential: SignUpWithCredentialUseCase,
     private readonly signInWithPassword: SignInWithPasswordUseCase,
     private readonly signInService: SignInService,
     private readonly emailVerificationService: EmailVerificationService,
@@ -64,7 +64,7 @@ export class AuthController {
     @Body({ schema: signUpSchema }) body: SignUpBody,
     @Headers(LEGAL_CONSENT_HEADER) acceptedLegalVersion: string | undefined,
   ) {
-    const signedUp = await this.signUpWithPassword
+    const signedUp = await this.signUpWithCredential
       .execute({ ...body, acceptedLegalVersion: acceptedLegalVersion ?? null })
       .catch((error: unknown) => {
         if (error instanceof LegalConsentRequiredError) {

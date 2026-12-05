@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SignUpWithPasswordUseCase } from '../../../application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
+import { SignUpWithCredentialUseCase } from '../../../application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { LEGAL_VERSION } from '../../../domain/legal-consent';
 import { UserRepository } from '../../../../users/domain/user/user.repository';
 import { buildAuthTestApp } from '../../../testing/auth-test-app';
@@ -22,7 +22,7 @@ describe('DELETE /me', () => {
       emailConfigured: false,
     }));
     calls = accountCleanup.calls;
-    const { user } = await app.get(SignUpWithPasswordUseCase).execute({
+    const { user } = await app.get(SignUpWithCredentialUseCase).execute({
       email: EMAIL,
       password: PASSWORD,
       name: 'Customer',

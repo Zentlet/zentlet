@@ -24,7 +24,7 @@ import { InMemoryLegalConsentRepository } from '../infrastructure/consent/in-mem
 import { EnsurePrivateTransactionListUseCase } from '../../transaction/application/use-cases/ensure-private-transaction-list/ensure-private-transaction-list.use-case';
 import { ResolveOAuthAccountUseCase } from '../application/use-cases/resolve-oauth-account/resolve-oauth-account.use-case';
 import { SignInWithPasswordUseCase } from '../application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
-import { SignUpWithPasswordUseCase } from '../application/use-cases/sign-up-with-password/sign-up-with-password.use-case';
+import { SignUpWithCredentialUseCase } from '../application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { buildAuthenticationOptions } from '../authentication-options';
 import { AccountRepository } from '../domain/account/account.repository';
 import { PasswordHasher } from '../domain/credentials/password-hasher';
@@ -198,7 +198,7 @@ export async function buildAuthTestApp({
       OidcAccountLinker,
       ResolveOAuthAccountUseCase,
       SignInWithPasswordUseCase,
-      SignUpWithPasswordUseCase,
+      SignUpWithCredentialUseCase,
       DeleteAccountUseCase,
       DeleteUserUseCase,
       NewUserOnboardingService,

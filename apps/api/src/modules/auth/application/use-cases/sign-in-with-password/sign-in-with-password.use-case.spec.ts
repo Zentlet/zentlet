@@ -8,14 +8,14 @@ import { InMemoryAccountRepository } from '../../../infrastructure/account/in-me
 import { InMemoryUserRepository } from '../../../../users/infrastructure/user/in-memory-user.repository';
 import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
 import { buildFakeOnboarding } from '../../services/new-user-onboarding.fake';
-import { SignUpWithPasswordUseCase } from '../sign-up-with-password/sign-up-with-password.use-case';
+import { SignUpWithCredentialUseCase } from '../sign-up-with-credential/sign-up-with-credential.use-case';
 import { SignInWithPasswordUseCase } from './sign-in-with-password.use-case';
 
 function buildUseCases() {
   const userRepository = new InMemoryUserRepository();
   const accountRepository = new InMemoryAccountRepository();
   const passwordHasher = new NodePasswordHasher();
-  const signUp = new SignUpWithPasswordUseCase(
+  const signUp = new SignUpWithCredentialUseCase(
     userRepository,
     accountRepository,
     passwordHasher,
