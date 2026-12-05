@@ -56,6 +56,17 @@ describe('account emails (email provider configured)', () => {
         'https://app.example.com/verify-email?token=',
       );
     });
+
+    it('answers an already-registered email with the exact same body as a new sign-up, and does not email the existing owner', async () => {
+      const email = newEmail();
+      await signUp(email).expect(201);
+
+      const response = await signUp(email).expect(201);
+
+      expect(response.body).toEqual({ emailVerificationRequired: true });
+      expect(response.headers['set-cookie']).toBeUndefined();
+      expect(emailsTo(email)).toHaveLength(1);
+    });
   });
 
   describe('verify email', () => {

@@ -9,12 +9,11 @@ import {
 import { EmailVerificationService, Public } from '@nestjs/authentication';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { UserRepository } from '../../../users/domain/user/user.repository';
+import { emailSchema, type EmailBody } from './schemas/email.schema';
 import {
-  emailSchema,
   verifyEmailSchema,
-  type EmailBody,
   type VerifyEmailBody,
-} from './auth.schemas';
+} from './schemas/verify-email.schema';
 import { CaptchaGuard, RequireCaptcha } from '../guard/captcha.guard';
 import { RateLimitGuard } from '../guard/rate-limit.guard';
 import { EmailRateLimitGuard } from '../guard/email-rate-limit.guard';

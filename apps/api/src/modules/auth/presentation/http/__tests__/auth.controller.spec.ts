@@ -129,12 +129,13 @@ describe('AuthController', () => {
       },
     );
 
-    it('rejects an email that already has an account with 409 and no cookie', async () => {
+    it('responds like a pending sign-up for an email that already has an account, so the reply cannot be used to enumerate accounts', async () => {
       const response = await withConsent(request.agent(app.getHttpServer()), {
         ...body,
         email: EMAIL,
-      }).expect(409);
+      }).expect(201);
 
+      expect(response.body).toEqual({ emailVerificationRequired: true });
       expect(response.headers['set-cookie']).toBeUndefined();
     });
 

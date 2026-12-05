@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Body,
-  ConflictException,
   Controller,
   Delete,
   ForbiddenException,
@@ -33,14 +32,12 @@ import {
   SessionNotFreshError,
 } from '../../domain/auth.errors';
 import type { User } from '../../../users/domain/user/user';
+import { signInSchema, type SignInBody } from './schemas/sign-in.schema';
+import { signUpSchema, type SignUpBody } from './schemas/sign-up.schema';
 import {
   deleteAccountSchema,
-  signInSchema,
-  signUpSchema,
   type DeleteAccountBody,
-  type SignInBody,
-  type SignUpBody,
-} from './auth.schemas';
+} from './schemas/delete-account.schema';
 import { CaptchaGuard, RequireCaptcha } from '../guard/captcha.guard';
 import { RateLimitGuard } from '../guard/rate-limit.guard';
 import { EmailRateLimitGuard } from '../guard/email-rate-limit.guard';
@@ -67,7 +64,7 @@ export class AuthController {
     @Body({ schema: signUpSchema }) body: SignUpBody,
     @Headers(LEGAL_CONSENT_HEADER) acceptedLegalVersion: string | undefined,
   ) {
-    const { user } = await this.signUpWithPassword
+    const signedUp = await this.signUpWithPassword
       .execute({ ...body, acceptedLegalVersion: acceptedLegalVersion ?? null })
       .catch((error: unknown) => {
         if (error instanceof LegalConsentRequiredError) {
@@ -76,13 +73,16 @@ export class AuthController {
             message: error.message,
           });
         }
-        if (error instanceof EmailAlreadyRegisteredError)
-          throw new ConflictException(error.message);
+        if (error instanceof EmailAlreadyRegisteredError) return null;
         throw error;
       });
+
+    if (!signedUp) return { emailVerificationRequired: true };
+
+    const { user } = signedUp;
     if (this.emailService.isConfigured()) {
       await this.emailVerificationService.send(user);
-      return { user, emailVerificationRequired: true };
+      return { emailVerificationRequired: true };
     }
     await this.signInService.signIn(user.id, { method: 'password' });
     return { user };

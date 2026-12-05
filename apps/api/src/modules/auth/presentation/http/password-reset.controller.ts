@@ -7,12 +7,11 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { PasswordResetService, Public } from '@nestjs/authentication';
+import { emailSchema, type EmailBody } from './schemas/email.schema';
 import {
-  emailSchema,
   resetPasswordSchema,
-  type EmailBody,
   type ResetPasswordBody,
-} from './auth.schemas';
+} from './schemas/reset-password.schema';
 import { CaptchaGuard, RequireCaptcha } from '../guard/captcha.guard';
 import { RateLimitGuard } from '../guard/rate-limit.guard';
 import { EmailRateLimitGuard } from '../guard/email-rate-limit.guard';

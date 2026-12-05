@@ -16,7 +16,10 @@ import { LEGAL_VERSION } from '../../domain/legal-consent';
 import { parseOAuthProviderName } from '../../domain/credentials/oauth-provider';
 import { RateLimitGuard } from '../guard/rate-limit.guard';
 import { RateLimit } from '../guard/rate-limit.types';
-import { oauthLoginQuerySchema, type OAuthLoginQuery } from './auth.schemas';
+import {
+  oauthLoginQuerySchema,
+  type OAuthLoginQuery,
+} from './schemas/oauth-login.schema';
 
 const GENERIC_ERROR_CODE = 'oauth_failed';
 const NOT_FOUND = 404;
