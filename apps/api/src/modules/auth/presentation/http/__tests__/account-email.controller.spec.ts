@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Email } from '../../../../../shared/infrastructure/email/email';
+import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
 import { AccountRepository } from '../../../domain/account/account.repository';
 import { UserRepository } from '../../../../user/domain/user.repository';
@@ -14,10 +15,13 @@ const NEW_PASSWORD = 'brand-new-password';
 describe('account emails (email provider configured)', () => {
   let app: INestApplication;
   let outbox: Email[];
+  let emailFaults: { failSend: boolean };
   let counter = 0;
 
   beforeAll(async () => {
-    ({ app, outbox } = await buildAuthTestApp({ emailConfigured: true }));
+    ({ app, outbox, emailFaults } = await buildAuthTestApp({
+      emailConfigured: true,
+    }));
   });
 
   afterAll(async () => {
@@ -66,6 +70,32 @@ describe('account emails (email provider configured)', () => {
       expect(response.body).toEqual({ emailVerificationRequired: true });
       expect(response.headers['set-cookie']).toBeUndefined();
       expect(emailsTo(email)).toHaveLength(1);
+    });
+
+    it('still creates the account when the email provider fails to send the verification link', async () => {
+      const email = newEmail();
+      emailFaults.failSend = true;
+      const unhandledRejections: unknown[] = [];
+      const onUnhandledRejection = (reason: unknown) =>
+        unhandledRejections.push(reason);
+      process.on('unhandledRejection', onUnhandledRejection);
+      const errorSpy = vi.spyOn(app.get(Logger), 'error');
+
+      const response = await signUp(email).expect(201);
+
+      expect(response.body.emailVerificationRequired).toBe(true);
+      await vi.waitFor(() =>
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.anything(),
+          'auth.verification_email_failed',
+        ),
+      );
+
+      process.off('unhandledRejection', onUnhandledRejection);
+      emailFaults.failSend = false;
+      errorSpy.mockRestore();
+      expect(unhandledRejections).toHaveLength(0);
+      expect(emailsTo(email)).toHaveLength(0);
     });
   });
 

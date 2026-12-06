@@ -20,6 +20,7 @@ import {
   type SessionRecord,
 } from '@nestjs/authentication';
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
+import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { DeleteAccountUseCase } from '../../application/use-cases/delete-account/delete-account.use-case';
 import { GetCurrentAccountUseCase } from '../../application/use-cases/get-current-account/get-current-account.use-case';
 import { SignInWithPasswordUseCase } from '../../application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
@@ -56,6 +57,7 @@ export class AuthController {
     private readonly emailService: EmailService,
     private readonly deleteAccountUseCase: DeleteAccountUseCase,
     private readonly getCurrentAccount: GetCurrentAccountUseCase,
+    private readonly logger: Logger,
   ) {}
 
   @Public()
@@ -87,7 +89,7 @@ export class AuthController {
 
     const { user } = signedUp;
     if (this.emailService.isConfigured()) {
-      await this.emailVerificationService.send(user);
+      await this.sendVerificationEmail(user);
       return { emailVerificationRequired: true };
     }
     await this.signInService.signIn(user.id, { method: 'password' });
@@ -113,7 +115,7 @@ export class AuthController {
           });
         }
         if (error instanceof EmailNotVerifiedError) {
-          await this.emailVerificationService.send(error.user);
+          await this.sendVerificationEmail(error.user);
           throw new ForbiddenException({
             code: 'EMAIL_NOT_VERIFIED',
             message: error.message,
@@ -176,5 +178,13 @@ export class AuthController {
         throw error;
       });
     await this.signInService.signOut();
+  }
+
+  private async sendVerificationEmail(user: { id: string; email: string }): Promise<void> {
+    try {
+      await this.emailVerificationService.send(user);
+    } catch (error) {
+      this.logger.error({ err: error }, 'auth.verification_email_failed');
+    }
   }
 }

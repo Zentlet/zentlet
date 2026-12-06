@@ -183,9 +183,13 @@ export async function buildAuthTestApp({
   oauth?: boolean;
 }) {
   const outbox: Email[] = [];
+  const emailFaults = { failSend: false };
   const emailService = {
     isConfigured: () => emailConfigured,
     send: async (email: Email) => {
+      if (emailFaults.failSend) {
+        throw new Error('smtp down');
+      }
       outbox.push(email);
       return true;
     },
@@ -286,6 +290,7 @@ export async function buildAuthTestApp({
   return {
     app,
     outbox,
+    emailFaults,
     idp: fake.idp,
     captcha,
     rateLimiter,
