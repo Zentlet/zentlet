@@ -52,6 +52,38 @@ like coverage.
   (`apps/web` features keep tests under `__tests__/`) — the backend
   should not diverge without a reason.
 
+## Repository & in-memory parity
+
+This repo's use-case unit tests run against an `InMemory<Entity>Repository`,
+never the real Prisma adapter — that's the correct test double per
+`#scope`. But the double only proves anything if it actually behaves like
+production:
+
+- **CRUD-only method** (plain create/find/update/delete, no invariant):
+  the use-case tests exercising it through the in-memory double are
+  enough. No dedicated repository test needed.
+- **Method encoding a business rule or concurrency guard** (a unique
+  constraint, a conditional write, an ownership/optimistic-lock check —
+  see `data-integrity.md`): the in-memory implementation **must replicate
+  that exact semantic**, not a simplified always-succeeds version. A fake
+  that skips the guard makes every use-case test pass while the real
+  adapter still has (or could regain) the bug — false confidence, not
+  coverage.
+- When you add or fix such a method on the real adapter, update its
+  in-memory twin in the same change, and write the regression test against
+  the in-memory double so it fails if the guard regresses later.
+
+**Precedent in this repo**: `TransactionListMemberRepository.transferOwnership()`
+had a real race-condition bug, fixed with a conditional `updateMany` on the
+Prisma adapter (`'transferred' | 'not_current_owner'`). The in-memory
+adapter had to gain the identical conditional check — a naive in-memory
+version that always returns `'transferred'` would let the use-case's
+regression test pass without ever proving the fix. The unit test asserts
+the `'not_current_owner'` outcome through the in-memory double; real
+atomicity under concurrent requests still needs the DB-level guard,
+proven separately per `#concurrency-testing` and `data-integrity.md`, not
+by this unit test.
+
 ## External integrations
 
 Fake the boundary, never call the real third party in tests. This repo's

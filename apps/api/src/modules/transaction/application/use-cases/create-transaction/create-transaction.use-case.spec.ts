@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
-import { InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction.errors';
+import { InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction/transaction.errors';
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
-import { ListPlacementService } from '../../services/list-placement.service';
 import { CreateTransactionUseCase } from './create-transaction.use-case';
 
 const USER_ID = 'user-1';
@@ -25,11 +24,10 @@ class FakeCategoryOwnershipPort extends CategoryOwnershipPort {
 function makeUseCase(ownedCategoryIds: Set<string> = new Set([CATEGORY_ID])) {
   const transactionRepository = new InMemoryTransactionRepository();
   const transactionListRepository = new InMemoryTransactionListRepository();
-  const listPlacement = new ListPlacementService(transactionListRepository);
   const categoryOwnership = new FakeCategoryOwnershipPort(ownedCategoryIds);
 
   return {
-    useCase: new CreateTransactionUseCase(transactionRepository, listPlacement, categoryOwnership),
+    useCase: new CreateTransactionUseCase(transactionRepository, transactionListRepository, categoryOwnership),
     transactionRepository,
     transactionListRepository,
   };
@@ -97,5 +95,27 @@ describe('CreateTransactionUseCase', () => {
     const setupWithoutCategory = makeUseCase(new Set());
 
     await expect(setupWithoutCategory.useCase.execute(baseInput())).rejects.toThrow(/category/i);
+  });
+
+  it('reuses the same private list across separate transactions for the same user', async () => {
+    const { useCase, transactionListRepository } = setup;
+
+    const first = await useCase.execute(baseInput());
+    const second = await useCase.execute(baseInput());
+
+    const privateList = await transactionListRepository.findPrivateList(USER_ID);
+    expect(first.transaction.listId).toBe(privateList?.id);
+    expect(second.transaction.listId).toBe(privateList?.id);
+  });
+
+  it('never fails on a concurrent private-list creation race: both transactions land in the same list', async () => {
+    const { useCase } = setup;
+
+    const [first, second] = await Promise.all([
+      useCase.execute(baseInput({ id: crypto.randomUUID() })),
+      useCase.execute(baseInput({ id: crypto.randomUUID() })),
+    ]);
+
+    expect(first.transaction.listId).toBe(second.transaction.listId);
   });
 });

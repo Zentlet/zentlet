@@ -1,4 +1,4 @@
-import { InboundMailbox } from '../domain/inbound-mailbox';
+import { InboundMailbox } from '../../domain/inbound-mailbox';
 
 export class FakeInboundMailbox extends InboundMailbox {
   constructor(private readonly value: string | null = 'in.zentlet.test') {

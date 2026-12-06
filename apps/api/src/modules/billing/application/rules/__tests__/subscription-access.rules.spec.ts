@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { grantsAccess, PAST_DUE_GRACE_DAYS } from './subscription-access.rules';
+import { grantsAccess, PAST_DUE_GRACE_DAYS } from '../subscription-access.rules';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-10-15T12:00:00Z');

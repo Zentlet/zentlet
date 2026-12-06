@@ -5,7 +5,7 @@ import {
   FeedbackMessageTooLongError,
   InvalidFeedbackTypeError,
 } from '../../../domain/feedback.errors';
-import { FEEDBACK_MESSAGE_MAX_LENGTH, type Feedback } from '../../../domain/feedback/feedback';
+import { FEEDBACK_MESSAGE_MAX_LENGTH, type Feedback } from '../../../domain/feedback';
 import { SubmitFeedbackUseCase } from './submit-feedback.use-case';
 
 const USER_ID = 'user-1';

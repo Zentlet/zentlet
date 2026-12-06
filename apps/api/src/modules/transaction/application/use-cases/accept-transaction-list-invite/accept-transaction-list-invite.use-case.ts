@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { InviteTokenService } from '../../services/invite-token.service';
 import { TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
+import { hashInviteToken } from '../../../domain/transaction-list-invite/invite-token';
 import { isInviteUsable } from '../../../domain/transaction-list-invite/transaction-list-invite.policy';
 import { TransactionListInviteRepository } from '../../../domain/transaction-list-invite/transaction-list-invite.repository';
 import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository';
@@ -13,11 +13,10 @@ export class AcceptTransactionListInviteUseCase {
   constructor(
     private readonly transactionListInviteRepository: TransactionListInviteRepository,
     private readonly transactionListMemberRepository: TransactionListMemberRepository,
-    private readonly inviteTokenService: InviteTokenService,
   ) {}
 
   async execute(input: AcceptTransactionListInviteInput, now = new Date()): Promise<AcceptTransactionListInviteOutput> {
-    const invite = await this.transactionListInviteRepository.findByTokenHash(this.inviteTokenService.hash(input.token));
+    const invite = await this.transactionListInviteRepository.findByTokenHash(hashInviteToken(input.token));
     if (!invite) {
       throw new TransactionListInviteInvalidError();
     }

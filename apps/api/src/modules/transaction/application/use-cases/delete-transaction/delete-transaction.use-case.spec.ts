@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TransactionNotFoundError } from '../../../domain/transaction.errors';
+import { TransactionNotFoundError } from '../../../domain/transaction/transaction.errors';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
 import { DeleteTransactionUseCase } from './delete-transaction.use-case';
 

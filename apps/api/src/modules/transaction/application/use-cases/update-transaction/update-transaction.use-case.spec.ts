@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
-import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction.errors';
+import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction/transaction.errors';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
 import { UpdateTransactionUseCase } from './update-transaction.use-case';
 

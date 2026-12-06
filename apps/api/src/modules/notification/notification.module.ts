@@ -3,7 +3,7 @@ import { DispatchPendingDeliveriesUseCase } from './application/use-cases/dispat
 import { ListNotificationsUseCase } from './application/use-cases/list-notifications/list-notifications.use-case';
 import { MarkNotificationReadUseCase } from './application/use-cases/mark-notification-read/mark-notification-read.use-case';
 import { NotifyUseCase } from './application/use-cases/notify/notify.use-case';
-import { NotificationChannelRegistry } from './domain/notification-channel-registry';
+import { NotificationChannelRegistry } from './domain/notification-channel/notification-channel-registry';
 import { NotificationDeliveryRepository } from './domain/notification-delivery/notification-delivery.repository';
 import { NotificationRepository } from './domain/notification/notification.repository';
 import { DefaultNotificationChannelRegistry } from './infrastructure/notification-channel/default-notification-channel-registry';

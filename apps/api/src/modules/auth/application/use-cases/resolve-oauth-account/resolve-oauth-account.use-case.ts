@@ -5,9 +5,9 @@ import {
   OAuthLinkRequiresVerifiedEmailError,
   OAuthSignUpDisabledError,
 } from '../../../domain/auth.errors';
-import type { User } from '../../../../users/domain/user/user';
-import { UserRepository } from '../../../../users/domain/user/user.repository';
-import { LEGAL_VERSION } from '../../../domain/legal-consent';
+import type { User } from '../../../../users/domain/user';
+import { UserRepository } from '../../../../users/domain/user.repository';
+import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
 import { NewUserOnboardingService } from '../../services/new-user-onboarding.service';
 import type { ResolveOAuthAccountInput } from './resolve-oauth-account.input';
 import type { ResolveOAuthAccountOutput } from './resolve-oauth-account.output';

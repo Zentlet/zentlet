@@ -2,9 +2,9 @@ import type { INestApplication } from '@nestjs/common';
 import { OidcService } from '@nestjs/authentication';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LEGAL_VERSION } from '../../../domain/legal-consent';
+import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
 import { AccountRepository } from '../../../domain/account/account.repository';
-import { UserRepository } from '../../../../users/domain/user/user.repository';
+import { UserRepository } from '../../../../users/domain/user.repository';
 import { APP_URL, buildAuthTestApp, type FakeIdentity } from '../../../testing/auth-test-app';
 
 describe('OidcController', () => {

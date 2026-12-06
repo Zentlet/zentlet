@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CancelSubscriptionUseCase } from '../../../../billing/application/use-cases/cancel-subscription/cancel-subscription.use-case';
 import type { HandOverTransactionListsUseCase } from '../../../../transaction/application/use-cases/hand-over-transaction-lists/hand-over-transaction-lists.use-case';
-import { InMemoryUserRepository } from '../../../infrastructure/user/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../../infrastructure/in-memory-user.repository';
 import { DeleteUserUseCase } from './delete-user.use-case';
 
 async function build(

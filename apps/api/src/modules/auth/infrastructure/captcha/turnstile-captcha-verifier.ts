@@ -2,7 +2,7 @@ import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import turnstileConfig from '../../../../config/turnstile/turnstile.config';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
-import { CaptchaVerifier } from '../../domain/captcha/captcha-verifier';
+import { CaptchaVerifier } from '../../domain/captcha-verifier';
 
 const SITEVERIFY_URL =
   'https://challenges.cloudflare.com/turnstile/v0/siteverify';

@@ -4,7 +4,7 @@ import { AiService } from '../../../../../shared/infrastructure/ai/ai.service';
 import { ObjectGenerator, type GenerateObjectRequest, type GenerateObjectResult } from '../../../../../shared/infrastructure/ai/object-generator';
 import { Logger, type LogContext } from '../../../../../shared/infrastructure/logger/logger';
 import { WhatsappLedger, type RecordableMovement, type WhatsappCategory } from '../../../domain/whatsapp-ledger/whatsapp-ledger';
-import { WhatsappMessenger } from '../../../domain/whatsapp-messenger/whatsapp-messenger';
+import { WhatsappMessenger } from '../../../domain/whatsapp-messenger';
 
 export class FakeLogger extends Logger {
   debug(_context: LogContext, _message: string): void {}

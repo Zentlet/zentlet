@@ -4,14 +4,14 @@ import {
   InvalidCurrencyError,
   InvalidLanguageError,
   InvalidTimezoneError,
-} from '../../../domain/user-preference/user-preference.errors';
+} from '../../../domain/user-preference.errors';
 import {
   isSupportedCurrency,
   isSupportedLanguage,
   isValidTimezone,
   type UserPreference,
-} from '../../../domain/user-preference/user-preference';
-import { UserPreferenceRepository } from '../../../domain/user-preference/user-preference.repository';
+} from '../../../domain/user-preference';
+import { UserPreferenceRepository } from '../../../domain/user-preference.repository';
 import type { UpdateUserPreferenceInput } from './update-user-preference.input';
 
 @Injectable()

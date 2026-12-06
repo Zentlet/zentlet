@@ -5,7 +5,7 @@ import {
   InvalidCredentialsError,
 } from '../../../domain/auth.errors';
 import { PasswordHasher } from '../../../domain/credentials/password-hasher';
-import { UserRepository } from '../../../../users/domain/user/user.repository';
+import { UserRepository } from '../../../../users/domain/user.repository';
 import type { SignInWithPasswordInput } from './sign-in-with-password.input';
 import type { SignInWithPasswordOutput } from './sign-in-with-password.output';
 

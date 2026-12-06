@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import { CategoryOwnershipChecker } from '../../domain/category-ownership/category-ownership-checker';
+import { CategoryOwnershipChecker } from '../../domain/category-ownership-checker';
 
 @Injectable()
 export class PrismaCategoryOwnershipChecker extends CategoryOwnershipChecker {

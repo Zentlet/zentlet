@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hashLinkCode, LINK_CODE_TTL_MS, normalizeLinkCode } from '../../../domain/whatsapp-link-code/whatsapp-link-code';
-import { InMemoryWhatsappLinkCodeRepository } from '../../../infrastructure/in-memory-whatsapp-link-code.repository';
+import { InMemoryWhatsappLinkCodeRepository } from '../../../infrastructure/whatsapp-link-code/in-memory-whatsapp-link-code.repository';
 import { GenerateLinkCodeUseCase } from './generate-link-code.use-case';
 
 describe('GenerateLinkCodeUseCase', () => {

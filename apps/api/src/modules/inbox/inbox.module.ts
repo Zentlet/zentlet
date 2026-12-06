@@ -28,12 +28,12 @@ import { UserCalendar } from './domain/user-calendar';
 import { PrismaEmailInboxRepository } from './infrastructure/email-inbox/prisma-email-inbox.repository';
 import { FetchGmailClient } from './infrastructure/gmail/gmail-client.adapter';
 import { PrismaGmailConnectionRepository } from './infrastructure/gmail-connection/prisma-gmail-connection.repository';
-import { EnvInboundMailbox } from './infrastructure/inbound-mailbox.adapter';
+import { EnvInboundMailbox } from './infrastructure/inbound-mailbox/inbound-mailbox.adapter';
 import { PrismaInboxSenderRepository } from './infrastructure/inbox-sender/prisma-inbox-sender.repository';
 import { PrismaInboxTransactionRepository } from './infrastructure/inbox-transaction/prisma-inbox-transaction.repository';
 import { PrismaMerchantRuleRepository } from './infrastructure/merchant-rule/prisma-merchant-rule.repository';
-import { AesTokenCipher } from './infrastructure/token-cipher.adapter';
-import { UtcUserCalendar } from './infrastructure/user-calendar.adapter';
+import { AesTokenCipher } from './infrastructure/token-cipher/token-cipher.adapter';
+import { UtcUserCalendar } from './infrastructure/user-calendar/user-calendar.adapter';
 
 @Module({
   providers: [

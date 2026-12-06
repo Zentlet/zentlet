@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { NotificationChannel } from '../../domain/notification-channel';
-import { NotificationChannelRegistry } from '../../domain/notification-channel-registry';
-import { UnknownNotificationChannelError } from '../../domain/notification.errors';
+import { NotificationChannel } from '../../domain/notification-channel/notification-channel';
+import { NotificationChannelRegistry } from '../../domain/notification-channel/notification-channel-registry';
+import { UnknownNotificationChannelError } from '../../domain/notification-channel/notification-channel.errors';
 import { EmailNotificationChannel } from './email-notification-channel';
 
 @Injectable()

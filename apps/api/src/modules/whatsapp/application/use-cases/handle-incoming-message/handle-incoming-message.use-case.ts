@@ -12,7 +12,7 @@ import {
   type WhatsappLink,
 } from '../../../domain/whatsapp-link/whatsapp-link';
 import { WhatsappLinkRepository } from '../../../domain/whatsapp-link/whatsapp-link.repository';
-import { WhatsappMessenger } from '../../../domain/whatsapp-messenger/whatsapp-messenger';
+import { WhatsappMessenger } from '../../../domain/whatsapp-messenger';
 import { WhatsappMessageRepository } from '../../../domain/whatsapp-message/whatsapp-message.repository';
 import { buildInterpretationPrompt } from '../../interpretation/whatsapp-interpretation.prompt';
 import { whatsappInterpretationSchema, type WhatsappInterpretation } from '../../interpretation/whatsapp-interpretation.schema';

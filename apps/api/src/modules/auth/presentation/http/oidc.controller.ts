@@ -13,7 +13,7 @@ import type { ConfigType } from '@nestjs/config';
 import { OidcService, Public } from '@nestjs/authentication';
 import appConfig from '../../../../config/app/app.config';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
-import { LEGAL_VERSION } from '../../domain/legal-consent';
+import { LEGAL_VERSION } from '../../domain/consent/legal-consent';
 import { parseOAuthProviderName } from '../../domain/credentials/oauth-provider';
 import { RateLimitGuard } from '../guard/rate-limit.guard';
 import { RateLimit } from '../guard/rate-limit.types';

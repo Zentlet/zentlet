@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
-import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction.errors';
+import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction/transaction.errors';
 import type { UpdateTransactionInput } from './update-transaction.input';
 import type { UpdateTransactionOutput } from './update-transaction.output';
 

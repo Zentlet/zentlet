@@ -12,8 +12,8 @@ import {
   type Feedback,
   type FeedbackContext,
   type FeedbackType,
-} from '../../../domain/feedback/feedback';
-import { FeedbackRepository } from '../../../domain/feedback/feedback.repository';
+} from '../../../domain/feedback';
+import { FeedbackRepository } from '../../../domain/feedback.repository';
 import type { SubmitFeedbackContextInput, SubmitFeedbackInput } from './submit-feedback.input';
 import type { SubmitFeedbackOutput } from './submit-feedback.output';
 

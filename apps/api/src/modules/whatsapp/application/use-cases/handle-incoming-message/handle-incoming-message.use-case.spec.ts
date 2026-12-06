@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { hashLinkCode, LINK_CODE_TTL_MS } from '../../../domain/whatsapp-link-code/whatsapp-link-code';
-import { InMemoryWhatsappLinkCodeRepository } from '../../../infrastructure/in-memory-whatsapp-link-code.repository';
-import { InMemoryWhatsappLinkRepository } from '../../../infrastructure/in-memory-whatsapp-link.repository';
-import { InMemoryWhatsappMessageRepository } from '../../../infrastructure/in-memory-whatsapp-message.repository';
+import { InMemoryWhatsappLinkCodeRepository } from '../../../infrastructure/whatsapp-link-code/in-memory-whatsapp-link-code.repository';
+import { InMemoryWhatsappLinkRepository } from '../../../infrastructure/whatsapp-link/in-memory-whatsapp-link.repository';
+import { InMemoryWhatsappMessageRepository } from '../../../infrastructure/whatsapp-message/in-memory-whatsapp-message.repository';
 import { ConsumeLinkCodeUseCase } from '../consume-link-code/consume-link-code.use-case';
 import { fakeAiService, FakeWhatsappLedger, FakeWhatsappMessenger } from './handle-incoming-message.fakes';
 import { HandleIncomingMessageUseCase } from './handle-incoming-message.use-case';

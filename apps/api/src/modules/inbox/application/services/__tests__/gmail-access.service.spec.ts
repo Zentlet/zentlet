@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import type { GmailConnectionData } from '../../domain/gmail-connection/gmail-connection';
-import { InMemoryGmailConnectionRepository } from '../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
-import { FakeGmailClient } from '../../infrastructure/gmail/fake-gmail-client';
-import { FakeTokenCipher } from '../../infrastructure/fake-token-cipher';
-import { createFakeLogger } from '../../infrastructure/fake-logger';
-import { GmailAccessService } from './gmail-access.service';
+import type { GmailConnectionData } from '../../../domain/gmail-connection/gmail-connection';
+import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
+import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
+import { FakeTokenCipher } from '../../../infrastructure/token-cipher/fake-token-cipher';
+import { createFakeLogger } from '../../../infrastructure/fake-logger';
+import { GmailAccessService } from '../gmail-access.service';
 
 const USER = 'user-1';
 const connectionData: GmailConnectionData = {

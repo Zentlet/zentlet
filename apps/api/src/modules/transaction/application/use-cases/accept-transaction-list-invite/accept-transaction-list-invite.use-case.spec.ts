@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
 import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository';
 import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
-import { InviteTokenService } from '../../services/invite-token.service';
+import { hashInviteToken } from '../../../domain/transaction-list-invite/invite-token';
 import { AcceptTransactionListInviteUseCase } from './accept-transaction-list-invite.use-case';
 
 const OWNER_ID = 'owner-1';
@@ -13,17 +13,12 @@ const NOW = new Date('2026-01-10T00:00:00Z');
 function makeUseCase() {
   const transactionListMemberRepository = new InMemoryTransactionListMemberRepository();
   const transactionListInviteRepository = new InMemoryTransactionListInviteRepository(transactionListMemberRepository);
-  const inviteTokenService = new InviteTokenService();
 
   transactionListMemberRepository.seedMember(LIST_ID, OWNER_ID, 'owner');
 
-  const useCase = new AcceptTransactionListInviteUseCase(
-    transactionListInviteRepository,
-    transactionListMemberRepository,
-    inviteTokenService,
-  );
+  const useCase = new AcceptTransactionListInviteUseCase(transactionListInviteRepository, transactionListMemberRepository);
 
-  return { useCase, transactionListMemberRepository, transactionListInviteRepository, inviteTokenService };
+  return { useCase, transactionListMemberRepository, transactionListInviteRepository };
 }
 
 function seedInvite(
@@ -52,8 +47,8 @@ describe('AcceptTransactionListInviteUseCase', () => {
   });
 
   it('joins the list and creates the membership row', async () => {
-    const { useCase, transactionListInviteRepository, transactionListMemberRepository, inviteTokenService } = setup;
-    seedInvite(transactionListInviteRepository, inviteTokenService.hash(TOKEN));
+    const { useCase, transactionListInviteRepository, transactionListMemberRepository } = setup;
+    seedInvite(transactionListInviteRepository, hashInviteToken(TOKEN));
 
     const result = await useCase.execute({ userId: 'new-member', token: TOKEN }, NOW);
 
@@ -71,8 +66,8 @@ describe('AcceptTransactionListInviteUseCase', () => {
   });
 
   it('rejects an expired invite', async () => {
-    const { useCase, transactionListInviteRepository, inviteTokenService } = setup;
-    seedInvite(transactionListInviteRepository, inviteTokenService.hash(TOKEN), { expiresAt: new Date('2026-01-01T00:00:00Z') });
+    const { useCase, transactionListInviteRepository } = setup;
+    seedInvite(transactionListInviteRepository, hashInviteToken(TOKEN), { expiresAt: new Date('2026-01-01T00:00:00Z') });
 
     await expect(useCase.execute({ userId: 'new-member', token: TOKEN }, NOW)).rejects.toThrow(
       TransactionListInviteInvalidError,
@@ -80,8 +75,8 @@ describe('AcceptTransactionListInviteUseCase', () => {
   });
 
   it('rejects a revoked invite', async () => {
-    const { useCase, transactionListInviteRepository, inviteTokenService } = setup;
-    seedInvite(transactionListInviteRepository, inviteTokenService.hash(TOKEN), { revokedAt: new Date('2026-01-02T00:00:00Z') });
+    const { useCase, transactionListInviteRepository } = setup;
+    seedInvite(transactionListInviteRepository, hashInviteToken(TOKEN), { revokedAt: new Date('2026-01-02T00:00:00Z') });
 
     await expect(useCase.execute({ userId: 'new-member', token: TOKEN }, NOW)).rejects.toThrow(
       TransactionListInviteInvalidError,
@@ -89,8 +84,8 @@ describe('AcceptTransactionListInviteUseCase', () => {
   });
 
   it('rejects accepting the same invite twice', async () => {
-    const { useCase, transactionListInviteRepository, inviteTokenService } = setup;
-    seedInvite(transactionListInviteRepository, inviteTokenService.hash(TOKEN), { acceptedAt: new Date('2026-01-05T00:00:00Z') });
+    const { useCase, transactionListInviteRepository } = setup;
+    seedInvite(transactionListInviteRepository, hashInviteToken(TOKEN), { acceptedAt: new Date('2026-01-05T00:00:00Z') });
 
     await expect(useCase.execute({ userId: 'new-member', token: TOKEN }, NOW)).rejects.toThrow(
       TransactionListInviteInvalidError,
@@ -98,8 +93,8 @@ describe('AcceptTransactionListInviteUseCase', () => {
   });
 
   it('is idempotent when the caller is already a member', async () => {
-    const { useCase, transactionListInviteRepository, inviteTokenService } = setup;
-    seedInvite(transactionListInviteRepository, inviteTokenService.hash(TOKEN));
+    const { useCase, transactionListInviteRepository } = setup;
+    seedInvite(transactionListInviteRepository, hashInviteToken(TOKEN));
 
     const result = await useCase.execute({ userId: OWNER_ID, token: TOKEN }, NOW);
 

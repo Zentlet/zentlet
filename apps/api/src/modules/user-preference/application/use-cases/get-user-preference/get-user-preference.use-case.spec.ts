@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryUserPreferenceRepository } from '../../../infrastructure/user-preference/in-memory-user-preference.repository';
+import { InMemoryUserPreferenceRepository } from '../../../infrastructure/in-memory-user-preference.repository';
 import { GetUserPreferenceUseCase } from './get-user-preference.use-case';
 
 describe('GetUserPreferenceUseCase', () => {

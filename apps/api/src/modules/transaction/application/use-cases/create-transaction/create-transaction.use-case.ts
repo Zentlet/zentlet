@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
+import { canUseRequestedList } from '../../../domain/transaction-list/transaction-list-placement.policy';
+import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository';
 import type { Transaction } from '../../../domain/transaction/transaction';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
-import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction.errors';
-import { ListPlacementService } from '../../services/list-placement.service';
+import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction/transaction.errors';
 import type { CreateTransactionInput } from './create-transaction.input';
 import type { CreateTransactionOutput } from './create-transaction.output';
 
@@ -12,7 +13,7 @@ import type { CreateTransactionOutput } from './create-transaction.output';
 export class CreateTransactionUseCase {
   constructor(
     private readonly transactionRepository: TransactionRepository,
-    private readonly listPlacement: ListPlacementService,
+    private readonly transactionListRepository: TransactionListRepository,
     private readonly categoryOwnership: CategoryOwnershipPort,
   ) {}
 
@@ -36,7 +37,7 @@ export class CreateTransactionUseCase {
       throw new CategoryNotOwnedError(input.categoryId);
     }
 
-    const listId = await this.listPlacement.resolveTargetListId(input.userId, input.listId ?? null);
+    const listId = await this.resolveTargetListId(input.userId, input.listId ?? null);
 
     const now = new Date();
     const draft: Transaction = {
@@ -68,5 +69,19 @@ export class CreateTransactionUseCase {
       throw new TransactionIdTakenError(id);
     }
     return { transaction: retried, created: false };
+  }
+
+  private async resolveTargetListId(userId: string, requestedListId: string | null): Promise<string> {
+    const privateList = await this.transactionListRepository.ensurePrivateList(userId);
+    if (!requestedListId) {
+      return privateList.id;
+    }
+
+    const membership = await this.transactionListRepository.findMembership(requestedListId, userId);
+    if (canUseRequestedList(membership, privateList, userId)) {
+      return requestedListId;
+    }
+
+    return privateList.id;
   }
 }

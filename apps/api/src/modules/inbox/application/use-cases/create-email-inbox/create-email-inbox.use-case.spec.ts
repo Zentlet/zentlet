@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { EmailInboxRepository } from '../../../domain/email-inbox/email-inbox.repository';
 import { InMemoryEmailInboxRepository } from '../../../infrastructure/email-inbox/in-memory-email-inbox.repository';
-import { FakeInboundMailbox } from '../../../infrastructure/fake-inbound-mailbox';
+import { FakeInboundMailbox } from '../../../infrastructure/inbound-mailbox/fake-inbound-mailbox';
 import { CreateEmailInboxUseCase } from './create-email-inbox.use-case';
 
 class AlwaysConflictingEmailInboxRepository extends EmailInboxRepository {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { WhatsappMessageRepository } from '../domain/whatsapp-message/whatsapp-message.repository';
+import { WhatsappMessageRepository } from '../../domain/whatsapp-message/whatsapp-message.repository';
 
 @Injectable()
 export class InMemoryWhatsappMessageRepository extends WhatsappMessageRepository {

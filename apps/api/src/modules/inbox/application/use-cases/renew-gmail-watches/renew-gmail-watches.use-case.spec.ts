@@ -5,9 +5,9 @@ import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail
 import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
 import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
 import { InMemoryMerchantRuleRepository } from '../../../infrastructure/merchant-rule/in-memory-merchant-rule.repository';
-import { FakeUserCalendar } from '../../../infrastructure/fake-user-calendar';
+import { FakeUserCalendar } from '../../../infrastructure/user-calendar/fake-user-calendar';
 import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
-import { FakeTokenCipher } from '../../../infrastructure/fake-token-cipher';
+import { FakeTokenCipher } from '../../../infrastructure/token-cipher/fake-token-cipher';
 import { createFakeLogger } from '../../../infrastructure/fake-logger';
 import { EmailIngestionService } from '../../services/email-ingestion.service';
 import { GmailAccessService } from '../../services/gmail-access.service';

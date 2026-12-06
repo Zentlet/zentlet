@@ -1,30 +1,31 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
 import { BudgetIdTakenError, CategoryNotOwnedError, DuplicateBudgetError, TransactionListNotOwnedError } from '../../../domain/budget.errors';
 import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository';
 import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
 import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
+import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/in-memory-category-ownership.adapter';
+import { InMemoryTransactionListOwnershipAdapter } from '../../../infrastructure/in-memory-transaction-list-ownership.adapter';
 import { CreateBudgetUseCase } from './create-budget.use-case';
 
 const USER_ID = 'user-1';
 const CATEGORY_ID = 'category-1';
 const LIST_ID = 'list-1';
 
-function makePrismaStub(ownsCategory: boolean, ownsList: boolean) {
-  return {
-    category: { findFirst: async () => (ownsCategory ? { id: CATEGORY_ID } : null) },
-    transactionList: { findFirst: async () => (ownsList ? { id: LIST_ID } : null) },
-  };
-}
-
 function makeUseCase(ownsCategory = true, ownsList = true) {
   const budgetRepository = new InMemoryBudgetRepository();
   const budgetLimitRepository = new InMemoryBudgetLimitRepository();
   const budgetAlertRepository = new InMemoryBudgetAlertRepository();
-  const prisma = makePrismaStub(ownsCategory, ownsList) as unknown as PrismaService;
+  const categoryOwnership = new InMemoryCategoryOwnershipAdapter();
+  const transactionListOwnership = new InMemoryTransactionListOwnershipAdapter();
+  if (ownsCategory) {
+    categoryOwnership.seedOwnedCategory(CATEGORY_ID, USER_ID);
+  }
+  if (ownsList) {
+    transactionListOwnership.seedOwnedList(LIST_ID, USER_ID);
+  }
 
   return {
-    useCase: new CreateBudgetUseCase(budgetRepository, budgetLimitRepository, budgetAlertRepository, prisma),
+    useCase: new CreateBudgetUseCase(budgetRepository, budgetLimitRepository, budgetAlertRepository, categoryOwnership, transactionListOwnership),
     budgetRepository,
     budgetLimitRepository,
     budgetAlertRepository,

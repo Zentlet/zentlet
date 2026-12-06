@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { CategoryOwnershipChecker } from '../../../domain/category-ownership/category-ownership-checker';
+import { CategoryOwnershipChecker } from '../../../domain/category-ownership-checker';
 import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
 import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
-import { nextOccurrenceAfter, toUtcDateOnly } from '../../schedule/schedule';
+import { nextOccurrenceAfter, toUtcDateOnly } from '../../../domain/recurring-transaction/schedule';
 import type { StartRecurringSeriesInput } from './start-recurring-series.input';
 import type { StartRecurringSeriesOutput } from './start-recurring-series.output';
 

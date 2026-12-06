@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import type { User } from '../../domain/user/user';
-import { UserRepository } from '../../domain/user/user.repository';
+import type { User } from '../domain/user';
+import { UserRepository } from '../domain/user.repository';
 
 @Injectable()
 export class InMemoryUserRepository extends UserRepository {

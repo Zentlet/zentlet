@@ -1,4 +1,4 @@
-import type { User } from '../../../../users/domain/user/user';
+import type { User } from '../../../../users/domain/user';
 
 export type SignUpWithCredentialOutput = {
   user: User;

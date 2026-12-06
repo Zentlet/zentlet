@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Transaction } from '../../../domain/transaction/transaction';
-import { InvalidTransactionCursorError } from '../../../domain/transaction.errors';
+import { InvalidTransactionCursorError } from '../../../domain/transaction/transaction.errors';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
 import { ListTransactionsUseCase } from './list-transactions.use-case';
 

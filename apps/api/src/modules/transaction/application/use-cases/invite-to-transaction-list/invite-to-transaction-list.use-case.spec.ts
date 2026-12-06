@@ -8,7 +8,7 @@ import type { TransactionList } from '../../../domain/transaction-list/transacti
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
 import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository';
 import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
-import { InviteTokenService } from '../../services/invite-token.service';
+import { hashInviteToken } from '../../../domain/transaction-list-invite/invite-token';
 import { InviteToTransactionListUseCase } from './invite-to-transaction-list.use-case';
 
 const OWNER_ID = 'owner-1';
@@ -18,7 +18,6 @@ function makeUseCase() {
   const transactionListRepository = new InMemoryTransactionListRepository();
   const transactionListMemberRepository = new InMemoryTransactionListMemberRepository();
   const transactionListInviteRepository = new InMemoryTransactionListInviteRepository(transactionListMemberRepository);
-  const inviteTokenService = new InviteTokenService();
 
   const list: TransactionList = {
     id: LIST_ID,
@@ -36,7 +35,6 @@ function makeUseCase() {
     transactionListInviteRepository,
     transactionListRepository,
     transactionListMemberRepository,
-    inviteTokenService,
   );
 
   return { useCase, transactionListRepository, transactionListMemberRepository, transactionListInviteRepository, list };
@@ -51,9 +49,7 @@ describe('InviteToTransactionListUseCase', () => {
     expect(result.token).toBeTypeOf('string');
     expect(result.invite.role).toBe('editor');
 
-    const stored = await transactionListInviteRepository.findByTokenHash(
-      new InviteTokenService().hash(result.token),
-    );
+    const stored = await transactionListInviteRepository.findByTokenHash(hashInviteToken(result.token));
     expect(stored?.id).toBe(result.invite.id);
 
     // The fake repository never stores the raw token anywhere reachable through its public port.

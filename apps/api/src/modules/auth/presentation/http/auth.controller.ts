@@ -31,7 +31,7 @@ import {
   LegalConsentRequiredError,
   SessionNotFreshError,
 } from '../../domain/auth.errors';
-import type { User } from '../../../users/domain/user/user';
+import type { User } from '../../../users/domain/user';
 import { signInSchema, type SignInBody } from './schemas/sign-in.schema';
 import { signUpSchema, type SignUpBody } from './schemas/sign-up.schema';
 import {

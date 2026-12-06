@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import type { GmailMessage } from '../../domain/gmail-client';
-import type { GmailConnection, GmailConnectionData } from '../../domain/gmail-connection/gmail-connection';
-import { InMemoryGmailConnectionRepository } from '../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
-import { InMemoryInboxSenderRepository } from '../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
-import { InMemoryInboxTransactionRepository } from '../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
-import { InMemoryMerchantRuleRepository } from '../../infrastructure/merchant-rule/in-memory-merchant-rule.repository';
-import { FakeUserCalendar } from '../../infrastructure/fake-user-calendar';
-import { FakeGmailClient } from '../../infrastructure/gmail/fake-gmail-client';
-import { FakeTokenCipher } from '../../infrastructure/fake-token-cipher';
-import { createFakeLogger } from '../../infrastructure/fake-logger';
-import { EmailIngestionService } from './email-ingestion.service';
-import { GmailAccessService } from './gmail-access.service';
-import { GmailSyncService } from './gmail-sync.service';
+import type { GmailMessage } from '../../../domain/gmail-client';
+import type { GmailConnection, GmailConnectionData } from '../../../domain/gmail-connection/gmail-connection';
+import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
+import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
+import { InMemoryInboxTransactionRepository } from '../../../infrastructure/inbox-transaction/in-memory-inbox-transaction.repository';
+import { InMemoryMerchantRuleRepository } from '../../../infrastructure/merchant-rule/in-memory-merchant-rule.repository';
+import { FakeUserCalendar } from '../../../infrastructure/user-calendar/fake-user-calendar';
+import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
+import { FakeTokenCipher } from '../../../infrastructure/token-cipher/fake-token-cipher';
+import { createFakeLogger } from '../../../infrastructure/fake-logger';
+import { EmailIngestionService } from '../email-ingestion.service';
+import { GmailAccessService } from '../gmail-access.service';
+import { GmailSyncService } from '../gmail-sync.service';
 
 const USER = 'user-1';
 const BANK_SENDER = 'BCP <notificaciones@notificacionesbcp.com.pe>';

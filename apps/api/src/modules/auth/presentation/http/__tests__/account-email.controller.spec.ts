@@ -2,9 +2,9 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Email } from '../../../../../shared/infrastructure/email/email';
-import { LEGAL_VERSION } from '../../../domain/legal-consent';
+import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
 import { AccountRepository } from '../../../domain/account/account.repository';
-import { UserRepository } from '../../../../users/domain/user/user.repository';
+import { UserRepository } from '../../../../users/domain/user.repository';
 import { LEGAL_CONSENT_HEADER } from '../../auth.constants';
 import { buildAuthTestApp, tokenFrom } from '../../../testing/auth-test-app';
 

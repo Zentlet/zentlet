@@ -4,8 +4,8 @@ import {
   DEFAULT_LANGUAGE,
   DEFAULT_TIMEZONE,
   type UserPreference,
-} from '../../domain/user-preference/user-preference';
-import { UserPreferenceRepository } from '../../domain/user-preference/user-preference.repository';
+} from '../domain/user-preference';
+import { UserPreferenceRepository } from '../domain/user-preference.repository';
 
 @Injectable()
 export class InMemoryUserPreferenceRepository extends UserPreferenceRepository {

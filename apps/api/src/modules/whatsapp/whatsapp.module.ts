@@ -10,12 +10,12 @@ import { WhatsappLedger } from './domain/whatsapp-ledger/whatsapp-ledger';
 import { WhatsappLinkCodeRepository } from './domain/whatsapp-link-code/whatsapp-link-code.repository';
 import { WhatsappLinkRepository } from './domain/whatsapp-link/whatsapp-link.repository';
 import { WhatsappMessageRepository } from './domain/whatsapp-message/whatsapp-message.repository';
-import { WhatsappMessenger } from './domain/whatsapp-messenger/whatsapp-messenger';
-import { PrismaWhatsappLinkCodeRepository } from './infrastructure/prisma-whatsapp-link-code.repository';
-import { PrismaWhatsappLinkRepository } from './infrastructure/prisma-whatsapp-link.repository';
-import { PrismaWhatsappMessageRepository } from './infrastructure/prisma-whatsapp-message.repository';
-import { TransactionWhatsappLedger } from './infrastructure/transaction-whatsapp-ledger';
-import { WhatsappCloudMessenger } from './infrastructure/whatsapp-cloud.messenger';
+import { WhatsappMessenger } from './domain/whatsapp-messenger';
+import { PrismaWhatsappLinkCodeRepository } from './infrastructure/whatsapp-link-code/prisma-whatsapp-link-code.repository';
+import { PrismaWhatsappLinkRepository } from './infrastructure/whatsapp-link/prisma-whatsapp-link.repository';
+import { PrismaWhatsappMessageRepository } from './infrastructure/whatsapp-message/prisma-whatsapp-message.repository';
+import { TransactionWhatsappLedger } from './infrastructure/whatsapp-ledger/transaction-whatsapp-ledger';
+import { WhatsappCloudMessenger } from './infrastructure/messenger/whatsapp-cloud.messenger';
 
 @Module({
   imports: [CategoryModule, TransactionModule],

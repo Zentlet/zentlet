@@ -15,7 +15,7 @@ import { OidcController } from './presentation/http/oidc.controller';
 import { EmailVerificationController } from './presentation/http/email-verification.controller';
 import { PasswordResetController } from './presentation/http/password-reset.controller';
 import { SessionAuth } from './presentation/http/session-auth.provider';
-import { CaptchaVerifier } from './domain/captcha/captcha-verifier';
+import { CaptchaVerifier } from './domain/captcha-verifier';
 import { TurnstileCaptchaVerifier } from './infrastructure/captcha/turnstile-captcha-verifier';
 import { DeleteAccountUseCase } from './application/use-cases/delete-account/delete-account.use-case';
 import { NewUserOnboardingService } from './application/services/new-user-onboarding.service';

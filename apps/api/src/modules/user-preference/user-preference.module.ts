@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { GetUserPreferenceUseCase } from './application/use-cases/get-user-preference/get-user-preference.use-case';
 import { UpdateUserPreferenceUseCase } from './application/use-cases/update-user-preference/update-user-preference.use-case';
-import { UserPreferenceRepository } from './domain/user-preference/user-preference.repository';
-import { PrismaUserPreferenceRepository } from './infrastructure/user-preference/prisma-user-preference.repository';
+import { UserPreferenceRepository } from './domain/user-preference.repository';
+import { PrismaUserPreferenceRepository } from './infrastructure/prisma-user-preference.repository';
 
 @Module({
   providers: [

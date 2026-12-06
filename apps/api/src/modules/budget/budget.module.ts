@@ -10,10 +10,14 @@ import { BudgetRepository } from './domain/budget/budget.repository';
 import { BudgetAlertRepository } from './domain/budget-alert/budget-alert.repository';
 import { BudgetLimitRepository } from './domain/budget-limit/budget-limit.repository';
 import { BudgetNotifier } from './domain/budget-notifier';
+import { CategoryOwnershipPort } from './domain/category-ownership.port';
+import { TransactionListOwnershipPort } from './domain/transaction-list-ownership.port';
 import { PrismaBudgetRepository } from './infrastructure/budget/prisma-budget.repository';
 import { PrismaBudgetAlertRepository } from './infrastructure/budget-alert/prisma-budget-alert.repository';
 import { PrismaBudgetLimitRepository } from './infrastructure/budget-limit/prisma-budget-limit.repository';
-import { LoggerBudgetNotifier } from './infrastructure/budget-notifier/logger-budget-notifier';
+import { LoggerBudgetNotifier } from './infrastructure/logger-budget-notifier';
+import { PrismaCategoryOwnershipAdapter } from './infrastructure/prisma-category-ownership.adapter';
+import { PrismaTransactionListOwnershipAdapter } from './infrastructure/prisma-transaction-list-ownership.adapter';
 
 @Module({
   imports: [TransactionModule],
@@ -27,6 +31,8 @@ import { LoggerBudgetNotifier } from './infrastructure/budget-notifier/logger-bu
     { provide: BudgetLimitRepository, useClass: PrismaBudgetLimitRepository },
     { provide: BudgetAlertRepository, useClass: PrismaBudgetAlertRepository },
     { provide: BudgetNotifier, useClass: LoggerBudgetNotifier },
+    { provide: CategoryOwnershipPort, useClass: PrismaCategoryOwnershipAdapter },
+    { provide: TransactionListOwnershipPort, useClass: PrismaTransactionListOwnershipAdapter },
   ],
   exports: [CreateBudgetUseCase, SetBudgetLimitUseCase, ReplaceBudgetAlertsUseCase, GetBudgetUseCase, CheckBudgetUseCase],
 })

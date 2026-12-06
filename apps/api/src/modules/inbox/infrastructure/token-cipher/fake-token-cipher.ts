@@ -1,4 +1,4 @@
-import { TokenCipher } from '../domain/token-cipher';
+import { TokenCipher } from '../../domain/token-cipher';
 
 export class FakeTokenCipher extends TokenCipher {
   isConfigured(): boolean {

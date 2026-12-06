@@ -8,7 +8,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 
-import { CaptchaVerifier } from '../../domain/captcha/captcha-verifier';
+import { CaptchaVerifier } from '../../domain/captcha-verifier';
 import { CAPTCHA_HEADER, CAPTCHA_METADATA } from '../auth.constants';
 
 export const RequireCaptcha = () => SetMetadata(CAPTCHA_METADATA, true);

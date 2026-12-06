@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Logger } from '../../../../../shared/infrastructure/logger/logger';
-import { NotificationChannelRegistry } from '../../../domain/notification-channel-registry';
+import { NotificationChannelRegistry } from '../../../domain/notification-channel/notification-channel-registry';
 import type { ClaimedDelivery } from '../../../domain/notification-delivery/notification-delivery';
 import { NotificationDeliveryRepository } from '../../../domain/notification-delivery/notification-delivery.repository';
 import { CLAIM_LEASE_MS, resolveDeliveryOutcome } from '../../rules/notification-retry.rules';

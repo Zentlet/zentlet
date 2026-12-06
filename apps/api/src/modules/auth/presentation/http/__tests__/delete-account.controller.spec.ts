@@ -2,8 +2,8 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SignUpWithCredentialUseCase } from '../../../application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
-import { LEGAL_VERSION } from '../../../domain/legal-consent';
-import { UserRepository } from '../../../../users/domain/user/user.repository';
+import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
+import { UserRepository } from '../../../../users/domain/user.repository';
 import { buildAuthTestApp } from '../../../testing/auth-test-app';
 
 const EMAIL = 'customer@example.com';

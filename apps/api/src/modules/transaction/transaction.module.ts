@@ -1,7 +1,5 @@
 import { Module } from '@nestjs/common';
 
-import { InviteTokenService } from './application/services/invite-token.service';
-import { ListPlacementService } from './application/services/list-placement.service';
 import { AcceptTransactionListInviteUseCase } from './application/use-cases/accept-transaction-list-invite/accept-transaction-list-invite.use-case';
 import { CreateTransactionListUseCase } from './application/use-cases/create-transaction-list/create-transaction-list.use-case';
 import { CreateTransactionUseCase } from './application/use-cases/create-transaction/create-transaction.use-case';
@@ -45,8 +43,6 @@ import { PrismaTransactionRepository } from './infrastructure/transaction/prisma
     TransferTransactionListOwnershipUseCase,
     HandOverTransactionListsUseCase,
     EnsurePrivateTransactionListUseCase,
-    ListPlacementService,
-    InviteTokenService,
     { provide: TransactionRepository, useClass: PrismaTransactionRepository },
     { provide: TransactionListRepository, useClass: PrismaTransactionListRepository },
     { provide: TransactionListMemberRepository, useClass: PrismaTransactionListMemberRepository },

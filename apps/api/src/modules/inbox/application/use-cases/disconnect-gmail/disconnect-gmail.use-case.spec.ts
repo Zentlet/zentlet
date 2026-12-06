@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { GmailConnectionData } from '../../../domain/gmail-connection/gmail-connection';
 import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
 import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
-import { FakeTokenCipher } from '../../../infrastructure/fake-token-cipher';
+import { FakeTokenCipher } from '../../../infrastructure/token-cipher/fake-token-cipher';
 import { createFakeLogger } from '../../../infrastructure/fake-logger';
 import { GmailAccessService } from '../../services/gmail-access.service';
 import { DisconnectGmailUseCase } from './disconnect-gmail.use-case';

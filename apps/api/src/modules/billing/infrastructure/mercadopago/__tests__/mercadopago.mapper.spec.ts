@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BillingProviderError } from '../../domain/billing-provider/billing-provider';
-import { checkoutBody, fromCents, toCents, toPaymentSnapshot, toSubscriptionSnapshot } from './mercadopago.mapper';
+import { BillingProviderError } from '../../../domain/billing-provider/billing-provider';
+import { checkoutBody, fromCents, toCents, toPaymentSnapshot, toSubscriptionSnapshot } from '../mercadopago.mapper';
 
 describe('toCents / fromCents', () => {
   it('round-trips between the provider\'s decimal units and cents', () => {

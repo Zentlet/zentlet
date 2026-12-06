@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { CategoryOwnershipChecker } from '../../domain/category-ownership/category-ownership-checker';
+import { CategoryOwnershipChecker } from '../../domain/category-ownership-checker';
 
 @Injectable()
 export class InMemoryCategoryOwnershipChecker extends CategoryOwnershipChecker {

@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import { PrismaService } from '../../../../../shared/infrastructure/prisma/prisma.service';
 import type { Budget } from '../../../domain/budget/budget';
 import { BudgetRepository } from '../../../domain/budget/budget.repository';
 import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';
 import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
 import { BudgetIdTakenError, CategoryNotOwnedError, DuplicateBudgetError, TransactionListNotOwnedError } from '../../../domain/budget.errors';
+import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
+import { TransactionListOwnershipPort } from '../../../domain/transaction-list-ownership.port';
 import { DEFAULT_ALERTS } from '../../rules/alert.rules';
 import { currentLimitOf } from '../../rules/budget-limit.rules';
 import type { CreateBudgetInput } from './create-budget.input';
@@ -17,7 +18,8 @@ export class CreateBudgetUseCase {
     private readonly budgetRepository: BudgetRepository,
     private readonly budgetLimitRepository: BudgetLimitRepository,
     private readonly budgetAlertRepository: BudgetAlertRepository,
-    private readonly prisma: PrismaService,
+    private readonly categoryOwnership: CategoryOwnershipPort,
+    private readonly transactionListOwnership: TransactionListOwnershipPort,
   ) {}
 
   async execute(input: CreateBudgetInput): Promise<CreateBudgetOutput> {
@@ -31,12 +33,12 @@ export class CreateBudgetUseCase {
       }
     }
 
-    const ownsCategory = await this.categoryBelongsToUser(input.categoryId, input.userId);
+    const ownsCategory = await this.categoryOwnership.belongsToUser(input.categoryId, input.userId);
     if (!ownsCategory) {
       throw new CategoryNotOwnedError(input.categoryId);
     }
 
-    const ownsList = await this.listBelongsToUser(input.listId, input.userId);
+    const ownsList = await this.transactionListOwnership.belongsToUser(input.listId, input.userId);
     if (!ownsList) {
       throw new TransactionListNotOwnedError(input.listId);
     }
@@ -82,15 +84,5 @@ export class CreateBudgetUseCase {
   private async toOutput(budget: Budget, created: boolean): Promise<CreateBudgetOutput> {
     const limits = await this.budgetLimitRepository.findAllByBudgetId(budget.id);
     return { budget, limit: currentLimitOf(limits), created };
-  }
-
-  private async categoryBelongsToUser(categoryId: string, userId: string): Promise<boolean> {
-    const category = await this.prisma.category.findFirst({ where: { id: categoryId, userId }, select: { id: true } });
-    return category !== null;
-  }
-
-  private async listBelongsToUser(listId: string, userId: string): Promise<boolean> {
-    const list = await this.prisma.transactionList.findFirst({ where: { id: listId, ownerId: userId }, select: { id: true } });
-    return list !== null;
   }
 }

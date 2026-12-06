@@ -6,7 +6,7 @@ import type {
   OccurrenceDraft,
 } from '../../../domain/recurring-transaction/recurring-transaction';
 import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
-import { MAX_OCCURRENCES_PER_RUN, dueDatesThrough, toUtcDateOnly } from '../../schedule/schedule';
+import { MAX_OCCURRENCES_PER_RUN, dueDatesThrough, toUtcDateOnly } from '../../../domain/recurring-transaction/schedule';
 import type { MaterializeDueTransactionsInput } from './materialize-due-transactions.input';
 import type { MaterializeDueTransactionsOutput } from './materialize-due-transactions.output';
 

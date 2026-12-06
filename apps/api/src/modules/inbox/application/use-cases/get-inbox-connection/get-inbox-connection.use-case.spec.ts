@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { InMemoryEmailInboxRepository } from '../../../infrastructure/email-inbox/in-memory-email-inbox.repository';
 import { InMemoryGmailConnectionRepository } from '../../../infrastructure/gmail-connection/in-memory-gmail-connection.repository';
 import { InMemoryInboxSenderRepository } from '../../../infrastructure/inbox-sender/in-memory-inbox-sender.repository';
-import { FakeInboundMailbox } from '../../../infrastructure/fake-inbound-mailbox';
+import { FakeInboundMailbox } from '../../../infrastructure/inbound-mailbox/fake-inbound-mailbox';
 import { FakeGmailClient } from '../../../infrastructure/gmail/fake-gmail-client';
 import { GetInboxConnectionUseCase } from './get-inbox-connection.use-case';
 

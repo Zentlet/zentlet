@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { EmailVerificationService, Public } from '@nestjs/authentication';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
-import { UserRepository } from '../../../users/domain/user/user.repository';
+import { UserRepository } from '../../../users/domain/user.repository';
 import { emailSchema, type EmailBody } from './schemas/email.schema';
 import {
   verifyEmailSchema,

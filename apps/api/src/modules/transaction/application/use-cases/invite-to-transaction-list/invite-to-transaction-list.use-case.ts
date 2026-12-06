@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import { InviteTokenService } from '../../services/invite-token.service';
 import {
   TransactionListForbiddenError,
   TransactionListNotFoundError,
   TransactionListPrivateError,
 } from '../../../domain/transaction-list.errors';
 import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository';
+import { generateInviteToken } from '../../../domain/transaction-list-invite/invite-token';
 import { INVITE_TTL_MS } from '../../../domain/transaction-list-invite/transaction-list-invite.policy';
 import { TransactionListInviteRepository } from '../../../domain/transaction-list-invite/transaction-list-invite.repository';
 import { TransactionListMemberRepository } from '../../../domain/transaction-list-member/transaction-list-member.repository';
@@ -19,7 +19,6 @@ export class InviteToTransactionListUseCase {
     private readonly transactionListInviteRepository: TransactionListInviteRepository,
     private readonly transactionListRepository: TransactionListRepository,
     private readonly transactionListMemberRepository: TransactionListMemberRepository,
-    private readonly inviteTokenService: InviteTokenService,
   ) {}
 
   async execute(input: InviteToTransactionListInput, now = new Date()): Promise<InviteToTransactionListOutput> {
@@ -37,7 +36,7 @@ export class InviteToTransactionListUseCase {
       throw new TransactionListPrivateError(input.listId);
     }
 
-    const { token, hash } = this.inviteTokenService.create();
+    const { token, hash } = generateInviteToken();
     const invite = await this.transactionListInviteRepository.create({
       id: crypto.randomUUID(),
       listId: input.listId,

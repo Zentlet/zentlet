@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { InboundMailbox } from '../domain/inbound-mailbox';
+import { InboundMailbox } from '../../domain/inbound-mailbox';
 
 @Injectable()
 export class EnvInboundMailbox extends InboundMailbox {

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { FeedCursor, Transaction, TransactionFilters } from '../../../domain/transaction/transaction';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
-import { InvalidTransactionCursorError } from '../../../domain/transaction.errors';
+import { InvalidTransactionCursorError } from '../../../domain/transaction/transaction.errors';
 import type { ListTransactionsInput } from './list-transactions.input';
 import type { ListTransactionsOutput } from './list-transactions.output';
 

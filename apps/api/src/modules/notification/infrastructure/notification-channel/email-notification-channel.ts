@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
-import { NotificationChannel } from '../../domain/notification-channel';
+import { NotificationChannel } from '../../domain/notification-channel/notification-channel';
 import type { NotificationRecipient } from '../../domain/notification-delivery/notification-delivery';
 import type { Notification } from '../../domain/notification/notification';
 

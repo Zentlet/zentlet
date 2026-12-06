@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { WhatsappLinkCodeRepository } from '../domain/whatsapp-link-code/whatsapp-link-code.repository';
+import { WhatsappLinkCodeRepository } from '../../domain/whatsapp-link-code/whatsapp-link-code.repository';
 
 type StoredCode = { userId: string; expiresAt: Date };
 

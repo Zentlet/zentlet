@@ -1,7 +1,7 @@
 import type { WhatsappLink as WhatsappLinkRow } from '@repo/database';
 import { z } from 'zod';
 
-import type { Conversation, WhatsappLink } from '../domain/whatsapp-link/whatsapp-link';
+import type { Conversation, WhatsappLink } from '../../domain/whatsapp-link/whatsapp-link';
 
 const pendingMovementSchema = z.object({
   type: z.enum(['expense', 'income']).nullable(),

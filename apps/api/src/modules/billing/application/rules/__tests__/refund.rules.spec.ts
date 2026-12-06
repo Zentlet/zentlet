@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { periodEnd, refundableAmount, refundedStatus, unusedAmount } from './refund.rules';
+import { periodEnd, refundableAmount, refundedStatus, unusedAmount } from '../refund.rules';
 
 const START = new Date('2026-10-01T00:00:00Z');
 
