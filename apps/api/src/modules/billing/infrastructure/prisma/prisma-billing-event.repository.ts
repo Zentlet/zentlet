@@ -5,7 +5,7 @@ import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.s
 import type { WebhookNotification } from '../../domain/billing-provider/billing-provider';
 import { BillingEventRepository } from '../../domain/billing-event/billing-event.repository';
 import type { ClaimedWebhookEvent, NewBillingEvent, WebhookEventOutcome } from '../../domain/billing-event/billing-event';
-import { isUniqueViolation } from './db-errors';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 
 @Injectable()
 export class PrismaBillingEventRepository extends BillingEventRepository {

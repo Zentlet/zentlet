@@ -4,7 +4,7 @@ import type { EmailInbox as EmailInboxRow } from '@repo/database';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { EmailInbox, EmailVerification } from '../../domain/email-inbox/email-inbox';
 import { EmailInboxRepository } from '../../domain/email-inbox/email-inbox.repository';
-import { isUniqueViolation } from '../db-errors';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 
 function toDomain(row: EmailInboxRow): EmailInbox {
   return {

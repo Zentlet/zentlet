@@ -3,7 +3,7 @@ import type { Prisma } from '@repo/database';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { CreateNotificationInput, Notification } from '../../domain/notification/notification';
 import { NotificationRepository } from '../../domain/notification/notification.repository';
-import { isUniqueViolation } from './db-errors';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 import { toNotification } from './notification.mapper';
 
 @Injectable()

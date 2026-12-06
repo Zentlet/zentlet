@@ -4,7 +4,7 @@ import type { GmailConnection as GmailConnectionRow } from '@repo/database';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { GmailConnection, GmailConnectionData } from '../../domain/gmail-connection/gmail-connection';
 import { GmailConnectionRepository } from '../../domain/gmail-connection/gmail-connection.repository';
-import { isUniqueViolation } from '../db-errors';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 
 function toDomain(row: GmailConnectionRow): GmailConnection {
   return {

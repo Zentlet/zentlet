@@ -11,7 +11,7 @@ import type {
   Subscription,
 } from '../../domain/subscription/subscription';
 import { SubscriptionRepository } from '../../domain/subscription/subscription.repository';
-import { isUniqueViolation } from './db-errors';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 import { toSubscription, toSubscriptionOrNull } from './prisma-billing.mapper';
 
 @Injectable()

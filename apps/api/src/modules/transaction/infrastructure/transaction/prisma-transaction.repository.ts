@@ -9,7 +9,7 @@ import type {
   TransactionPatch,
 } from '../../domain/transaction/transaction';
 import { TransactionRepository } from '../../domain/transaction/transaction.repository';
-import { isUniqueViolation } from '../db-errors';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 
 function toDomain(row: TransactionRow): Transaction {
   return {

@@ -13,7 +13,7 @@ import type {
   TransactionType,
 } from '../../domain/inbox-transaction/inbox-transaction';
 import { InboxTransactionRepository } from '../../domain/inbox-transaction/inbox-transaction.repository';
-import { isUniqueViolation } from '../db-errors';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 
 const MAX_PENDING = 100;
 

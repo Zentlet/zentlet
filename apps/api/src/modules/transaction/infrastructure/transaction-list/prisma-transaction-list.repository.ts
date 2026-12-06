@@ -4,7 +4,7 @@ import type { TransactionList as TransactionListRow } from '@repo/database';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type { ListMembership, NewTransactionList, TransactionList } from '../../domain/transaction-list/transaction-list';
 import { TransactionListRepository } from '../../domain/transaction-list/transaction-list.repository';
-import { isUniqueViolation } from '../db-errors';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 
 const PRIVATE_LIST_DEFAULTS = { name: 'Private list', icon: '🔒', color: '#E2E8F0' };
 

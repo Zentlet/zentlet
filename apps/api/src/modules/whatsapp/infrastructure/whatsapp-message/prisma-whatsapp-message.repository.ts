@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import { WhatsappMessageRepository } from '../../domain/whatsapp-message/whatsapp-message.repository';
-import { isUniqueViolation } from './db-errors';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 
 @Injectable()
 export class PrismaWhatsappMessageRepository extends WhatsappMessageRepository {
