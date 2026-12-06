@@ -1,19 +1,16 @@
 import { Injectable } from '@nestjs/common';
 
+import { categoryBelongsToUser } from '../../../../shared/infrastructure/prisma/category-ownership';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import { CategoryOwnershipChecker } from '../../domain/category-ownership-checker';
+import { CategoryOwnershipPort } from '../../domain/category-ownership.port';
 
 @Injectable()
-export class PrismaCategoryOwnershipChecker extends CategoryOwnershipChecker {
+export class PrismaCategoryOwnershipAdapter extends CategoryOwnershipPort {
   constructor(private readonly prisma: PrismaService) {
     super();
   }
 
-  async belongsToUser(categoryId: string, userId: string): Promise<boolean> {
-    const category = await this.prisma.category.findFirst({
-      where: { id: categoryId, userId },
-      select: { id: true },
-    });
-    return category !== null;
+  belongsToUser(categoryId: string, userId: string): Promise<boolean> {
+    return categoryBelongsToUser(this.prisma, categoryId, userId);
   }
 }

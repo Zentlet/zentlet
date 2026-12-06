@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
-import { InMemoryCategoryOwnershipChecker } from '../../../infrastructure/category-ownership/in-memory-category-ownership-checker';
+import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/category-ownership/in-memory-category-ownership.adapter';
 import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
 import { StartRecurringSeriesUseCase } from './start-recurring-series.use-case';
 
@@ -11,12 +11,12 @@ const LIST_ID = 'list-1';
 
 function makeUseCase(ownedCategoryIds: Set<string> = new Set([CATEGORY_ID])) {
   const recurringTransactionRepository = new InMemoryRecurringTransactionRepository();
-  const categoryOwnershipChecker = new InMemoryCategoryOwnershipChecker();
+  const categoryOwnership = new InMemoryCategoryOwnershipAdapter();
   for (const categoryId of ownedCategoryIds) {
-    categoryOwnershipChecker.seedOwnedCategory(categoryId, USER_ID);
+    categoryOwnership.seedOwnedCategory(categoryId, USER_ID);
   }
   return {
-    useCase: new StartRecurringSeriesUseCase(recurringTransactionRepository, categoryOwnershipChecker),
+    useCase: new StartRecurringSeriesUseCase(recurringTransactionRepository, categoryOwnership),
     recurringTransactionRepository,
   };
 }

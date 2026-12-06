@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { CategoryOwnershipChecker } from '../../domain/category-ownership-checker';
+import { CategoryOwnershipPort } from '../../domain/category-ownership.port';
 
 @Injectable()
-export class InMemoryCategoryOwnershipChecker extends CategoryOwnershipChecker {
+export class InMemoryCategoryOwnershipAdapter extends CategoryOwnershipPort {
   private readonly ownedCategoryKeys = new Set<string>();
 
   async belongsToUser(categoryId: string, userId: string): Promise<boolean> {

@@ -1,3 +1,3 @@
-export abstract class CategoryOwnershipChecker {
+export abstract class CategoryOwnershipPort {
   abstract belongsToUser(categoryId: string, userId: string): Promise<boolean>;
 }

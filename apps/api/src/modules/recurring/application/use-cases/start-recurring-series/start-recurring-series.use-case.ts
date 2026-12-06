@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { CategoryOwnershipChecker } from '../../../domain/category-ownership-checker';
+import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
 import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
 import { nextOccurrenceAfter, toUtcDateOnly } from '../../../domain/recurring-transaction/schedule';
@@ -11,7 +11,7 @@ import type { StartRecurringSeriesOutput } from './start-recurring-series.output
 export class StartRecurringSeriesUseCase {
   constructor(
     private readonly recurringTransactionRepository: RecurringTransactionRepository,
-    private readonly categoryOwnershipChecker: CategoryOwnershipChecker,
+    private readonly categoryOwnership: CategoryOwnershipPort,
   ) {}
 
   async execute(input: StartRecurringSeriesInput): Promise<StartRecurringSeriesOutput> {
@@ -19,7 +19,7 @@ export class StartRecurringSeriesUseCase {
       throw new InvalidRecurringAmountError(input.amount);
     }
 
-    const ownsCategory = await this.categoryOwnershipChecker.belongsToUser(input.categoryId, input.userId);
+    const ownsCategory = await this.categoryOwnership.belongsToUser(input.categoryId, input.userId);
     if (!ownsCategory) {
       throw new CategoryNotOwnedError(input.categoryId);
     }
