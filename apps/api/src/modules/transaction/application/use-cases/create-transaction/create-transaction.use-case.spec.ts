@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction/transaction.errors';
+import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/in-memory-category-ownership.adapter';
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
 import { CreateTransactionUseCase } from './create-transaction.use-case';
@@ -8,23 +8,13 @@ import { CreateTransactionUseCase } from './create-transaction.use-case';
 const USER_ID = 'user-1';
 const CATEGORY_ID = 'category-1';
 
-class FakeCategoryOwnershipPort extends CategoryOwnershipPort {
-  constructor(private readonly ownedCategoryIds: Set<string>) {
-    super();
-  }
-
-  async belongsToUser(categoryId: string, userId: string): Promise<boolean> {
-    if (userId !== USER_ID) {
-      return false;
-    }
-    return this.ownedCategoryIds.has(categoryId);
-  }
-}
-
-function makeUseCase(ownedCategoryIds: Set<string> = new Set([CATEGORY_ID])) {
+function makeUseCase(ownsCategory = true) {
   const transactionRepository = new InMemoryTransactionRepository();
   const transactionListRepository = new InMemoryTransactionListRepository();
-  const categoryOwnership = new FakeCategoryOwnershipPort(ownedCategoryIds);
+  const categoryOwnership = new InMemoryCategoryOwnershipAdapter();
+  if (ownsCategory) {
+    categoryOwnership.seedOwnedCategory(CATEGORY_ID, USER_ID);
+  }
 
   return {
     useCase: new CreateTransactionUseCase(transactionRepository, transactionListRepository, categoryOwnership),
@@ -92,7 +82,7 @@ describe('CreateTransactionUseCase', () => {
   });
 
   it('rejects a category that does not belong to the user', async () => {
-    const setupWithoutCategory = makeUseCase(new Set());
+    const setupWithoutCategory = makeUseCase(false);
 
     await expect(setupWithoutCategory.useCase.execute(baseInput())).rejects.toThrow(/category/i);
   });

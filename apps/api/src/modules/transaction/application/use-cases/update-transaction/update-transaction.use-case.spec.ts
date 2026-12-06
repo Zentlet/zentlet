@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction/transaction.errors';
+import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/in-memory-category-ownership.adapter';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
 import { UpdateTransactionUseCase } from './update-transaction.use-case';
 
 const USER_ID = 'user-1';
 const OTHER_CATEGORY_ID = 'category-2';
-
-class FakeCategoryOwnershipPort extends CategoryOwnershipPort {
-  async belongsToUser(categoryId: string, userId: string): Promise<boolean> {
-    return userId === USER_ID && categoryId === OTHER_CATEGORY_ID;
-  }
-}
 
 async function seedTransaction(repository: InMemoryTransactionRepository) {
   const now = new Date();
@@ -35,7 +29,8 @@ async function seedTransaction(repository: InMemoryTransactionRepository) {
 
 function makeUseCase() {
   const transactionRepository = new InMemoryTransactionRepository();
-  const categoryOwnership = new FakeCategoryOwnershipPort();
+  const categoryOwnership = new InMemoryCategoryOwnershipAdapter();
+  categoryOwnership.seedOwnedCategory(OTHER_CATEGORY_ID, USER_ID);
   return { useCase: new UpdateTransactionUseCase(transactionRepository, categoryOwnership), transactionRepository };
 }
 
