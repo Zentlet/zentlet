@@ -13,7 +13,7 @@ import { normalizeAddress, senderVerdict } from '../parsing/sender';
 import { isDkimVerified } from '../parsing/dkim-verification';
 import { matchCategory } from '../parsing/category-matcher';
 
-export type IngestOutcome = 'unknown_recipient' | 'verification' | 'not_allowed' | 'blocked' | 'ignored' | 'duplicate' | 'created';
+export type IngestOutcome = 'blocked' | 'ignored' | 'duplicate' | 'created';
 
 const DAY_MS = 86_400_000;
 const MAX_SUBJECT_LENGTH = 200;

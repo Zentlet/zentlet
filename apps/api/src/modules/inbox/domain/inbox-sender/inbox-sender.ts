@@ -4,8 +4,8 @@ export type SenderVerdict = 'known' | 'trusted' | 'blocked' | 'unknown';
 
 export type SenderRule = {
   address: string;
-  status: string;
-  origin: string;
+  status: SenderStatus;
+  origin: SenderOrigin;
   acceptedCount: number;
   dismissedCount: number;
 };

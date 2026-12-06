@@ -11,7 +11,7 @@ import { normalizeAddress, senderVerdict } from '../parsing/sender';
 import { EmailIngestionService } from './email-ingestion.service';
 import { GmailAccessService } from './gmail-access.service';
 
-export type GmailSyncOutcome = 'synced' | 'reset' | 'revoked' | 'not_allowed';
+export type GmailSyncOutcome = 'synced' | 'reset' | 'revoked';
 
 type NewMessages = {
   ids: string[];

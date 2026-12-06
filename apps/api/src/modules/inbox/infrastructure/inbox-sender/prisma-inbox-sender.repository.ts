@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { InboxSender as InboxSenderRow } from '@repo/database';
 
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import type { InboxSender } from '../../domain/inbox-sender/inbox-sender';
+import type { InboxSender, SenderOrigin, SenderStatus } from '../../domain/inbox-sender/inbox-sender';
 import { InboxSenderRepository } from '../../domain/inbox-sender/inbox-sender.repository';
 
 function toDomain(row: InboxSenderRow): InboxSender {
@@ -10,8 +10,8 @@ function toDomain(row: InboxSenderRow): InboxSender {
     id: row.id,
     userId: row.userId,
     address: row.address,
-    status: row.status,
-    origin: row.origin,
+    status: row.status as SenderStatus,
+    origin: row.origin as SenderOrigin,
     acceptedCount: row.acceptedCount,
     dismissedCount: row.dismissedCount,
     createdAt: row.createdAt,

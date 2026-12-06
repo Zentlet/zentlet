@@ -2,10 +2,12 @@
 // it: this module only ever produces candidates, never a real Transaction.
 export type TransactionType = 'expense' | 'income';
 
+export type InboxTransactionStatus = 'pending' | 'accepted' | 'dismissed';
+
 export type InboxTransaction = {
   id: string;
   userId: string;
-  status: string;
+  status: InboxTransactionStatus;
   externalId: string;
   senderAddress: string;
   bank: string | null;
@@ -13,7 +15,7 @@ export type InboxTransaction = {
   parser: string;
   isVerified: boolean;
   isNewSender: boolean;
-  type: string;
+  type: TransactionType;
   amount: number | null;
   currency: string | null;
   merchant: string | null;
@@ -32,9 +34,8 @@ export type InboxTransaction = {
 
 export type NewInboxTransaction = Omit<
   InboxTransaction,
-  'id' | 'status' | 'transactionId' | 'resolvedAt' | 'createdAt' | 'type' | 'amount'
+  'id' | 'status' | 'transactionId' | 'resolvedAt' | 'createdAt' | 'amount'
 > & {
-  type: TransactionType;
   amount: number;
 };
 

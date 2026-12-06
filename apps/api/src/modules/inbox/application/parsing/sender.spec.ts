@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import type { SenderRule } from '../../domain/inbox-sender/inbox-sender';
 import { isTrustedRule, normalizeAddress, normalizeSenderPattern, senderVerdict, shouldAutoBlock } from './sender';
 
-const rule = (overrides: Partial<{ address: string; status: string; origin: string; acceptedCount: number; dismissedCount: number }> = {}) => ({
+const rule = (overrides: Partial<SenderRule> = {}): SenderRule => ({
   address: 'alerts@shop.pe',
   status: 'trusted',
   origin: 'learned',

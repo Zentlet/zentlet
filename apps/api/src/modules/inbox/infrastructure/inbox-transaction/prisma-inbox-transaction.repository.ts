@@ -7,8 +7,10 @@ import type {
   DateWindow,
   EmailMovement,
   InboxTransaction,
+  InboxTransactionStatus,
   MatchableCategory,
   NewInboxTransaction,
+  TransactionType,
 } from '../../domain/inbox-transaction/inbox-transaction';
 import { InboxTransactionRepository } from '../../domain/inbox-transaction/inbox-transaction.repository';
 import { isUniqueViolation } from '../db-errors';
@@ -19,7 +21,7 @@ function toDomain(row: InboxTransactionRow): InboxTransaction {
   return {
     id: row.id,
     userId: row.userId,
-    status: row.status,
+    status: row.status as InboxTransactionStatus,
     externalId: row.externalId,
     senderAddress: row.senderAddress,
     bank: row.bank,
@@ -27,7 +29,7 @@ function toDomain(row: InboxTransactionRow): InboxTransaction {
     parser: row.parser,
     isVerified: row.isVerified,
     isNewSender: row.isNewSender,
-    type: row.type,
+    type: row.type as TransactionType,
     amount: row.amount ? row.amount.toNumber() : null,
     currency: row.currency,
     merchant: row.merchant,
