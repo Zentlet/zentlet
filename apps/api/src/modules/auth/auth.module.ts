@@ -3,15 +3,24 @@ import { SignInWithPasswordUseCase } from './application/use-cases/sign-in-with-
 import { SignUpWithCredentialUseCase } from './application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { AccountRepository } from './domain/account/account.repository';
 import { PasswordHasher } from './domain/credentials/password-hasher';
-import { PrismaAuthSessionStore } from './infrastructure/session/prisma-auth-session.store';
+import { PrismaAuthSessionRepository } from './infrastructure/session/prisma-auth-session.repository';
 import { EmailVerificationMailer } from './infrastructure/auth-email/email-verification.mailer';
 import { PasswordResetMailer } from './infrastructure/auth-email/password-reset.mailer';
-import { PrismaEmailTokenStore } from './infrastructure/auth-email/prisma-email-token.store';
+import { PrismaEmailTokenRepository } from './infrastructure/auth-email/prisma-email-token.repository';
 import { OidcAccountLinker } from './infrastructure/oidc/oidc-account-linker';
-import { PrismaOidcStateStore } from './infrastructure/oidc/prisma-oidc-state.store';
+import { PrismaOidcStateRepository } from './infrastructure/oidc/prisma-oidc-state.repository';
 import { ResolveOAuthAccountUseCase } from './application/use-cases/resolve-oauth-account/resolve-oauth-account.use-case';
 import { AuthController } from './presentation/http/auth.controller';
 import { OidcController } from './presentation/http/oidc.controller';
+import { MfaController } from './presentation/http/mfa.controller';
+import { PasskeyController } from './presentation/http/passkey.controller';
+import { MagicLinkController } from './presentation/http/magic-link.controller';
+import { PrismaMfaRepository } from './infrastructure/mfa/prisma-mfa.repository';
+import { PrismaPasskeyRepository } from './infrastructure/passkey/prisma-passkey.repository';
+import { PasskeyAccounts } from './infrastructure/passkey/passkey-accounts';
+import { PrismaMagicLinkRepository } from './infrastructure/magic-link/prisma-magic-link.repository';
+import { PrismaMagicLinkCodeRepository } from './infrastructure/magic-link/prisma-magic-link-code.repository';
+import { MagicLinkMailer } from './infrastructure/magic-link/magic-link.mailer';
 import { EmailVerificationController } from './presentation/http/email-verification.controller';
 import { PasswordResetController } from './presentation/http/password-reset.controller';
 import { SessionAuth } from './presentation/http/session-auth.provider';
@@ -33,12 +42,21 @@ import { PrismaAccountRepository } from './infrastructure/account/prisma-account
     EmailVerificationController,
     PasswordResetController,
     OidcController,
+    MfaController,
+    PasskeyController,
+    MagicLinkController,
   ],
   providers: [
     SessionAuth,
-    PrismaAuthSessionStore,
-    PrismaEmailTokenStore,
-    PrismaOidcStateStore,
+    PrismaAuthSessionRepository,
+    PrismaEmailTokenRepository,
+    PrismaOidcStateRepository,
+    PrismaMfaRepository,
+    PrismaPasskeyRepository,
+    PrismaMagicLinkRepository,
+    PrismaMagicLinkCodeRepository,
+    PasskeyAccounts,
+    MagicLinkMailer,
     OidcAccountLinker,
     ResolveOAuthAccountUseCase,
     EmailVerificationMailer,

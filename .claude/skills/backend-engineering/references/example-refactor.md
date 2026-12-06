@@ -66,3 +66,93 @@ decorator that looks ornamental on an abstract class can be load-bearing
 for the framework's DI. "This looks unused" is a hypothesis, not a
 finding — the test suite is what turns it into one. Don't report a change
 done before running it.
+
+## Worked example: service placement (apps/api/src/modules/transaction)
+
+Real refactor, done after `domain-driven-design.md#service-placement` was
+added. Two `.service.ts` files existed before that section had a concrete
+test to check them against.
+
+### Before
+
+- `application/services/invite-token.service.ts` — `InviteTokenService`,
+  an `@Injectable()` class with **zero constructor dependencies**, wrapping
+  two pure crypto functions (`generateInviteToken`, `hashInviteToken`).
+- `application/services/list-placement.service.ts` — `ListPlacementService`,
+  used by exactly **one** use case (`create-transaction`), mixing a pure
+  predicate (`canUseRequestedList`) with I/O (loading the list via its
+  repository).
+
+### After
+
+- `InviteTokenService` became plain functions in
+  `domain/transaction-list-invite/invite-token.ts`. The test from
+  `domain-driven-design.md#service-placement` applies directly: zero I/O,
+  no framework import, no reason to be a class at all — `@Injectable()`
+  was ceremony buying nothing, and worse, it was a domain file importing
+  `@nestjs/common`, a direct violation of `architecture.md`'s "domain
+  never imports a framework" rule, not just a style nit.
+- `ListPlacementService` failed the Application Service bar ("reused by
+  ≥2 use cases") — only one use case ever called it. Its pure part became
+  `domain/transaction-list/transaction-list-placement.policy.ts`
+  (`canUseRequestedList`); its I/O part was inlined as a private method
+  on `CreateTransactionUseCase` directly. `application/services/` is now
+  empty and was deleted.
+- Test coverage didn't shrink: the old service's specs split into a
+  dedicated policy spec (pure predicate, no repository needed — faster
+  and more honest about what's being tested) plus two use-case-level
+  tests covering the same scenarios through the use case's public
+  behavior, per `testing.md`'s "through behavior, not internals" rule.
+
+### Lesson
+
+A `.service.ts` file and `@Injectable()` are not proof of correct
+placement — they're exactly the kind of pattern-by-name Hard Rule 0 warns
+against. The question is never "does it look like a service", it's "does
+`presentation/` call it as the entry point" (then it's a use case), "does
+it have zero I/O" (then it's domain, possibly not even a class), or "do
+≥2 use cases actually share this orchestration" (then, and only then,
+it's an Application Service). All three existing `.service.ts` files in
+this repo before this fix (`billing/application/services/subscription-lifecycle.service.ts`,
+`auth/application/services/new-user-onboarding.service.ts`) were checked
+against the same test and both held up — multiple real consumers,
+genuine I/O/orchestration. The failure here wasn't using the pattern,
+it was never checking it against a concrete test.
+
+## Worked example: folder organization (billing vs. category)
+
+Two real outcomes from applying `architecture.md#folder-organization`,
+side by side, because the "stay flat" outcome is just as much the rule
+working correctly as the "split" outcome is.
+
+- `billing/domain/` split into `billing-provider/`, `subscription/`,
+  `billing-payment/`, `billing-event/` — 4 sub-concepts, each with ≥2 files
+  (an entity + its repository port), each importing little from the
+  others. `billing.types.ts` stayed flat at `domain/` root because all 4
+  sub-concepts import it — moving it into any one of them would have been
+  arbitrary, the same reasoning `auth.errors.ts` already established.
+- `category/domain/` has `category.ts` + `category.repository.ts` — one
+  cohesive concept, no second sub-concept waiting to happen. It stayed
+  flat. When this module was re-checked against the same criteria later,
+  the answer was still "no change" — confirming the criteria are stable,
+  not a one-time judgment call that erodes on a second look.
+
+The lesson: the same rule produces opposite, equally correct outcomes
+depending on actual shape. Don't let "the skill now talks about folders"
+turn into splitting everything — a module failing to find a second
+sub-concept is the rule succeeding, not an incomplete refactor.
+
+## Worked example: test file organization (apps/api/src/modules/billing/application/rules)
+
+Before `testing.md#test-file-organization` existed, `application/rules/`
+held 3 pure-function files (`refund.rules.ts`, `subscription-access.rules.ts`,
+`subscription-lifecycle.rules.ts`), each with its own `.spec.ts` sitting
+right next to it — 6 files interleaved, source and test alternating.
+Applying the new rule moved all 3 specs into a sibling
+`application/rules/__tests__/`, one file per source file, same base name,
+and bumped each spec's relative imports by one `../` level. The source
+folder is now 3 files, easy to scan; the test folder mirrors it 1:1.
+`infrastructure/mercadopago/` had the identical shape and got the same
+fix. Folders with only 1-2 files (every `application/use-cases/*/`
+folder in this repo) were left colocated — the rule's threshold is ≥3,
+not "more than one."

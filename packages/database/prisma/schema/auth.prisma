@@ -10,6 +10,10 @@ model User {
   updatedAt             DateTime               @updatedAt
   sessions              Session[]
   accounts              Account[]
+  totp                  UserTotp?
+  mfaRecoveryCodes      MfaRecoveryCode[]
+  mfaFailures           MfaFailure[]
+  passkeys              Passkey[]
   categories            Category[]
   transactions          Transaction[]
   feedback              Feedback[]
@@ -129,4 +133,97 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model UserTotp {
+  userId        String   @id
+  secret        String
+  confirmed     Boolean  @default(false)
+  pendingSecret String?
+  lastUsedStep  Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_totp")
+}
+
+model MfaRecoveryCode {
+  id        String   @id @default(uuid())
+  userId    String
+  hash      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, hash])
+  @@map("mfa_recovery_code")
+}
+
+model MfaFailure {
+  id          String   @id @default(uuid())
+  userId      String
+  attemptedAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, attemptedAt])
+  @@map("mfa_failure")
+}
+
+model Passkey {
+  id         String    @id
+  userId     String
+  userHandle String
+  publicKey  String
+  algorithm  String
+  counter    BigInt
+  transports String[]
+  createdAt  DateTime
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("passkey")
+}
+
+model PasskeyChallenge {
+  id         String   @id
+  type       String
+  userId     String?
+  userHandle String?
+  createdAt  DateTime
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+  @@map("passkey_challenge")
+}
+
+model MagicLink {
+  id         String   @id
+  email      String
+  redirectTo String?
+  createdAt  DateTime
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+  @@map("magic_link")
+}
+
+model MagicLinkCode {
+  id        String   @id
+  key       String
+  hash      String
+  linkId    String
+  email     String
+  attempts  Int
+  createdAt DateTime
+  expiresAt DateTime
+
+  @@index([key])
+  @@index([email])
+  @@index([expiresAt])
+  @@map("magic_link_code")
 }

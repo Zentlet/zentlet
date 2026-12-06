@@ -6,4 +6,5 @@ export type AppConfig = {
   trustedOrigins: string[];
   appUrl: string;
   trustProxyHops: number;
+  totpEncryptionKey: string | undefined;
 };

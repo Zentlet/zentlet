@@ -39,6 +39,11 @@ import { InMemoryUserRepository } from '../../users/infrastructure/in-memory-use
 import { SessionAuth } from '../presentation/http/session-auth.provider';
 import { AuthController } from '../presentation/http/auth.controller';
 import { EmailVerificationController } from '../presentation/http/email-verification.controller';
+import { MfaController } from '../presentation/http/mfa.controller';
+import { PasskeyController } from '../presentation/http/passkey.controller';
+import { MagicLinkController } from '../presentation/http/magic-link.controller';
+import { PasskeyAccounts } from '../infrastructure/passkey/passkey-accounts';
+import { MagicLinkMailer } from '../infrastructure/magic-link/magic-link.mailer';
 import { OidcController } from '../presentation/http/oidc.controller';
 import { PasswordResetController } from '../presentation/http/password-reset.controller';
 
@@ -116,6 +121,9 @@ function fakeIdentityProvider() {
   return { idp, fetchStub, config };
 }
 
+export const TEST_TOTP_ENCRYPTION_KEY =
+  'test-totp-encryption-key-0123456789abcdef';
+
 function testOptions(
   oauth: boolean,
   fake: ReturnType<typeof fakeIdentityProvider>,
@@ -130,6 +138,7 @@ function testOptions(
     apiBaseUrl: API_URL,
     google: configured,
     github: { clientId: undefined, clientSecret: undefined },
+    totpEncryptionKey: TEST_TOTP_ENCRYPTION_KEY,
   });
   const providers = oauth
     ? { google: fake.config, 'google-signup': fake.config }
@@ -137,6 +146,14 @@ function testOptions(
   return {
     ...options,
     session: { ...options.session, cookie: { secure: false } },
+    magicLink: options.magicLink && {
+      ...options.magicLink,
+      cookie: { secure: false },
+    },
+    passkey: options.passkey && {
+      ...options.passkey,
+      cookie: { secure: false },
+    },
     oidc: options.oidc && {
       ...options.oidc,
       providers: providers ?? {},
@@ -196,8 +213,13 @@ export async function buildAuthTestApp({
       EmailVerificationController,
       PasswordResetController,
       OidcController,
+      MfaController,
+      PasskeyController,
+      MagicLinkController,
     ],
     providers: [
+      PasskeyAccounts,
+      MagicLinkMailer,
       SessionAuth,
       EmailVerificationMailer,
       PasswordResetMailer,

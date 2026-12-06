@@ -31,7 +31,7 @@ function userIdOf(identifier: string): string {
 // Stored in better-auth's `verification` table: `id` is the SHA-256 of the token, `identifier`
 // is `auth-token:<purpose>:<userId>` and `value` is the JSON of the address and fingerprint.
 @Injectable()
-export class PrismaEmailTokenStore implements EmailTokenStore {
+export class PrismaEmailTokenRepository implements EmailTokenStore {
   constructor(
     private readonly prisma: PrismaService,
     storage: AuthenticationStorage,

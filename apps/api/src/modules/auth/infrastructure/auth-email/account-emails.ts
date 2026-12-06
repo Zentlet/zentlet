@@ -15,6 +15,12 @@ const COPY = {
     action: 'Elegir una contraseña nueva',
     footer: 'Si no lo pediste, ignora este mensaje: tu contraseña no cambiará.',
   },
+  magicLink: {
+    subject: 'Tu enlace para entrar a Zentlet',
+    body: 'Usa este enlace para entrar a tu cuenta. Funciona una sola vez y vence en 15 minutos.',
+    action: 'Entrar a Zentlet',
+    footer: 'Si no lo pediste, ignora este mensaje.',
+  },
 } as const;
 
 const GREETING = (name: string) => (name ? `Hola, ${name}:` : 'Hola:');
@@ -22,6 +28,7 @@ const FALLBACK_LINK =
   'Si el botón no funciona, copia este enlace en tu navegador:';
 
 type AccountEmailData = { to: string; name: string; url: string };
+type MagicLinkEmailData = { to: string; url: string; code?: string };
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -55,6 +62,24 @@ function renderEmail(
   );
 
   return { to, subject, html, text };
+}
+
+export function magicLinkEmail({ to, url, code }: MagicLinkEmailData): Email {
+  const email = renderEmail('magicLink', { to, name: '', url });
+  if (!code) {
+    return email;
+  }
+
+  const codeLine = `Tu código para entrar es ${code}. Escríbelo en la pantalla donde lo pediste.`;
+  return {
+    ...email,
+    subject: `${code} es tu código para entrar a Zentlet`,
+    html: email.html.replace(
+      '<a href=',
+      `<p style="margin:0 0 24px;font-size:24px;font-weight:700;letter-spacing:4px">${escapeHtml(code)}</p><a href=`,
+    ),
+    text: `${codeLine}\n\n${email.text}`,
+  };
 }
 
 export const verificationEmail = (data: AccountEmailData) =>

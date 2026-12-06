@@ -6,6 +6,8 @@ import {
 } from '@nestjs/authentication';
 import { SIGN_UP_PROVIDER_SUFFIX } from './domain/credentials/oauth-provider';
 
+const PRODUCT_NAME = 'Zentlet';
+
 type Credentials = {
   clientId: string | undefined;
   clientSecret: string | undefined;
@@ -15,6 +17,7 @@ type AuthenticationSettings = {
   trustedOrigins: string[];
   appUrl: string;
   apiBaseUrl: string | undefined;
+  totpEncryptionKey?: string | undefined;
   google: Credentials;
   github: Credentials;
 };
@@ -66,6 +69,20 @@ export function buildAuthenticationOptions(
       idleTtl: '7d',
       trustedOrigins: settings.trustedOrigins,
     },
+    ...(settings.totpEncryptionKey
+      ? {
+          mfa: {
+            issuer: PRODUCT_NAME,
+            encryption: { keys: [settings.totpEncryptionKey] },
+          },
+        }
+      : {}),
+    passkey: {
+      rpId: new URL(settings.appUrl).hostname,
+      rpName: PRODUCT_NAME,
+      origins: [settings.appUrl],
+    },
+    magicLink: { url: `${settings.appUrl}/sign-in/magic`, code: true },
     emailVerification: { url: `${settings.appUrl}/verify-email` },
     passwordReset: { url: `${settings.appUrl}/reset-password` },
     oidc: {

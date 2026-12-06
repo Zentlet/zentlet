@@ -35,6 +35,7 @@ const environmentSchema = z
       .transform(Number)
       .pipe(z.number().max(10))
       .optional(),
+    TOTP_ENCRYPTION_KEY: z.string().min(32).optional(),
     LOG_LEVEL: z
       .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent'])
       .optional(),
@@ -60,6 +61,7 @@ export function getAppConfig(): AppConfig {
     trustedOrigins: env.TRUSTED_ORIGINS,
     appUrl: (env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, ''),
     trustProxyHops: env.TRUST_PROXY_HOPS ?? 0,
+    totpEncryptionKey: env.TOTP_ENCRYPTION_KEY,
   };
 }
 

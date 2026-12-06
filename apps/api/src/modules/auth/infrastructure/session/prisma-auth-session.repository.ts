@@ -29,7 +29,7 @@ function toRecord(row: SessionRow): SessionRecord {
 }
 
 @Injectable()
-export class PrismaAuthSessionStore implements SessionStore {
+export class PrismaAuthSessionRepository implements SessionStore {
   constructor(
     private readonly prisma: PrismaService,
     storage: AuthenticationStorage,

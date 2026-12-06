@@ -18,7 +18,7 @@ type StoredValue = Pick<
 // Stored in better-auth's `verification` table: `id` is the `state`, `identifier` is `auth-oidc:<provider>`
 // and `value` is the JSON of the rest of the transaction.
 @Injectable()
-export class PrismaOidcStateStore implements OidcStateStore {
+export class PrismaOidcStateRepository implements OidcStateStore {
   constructor(
     private readonly prisma: PrismaService,
     storage: AuthenticationStorage,
