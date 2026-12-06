@@ -41,12 +41,12 @@ import { NewUserOnboardingService } from './application/services/new-user-onboar
 import { LegalConsentRepository } from './domain/consent/legal-consent.repository';
 import { PrismaLegalConsentRepository } from './infrastructure/consent/prisma-legal-consent.repository';
 import { TransactionModule } from '../transaction/transaction.module';
-import { UsersModule } from '../users/users.module';
+import { UserModule } from '../user/user.module';
 import { NodePasswordHasher } from './infrastructure/credentials/node-password-hasher';
 import { PrismaAccountRepository } from './infrastructure/account/prisma-account.repository';
 
 @Module({
-  imports: [UsersModule, TransactionModule],
+  imports: [UserModule, TransactionModule],
   controllers: [
     AuthController,
     EmailVerificationController,

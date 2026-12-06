@@ -7,7 +7,7 @@ import {
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
 import { AccountRepository } from '../../domain/account/account.repository';
 import { PasswordHasher } from '../../domain/credentials/password-hasher';
-import { UserRepository } from '../../../users/domain/user.repository';
+import { UserRepository } from '../../../user/domain/user.repository';
 import { resetPasswordEmail } from './account-emails';
 
 @Injectable()

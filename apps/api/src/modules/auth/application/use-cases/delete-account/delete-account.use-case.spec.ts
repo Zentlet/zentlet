@@ -7,8 +7,8 @@ import {
 } from '../../../domain/auth.errors';
 import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
 import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
-import { InMemoryUserRepository } from '../../../../users/infrastructure/in-memory-user.repository';
-import { DeleteUserUseCase } from '../../../../users/application/use-cases/delete-user/delete-user.use-case';
+import { InMemoryUserRepository } from '../../../../user/infrastructure/in-memory-user.repository';
+import { DeleteUserUseCase } from '../../../../user/application/use-cases/delete-user/delete-user.use-case';
 import { DeleteAccountUseCase } from './delete-account.use-case';
 
 const HOUR = 60 * 60 * 1000;

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/authentication';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
-import { UserRepository } from '../../../users/domain/user.repository';
+import { UserRepository } from '../../../user/domain/user.repository';
 import { magicLinkEmail } from '../auth-email/account-emails';
 
 @Injectable()

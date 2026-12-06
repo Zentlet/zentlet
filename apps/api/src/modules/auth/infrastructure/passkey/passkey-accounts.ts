@@ -4,7 +4,7 @@ import {
   PasskeyHandler,
   type PasskeyAccount,
 } from '@nestjs/authentication';
-import { UserRepository } from '../../../users/domain/user.repository';
+import { UserRepository } from '../../../user/domain/user.repository';
 
 @Injectable()
 export class PasskeyAccounts extends PasskeyHandler {

@@ -14,4 +14,4 @@ import { PrismaUserRepository } from './infrastructure/prisma-user.repository';
   ],
   exports: [DeleteUserUseCase, UserRepository],
 })
-export class UsersModule {}
+export class UserModule {}

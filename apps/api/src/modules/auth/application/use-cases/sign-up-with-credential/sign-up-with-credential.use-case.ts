@@ -7,7 +7,7 @@ import {
 } from '../../../domain/auth.errors';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
 import { PasswordHasher } from '../../../domain/credentials/password-hasher';
-import { UserRepository } from '../../../../users/domain/user.repository';
+import { UserRepository } from '../../../../user/domain/user.repository';
 import { NewUserOnboardingService } from '../../services/new-user-onboarding.service';
 import type { SignUpWithCredentialInput } from './sign-up-with-credential.input';
 import type { SignUpWithCredentialOutput } from './sign-up-with-credential.output';

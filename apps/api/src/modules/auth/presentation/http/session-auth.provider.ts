@@ -4,8 +4,8 @@ import {
   SessionCookieProvider,
   type SessionRecord,
 } from '@nestjs/authentication';
-import { UserRepository } from '../../../users/domain/user.repository';
-import type { User } from '../../../users/domain/user';
+import { UserRepository } from '../../../user/domain/user.repository';
+import type { User } from '../../../user/domain/user';
 
 @Injectable()
 export class SessionAuth extends SessionCookieProvider<User> {

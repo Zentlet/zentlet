@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Email } from '../../../../../shared/infrastructure/email/email';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
 import { AccountRepository } from '../../../domain/account/account.repository';
-import { UserRepository } from '../../../../users/domain/user.repository';
+import { UserRepository } from '../../../../user/domain/user.repository';
 import { LEGAL_CONSENT_HEADER } from '../../auth.constants';
 import { buildAuthTestApp, tokenFrom } from '../../../testing/auth-test-app';
 

@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
-import { UserRepository } from '../../../../users/domain/user.repository';
+import { UserRepository } from '../../../../user/domain/user.repository';
 import { SignUpWithCredentialUseCase } from '../../../application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { buildAuthTestApp } from '../../../testing/auth-test-app';
 import { totpCode } from '../../../testing/totp';

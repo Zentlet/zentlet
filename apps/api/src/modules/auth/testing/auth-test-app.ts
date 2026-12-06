@@ -16,7 +16,7 @@ import { RateLimitService } from '../../../shared/infrastructure/rate-limit/rate
 import { CancelSubscriptionUseCase } from '../../billing/application/use-cases/cancel-subscription/cancel-subscription.use-case';
 import { HandOverTransactionListsUseCase } from '../../transaction/application/use-cases/hand-over-transaction-lists/hand-over-transaction-lists.use-case';
 import { DeleteAccountUseCase } from '../application/use-cases/delete-account/delete-account.use-case';
-import { DeleteUserUseCase } from '../../users/application/use-cases/delete-user/delete-user.use-case';
+import { DeleteUserUseCase } from '../../user/application/use-cases/delete-user/delete-user.use-case';
 import { CaptchaVerifier } from '../domain/captcha-verifier';
 import { NewUserOnboardingService } from '../application/services/new-user-onboarding.service';
 import { LegalConsentRepository } from '../domain/consent/legal-consent.repository';
@@ -28,14 +28,14 @@ import { SignUpWithCredentialUseCase } from '../application/use-cases/sign-up-wi
 import { buildAuthenticationOptions } from '../authentication-options';
 import { AccountRepository } from '../domain/account/account.repository';
 import { PasswordHasher } from '../domain/credentials/password-hasher';
-import { UserRepository } from '../../users/domain/user.repository';
+import { UserRepository } from '../../user/domain/user.repository';
 import { EmailVerificationMailer } from '../infrastructure/auth-email/email-verification.mailer';
 import { PasswordResetMailer } from '../infrastructure/auth-email/password-reset.mailer';
 import { InMemoryAccountRepository } from '../infrastructure/account/in-memory-account.repository';
 import { FakeLogger } from '../../../shared/infrastructure/logger/fake-logger';
 import { OidcAccountLinker } from '../infrastructure/oidc/oidc-account-linker';
 import { NodePasswordHasher } from '../infrastructure/credentials/node-password-hasher';
-import { InMemoryUserRepository } from '../../users/infrastructure/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../user/infrastructure/in-memory-user.repository';
 import { SessionAuth } from '../presentation/http/session-auth.provider';
 import { AuthController } from '../presentation/http/auth.controller';
 import { EmailVerificationController } from '../presentation/http/email-verification.controller';

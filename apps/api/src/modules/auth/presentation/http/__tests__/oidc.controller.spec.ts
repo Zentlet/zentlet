@@ -4,7 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
 import { AccountRepository } from '../../../domain/account/account.repository';
-import { UserRepository } from '../../../../users/domain/user.repository';
+import { UserRepository } from '../../../../user/domain/user.repository';
 import { APP_URL, buildAuthTestApp, type FakeIdentity } from '../../../testing/auth-test-app';
 
 describe('OidcController', () => {

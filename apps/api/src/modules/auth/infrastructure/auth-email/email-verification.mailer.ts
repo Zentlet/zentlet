@@ -5,7 +5,7 @@ import {
   type EmailVerificationLink,
 } from '@nestjs/authentication';
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
-import { UserRepository } from '../../../users/domain/user.repository';
+import { UserRepository } from '../../../user/domain/user.repository';
 import { verificationEmail } from './account-emails';
 
 @Injectable()

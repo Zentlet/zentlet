@@ -3,7 +3,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SignUpWithCredentialUseCase } from '../../../application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
-import { UserRepository } from '../../../../users/domain/user.repository';
+import { UserRepository } from '../../../../user/domain/user.repository';
 import { buildAuthTestApp } from '../../../testing/auth-test-app';
 
 const EMAIL = 'customer@example.com';

@@ -5,7 +5,7 @@ import {
 } from '../../../domain/auth.errors';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
 import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
-import { InMemoryUserRepository } from '../../../../users/infrastructure/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../../../user/infrastructure/in-memory-user.repository';
 import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
 import { buildFakeOnboarding } from '../../services/new-user-onboarding.fake';
 import { SignUpWithCredentialUseCase } from './sign-up-with-credential.use-case';

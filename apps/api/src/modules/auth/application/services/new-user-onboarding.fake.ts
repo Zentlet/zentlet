@@ -1,5 +1,5 @@
 import type { EnsurePrivateTransactionListUseCase } from '../../../transaction/application/use-cases/ensure-private-transaction-list/ensure-private-transaction-list.use-case';
-import type { UserRepository } from '../../../users/domain/user.repository';
+import type { UserRepository } from '../../../user/domain/user.repository';
 import { InMemoryLegalConsentRepository } from '../../infrastructure/consent/in-memory-legal-consent.repository';
 import type { LogContext } from '../../../../shared/infrastructure/logger/logger';
 import { FakeLogger } from '../../../../shared/infrastructure/logger/fake-logger';

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { EnsurePrivateTransactionListUseCase } from '../../../transaction/application/use-cases/ensure-private-transaction-list/ensure-private-transaction-list.use-case';
-import { UserRepository } from '../../../users/domain/user.repository';
+import { UserRepository } from '../../../user/domain/user.repository';
 import { LegalConsentRepository } from '../../domain/consent/legal-consent.repository';
 
 @Injectable()

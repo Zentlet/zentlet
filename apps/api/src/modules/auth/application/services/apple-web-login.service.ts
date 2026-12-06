@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { AppleLoginStateInvalidError } from '../../domain/auth.errors';
 import { AppleLoginStateRepository } from '../../domain/apple/apple-login-state.repository';
 import { AppleWebClient } from '../../domain/apple/apple-web.client';
-import type { User } from '../../../users/domain/user';
+import type { User } from '../../../user/domain/user';
 import { SignInWithAppleUseCase } from '../use-cases/sign-in-with-apple/sign-in-with-apple.use-case';
 import { sha256Hex } from '../../domain/credentials/sha256-hex';
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DeleteUserUseCase } from '../../../../users/application/use-cases/delete-user/delete-user.use-case';
+import { DeleteUserUseCase } from '../../../../user/application/use-cases/delete-user/delete-user.use-case';
 import { AccountRepository } from '../../../domain/account/account.repository';
 import {
   InvalidPasswordError,

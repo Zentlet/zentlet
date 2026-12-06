@@ -5,9 +5,9 @@ import {
   OAuthSignUpDisabledError,
 } from '../../../domain/auth.errors';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
-import type { User } from '../../../../users/domain/user';
+import type { User } from '../../../../user/domain/user';
 import { InMemoryAccountRepository } from '../../../infrastructure/account/in-memory-account.repository';
-import { InMemoryUserRepository } from '../../../../users/infrastructure/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../../../user/infrastructure/in-memory-user.repository';
 import { buildFakeOnboarding } from '../../services/new-user-onboarding.fake';
 import { ResolveOAuthAccountUseCase } from './resolve-oauth-account.use-case';
 

@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { UserRepository } from '../../../../users/domain/user.repository';
+import { UserRepository } from '../../../../user/domain/user.repository';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
 import type { InMemoryLegalConsentRepository } from '../../../infrastructure/consent/in-memory-legal-consent.repository';
 import type { FakeAppleIdentityVerifier } from '../../../infrastructure/credentials/fake-apple-identity-verifier';
