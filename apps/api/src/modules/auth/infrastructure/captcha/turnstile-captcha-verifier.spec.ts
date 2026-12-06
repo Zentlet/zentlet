@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { FakeLogger } from '../../../../shared/infrastructure/logger/fake-logger';
 import { TurnstileCaptchaVerifier } from './turnstile-captcha-verifier';
 

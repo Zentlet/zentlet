@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import { CREDENTIAL_PROVIDER_ID, type Account } from '../../domain/account/account';
+import {
+  CREDENTIAL_PROVIDER_ID,
+  type Account,
+} from '../../domain/account/account';
 import { AccountRepository } from '../../domain/account/account.repository';
 
 @Injectable()
@@ -24,6 +27,22 @@ export class PrismaAccountRepository extends AccountRepository {
 
   async create(account: Account): Promise<Account> {
     return this.prisma.account.create({ data: account });
+  }
+
+  async upgradeCredentialHash(
+    userId: string,
+    currentHash: string,
+    upgradedHash: string,
+  ): Promise<boolean> {
+    const upgraded = await this.prisma.account.updateMany({
+      where: {
+        userId,
+        providerId: CREDENTIAL_PROVIDER_ID,
+        password: currentHash,
+      },
+      data: { password: upgradedHash },
+    });
+    return upgraded.count > 0;
   }
 
   async setCredentialPassword(

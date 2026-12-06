@@ -57,6 +57,10 @@ export class SignInWithPasswordUseCase {
       return;
     }
     const upgradedHash = await this.passwordHasher.hash(password);
-    await this.accountRepository.setCredentialPassword(userId, upgradedHash);
+    await this.accountRepository.upgradeCredentialHash(
+      userId,
+      storedHash,
+      upgradedHash,
+    );
   }
 }

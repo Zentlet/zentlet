@@ -33,17 +33,19 @@ export class PrismaMfaRepository implements MfaStore {
       await this.prisma.userTotp.deleteMany({ where: { userId } });
       return;
     }
-    const data = {
-      secret: record.secret,
-      confirmed: record.confirmed,
-      pendingSecret: record.pendingSecret ?? null,
-      lastUsedStep: record.lastUsedStep ?? null,
-    };
-    await this.prisma.userTotp.upsert({
-      where: { userId },
-      create: { userId, ...data },
-      update: data,
-    });
+    await this.prisma.$executeRaw`
+      INSERT INTO "user_totp"
+        ("userId", "secret", "confirmed", "pendingSecret", "lastUsedStep", "createdAt", "updatedAt")
+      VALUES
+        (${userId}, ${record.secret}, ${record.confirmed}, ${record.pendingSecret ?? null},
+         ${record.lastUsedStep ?? null}, NOW(), NOW())
+      ON CONFLICT ("userId") DO UPDATE SET
+        "secret" = EXCLUDED."secret",
+        "confirmed" = EXCLUDED."confirmed",
+        "pendingSecret" = EXCLUDED."pendingSecret",
+        "lastUsedStep" = GREATEST("user_totp"."lastUsedStep", EXCLUDED."lastUsedStep"),
+        "updatedAt" = NOW()
+    `;
   }
 
   async claimTotpStep(userId: string, step: number): Promise<boolean> {

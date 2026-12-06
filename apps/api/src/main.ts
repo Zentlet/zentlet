@@ -2,6 +2,8 @@ import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module';
 import appConfig from './config/app/app.config';
+import appleConfig from './config/apple/apple.config';
+import { withAppleOrigin } from './modules/auth/apple-trusted-origin';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -11,12 +13,16 @@ async function bootstrap() {
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   // The rate limits key on the client address: behind a proxy it must come from X-Forwarded-For,
   // trusting exactly the hops we operate (`true` would let clients spoof it).
-  if (config.trustProxyHops > 0)
+  if (config.trustProxyHops > 0) {
     app
       .getHttpAdapter()
       .getInstance()
       .set('trust proxy', config.trustProxyHops);
-  app.enableCsrfProtection({ trustedOrigins: config.trustedOrigins });
+  }
+  const appleWebEnabled = Boolean(app.get(appleConfig.KEY).web);
+  app.enableCsrfProtection({
+    trustedOrigins: withAppleOrigin(config.trustedOrigins, appleWebEnabled),
+  });
   await app.listen(config.port);
 }
 void bootstrap();

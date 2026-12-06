@@ -41,11 +41,22 @@ const environmentSchema = z
       .optional(),
   })
   .superRefine((env, context) => {
-    if (env.NODE_ENV === 'production' && !env.APP_URL) {
+    if (env.NODE_ENV !== 'production') {
+      return;
+    }
+    if (!env.APP_URL) {
       context.addIssue({
         code: 'custom',
         path: ['APP_URL'],
         message: 'is required in production',
+      });
+    }
+    if (!env.TOTP_ENCRYPTION_KEY) {
+      context.addIssue({
+        code: 'custom',
+        path: ['TOTP_ENCRYPTION_KEY'],
+        message:
+          'is required in production, otherwise two-factor authentication is silently off',
       });
     }
   });

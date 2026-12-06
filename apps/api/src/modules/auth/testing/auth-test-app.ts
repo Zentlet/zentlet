@@ -39,6 +39,16 @@ import { InMemoryUserRepository } from '../../users/infrastructure/in-memory-use
 import { SessionAuth } from '../presentation/http/session-auth.provider';
 import { AuthController } from '../presentation/http/auth.controller';
 import { EmailVerificationController } from '../presentation/http/email-verification.controller';
+import { AppleController } from '../presentation/http/apple.controller';
+import { SignInWithAppleUseCase } from '../application/use-cases/sign-in-with-apple/sign-in-with-apple.use-case';
+import { AppleIdentityVerifier } from '../domain/credentials/apple-identity-verifier';
+import { FakeAppleIdentityVerifier } from '../infrastructure/credentials/fake-apple-identity-verifier';
+import { AppleWebController } from '../presentation/http/apple-web.controller';
+import { AppleWebLoginService } from '../application/services/apple-web-login.service';
+import { AppleWebClient } from '../domain/apple/apple-web.client';
+import { AppleLoginStateRepository } from '../domain/apple/apple-login-state.repository';
+import { FakeAppleWebClient } from '../infrastructure/apple/fake-apple-web-client';
+import { InMemoryAppleLoginStateRepository } from '../infrastructure/apple/in-memory-apple-login-state.repository';
 import { MfaController } from '../presentation/http/mfa.controller';
 import { PasskeyController } from '../presentation/http/passkey.controller';
 import { MagicLinkController } from '../presentation/http/magic-link.controller';
@@ -139,6 +149,7 @@ function testOptions(
     google: configured,
     github: { clientId: undefined, clientSecret: undefined },
     totpEncryptionKey: TEST_TOTP_ENCRYPTION_KEY,
+    appleWebEnabled: true,
   });
   const providers = oauth
     ? { google: fake.config, 'google-signup': fake.config }
@@ -205,6 +216,8 @@ export async function buildAuthTestApp({
     execute: async (userId: string) => void privateLists.created.push(userId),
   };
   const rateLimiter = new CountingRateLimitService();
+  const appleIdentities = new FakeAppleIdentityVerifier();
+  const appleWebClient = new FakeAppleWebClient(appleIdentities);
 
   const moduleRef = await Test.createTestingModule({
     imports: [AuthenticationModule.forRoot(testOptions(oauth, fake))],
@@ -213,6 +226,8 @@ export async function buildAuthTestApp({
       EmailVerificationController,
       PasswordResetController,
       OidcController,
+      AppleController,
+      AppleWebController,
       MfaController,
       PasskeyController,
       MagicLinkController,
@@ -226,6 +241,14 @@ export async function buildAuthTestApp({
       OidcAccountLinker,
       ResolveOAuthAccountUseCase,
       SignInWithPasswordUseCase,
+      SignInWithAppleUseCase,
+      AppleWebLoginService,
+      { provide: AppleWebClient, useValue: appleWebClient },
+      {
+        provide: AppleLoginStateRepository,
+        useClass: InMemoryAppleLoginStateRepository,
+      },
+      { provide: AppleIdentityVerifier, useValue: appleIdentities },
       SignUpWithCredentialUseCase,
       DeleteAccountUseCase,
       DeleteUserUseCase,
@@ -267,6 +290,8 @@ export async function buildAuthTestApp({
     accountCleanup,
     legalConsents,
     privateLists,
+    appleIdentities,
+    appleWebClient,
   };
 }
 

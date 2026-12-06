@@ -4,6 +4,7 @@ import {
   type AuthenticationModuleOptions,
   type OidcProviderConfig,
 } from '@nestjs/authentication';
+import { withAppleOrigin } from './apple-trusted-origin';
 import { SIGN_UP_PROVIDER_SUFFIX } from './domain/credentials/oauth-provider';
 
 const PRODUCT_NAME = 'Zentlet';
@@ -18,6 +19,7 @@ type AuthenticationSettings = {
   appUrl: string;
   apiBaseUrl: string | undefined;
   totpEncryptionKey?: string | undefined;
+  appleWebEnabled?: boolean;
   google: Credentials;
   github: Credentials;
 };
@@ -67,7 +69,10 @@ export function buildAuthenticationOptions(
     session: {
       absoluteTtl: '30d',
       idleTtl: '7d',
-      trustedOrigins: settings.trustedOrigins,
+      trustedOrigins: withAppleOrigin(
+        settings.trustedOrigins,
+        settings.appleWebEnabled ?? false,
+      ),
     },
     ...(settings.totpEncryptionKey
       ? {

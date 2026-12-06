@@ -239,4 +239,28 @@ describe('SignInWithPasswordUseCase', () => {
       (await accountRepository.findCredentialByUserId(user.id))?.password,
     ).toBe(weakHash);
   });
+
+  it('does not overwrite a password that was changed while the hash was being upgraded', async () => {
+    const { signUp, accountRepository } = buildUseCases();
+    const { user } = await signUp.execute({
+      email: 'race@example.com',
+      password: 'correct-password',
+      name: 'Race User',
+      acceptedLegalVersion: LEGAL_VERSION,
+    });
+    const staleHash = (await accountRepository.findCredentialByUserId(user.id))
+      ?.password as string;
+    await accountRepository.setCredentialPassword(user.id, 'hash-from-a-reset');
+
+    const upgraded = await accountRepository.upgradeCredentialHash(
+      user.id,
+      staleHash,
+      'hash-from-the-upgrade',
+    );
+
+    expect(upgraded).toBe(false);
+    expect(
+      (await accountRepository.findCredentialByUserId(user.id))?.password,
+    ).toBe('hash-from-a-reset');
+  });
 });

@@ -8,8 +8,7 @@ import {
 } from '@nestjs/authentication';
 import type { Passkey } from '@repo/database';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-
-const RECORD_NOT_FOUND = 'P2025';
+import { isRecordNotFound } from '../prisma-record-not-found';
 
 function toPasskeyRecord(row: Passkey): PasskeyRecord {
   return {
@@ -64,7 +63,7 @@ export class PrismaPasskeyRepository implements PasskeyStore {
         expiresAt: row.expiresAt,
       };
     } catch (error) {
-      if ((error as { code?: string }).code === RECORD_NOT_FOUND) {
+      if (isRecordNotFound(error)) {
         return undefined;
       }
       throw error;

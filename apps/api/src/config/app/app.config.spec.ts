@@ -9,6 +9,7 @@ describe('app config', () => {
     delete process.env.PORT;
     delete process.env.API_BASE_URL;
     delete process.env.TRUST_PROXY_HOPS;
+    delete process.env.TOTP_ENCRYPTION_KEY;
     delete process.env.LOG_LEVEL;
     delete process.env.TRUSTED_ORIGINS;
     delete process.env.APP_URL;
@@ -25,6 +26,7 @@ describe('app config', () => {
   it('returns the value of NODE_ENV', () => {
     process.env.NODE_ENV = 'production';
     process.env.APP_URL = 'https://app.example.com';
+    process.env.TOTP_ENCRYPTION_KEY = 'x'.repeat(32);
     expect(getAppConfig().nodeEnv).toBe('production');
   });
 
@@ -112,6 +114,17 @@ describe('app config', () => {
 
   it('requires APP_URL in production', () => {
     process.env.NODE_ENV = 'production';
+    process.env.TOTP_ENCRYPTION_KEY = 'x'.repeat(32);
     expect(() => getAppConfig()).toThrow('APP_URL');
+  });
+
+  it('requires TOTP_ENCRYPTION_KEY in production so two-factor cannot be silently off', () => {
+    process.env.NODE_ENV = 'production';
+    process.env.APP_URL = 'https://app.example.com';
+    expect(() => getAppConfig()).toThrow('TOTP_ENCRYPTION_KEY');
+  });
+
+  it('does not require TOTP_ENCRYPTION_KEY outside production', () => {
+    expect(getAppConfig().totpEncryptionKey).toBeUndefined();
   });
 });

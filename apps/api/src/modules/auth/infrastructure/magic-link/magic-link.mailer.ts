@@ -5,6 +5,7 @@ import {
   type MagicLink,
   type MagicLinkAccount,
 } from '@nestjs/authentication';
+import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
 import { UserRepository } from '../../../users/domain/user.repository';
 import { magicLinkEmail } from '../auth-email/account-emails';
@@ -14,6 +15,7 @@ export class MagicLinkMailer extends MagicLinkHandler {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly emailService: EmailService,
+    private readonly logger: Logger,
     registry: AuthenticationRegistry,
   ) {
     super();
@@ -25,9 +27,11 @@ export class MagicLinkMailer extends MagicLinkHandler {
     if (!user?.emailVerified) {
       return;
     }
-    await this.emailService.send(
-      magicLinkEmail({ to: link.email, url: link.url, code: link.code }),
-    );
+    void this.emailService
+      .send(magicLinkEmail({ to: link.email, url: link.url, code: link.code }))
+      .catch((error: unknown) =>
+        this.logger.error({ err: error }, 'auth.magic_link_email_failed'),
+      );
   }
 
   async resolveUser(email: string): Promise<MagicLinkAccount | null> {

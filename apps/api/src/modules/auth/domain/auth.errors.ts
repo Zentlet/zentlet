@@ -60,3 +60,17 @@ export class SessionNotFreshError extends Error {
     this.name = 'SessionNotFreshError';
   }
 }
+
+export class InvalidAppleIdentityError extends Error {
+  constructor() {
+    super('The Apple identity token is not valid for this app');
+    this.name = 'InvalidAppleIdentityError';
+  }
+}
+
+export class AppleLoginStateInvalidError extends Error {
+  constructor() {
+    super('The Apple sign-in was not started by this browser or has expired');
+    this.name = 'AppleLoginStateInvalidError';
+  }
+}

@@ -5,8 +5,7 @@ import {
   type MagicLinkStore,
 } from '@nestjs/authentication';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-
-const RECORD_NOT_FOUND = 'P2025';
+import { isRecordNotFound } from '../prisma-record-not-found';
 
 @Injectable()
 export class PrismaMagicLinkRepository implements MagicLinkStore {
@@ -43,7 +42,7 @@ export class PrismaMagicLinkRepository implements MagicLinkStore {
         expiresAt: row.expiresAt,
       };
     } catch (error) {
-      if ((error as { code?: string }).code === RECORD_NOT_FOUND) {
+      if (isRecordNotFound(error)) {
         return undefined;
       }
       throw error;

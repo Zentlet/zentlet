@@ -59,4 +59,19 @@ describe('NodePasswordHasher cost upgrades', () => {
     expect(await hasher.verify(`${salt}:${key}`, 'password')).toBe(true);
     expect(hasher.needsRehash(`${salt}:${key}`)).toBe(false);
   });
+
+  it.each([
+    ['an enormous N', 'scrypt$1073741824$16$1$aa$bb'],
+    ['an N that is not a power of two', 'scrypt$1000$16$1$aa$bb'],
+    ['an enormous r', 'scrypt$16384$4096$1$aa$bb'],
+    ['an enormous p', 'scrypt$16384$16$1024$aa$bb'],
+  ])(
+    'refuses a stored hash with %s without deriving a key',
+    async (_name, hash) => {
+      const hasher = new NodePasswordHasher();
+
+      expect(await hasher.verify(hash, 'password')).toBe(false);
+      expect(hasher.needsRehash(hash)).toBe(false);
+    },
+  );
 });

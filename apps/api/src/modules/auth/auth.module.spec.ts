@@ -9,6 +9,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import appConfig from '../../config/app/app.config';
+import appleConfig from '../../config/apple/apple.config';
 import turnstileConfig from '../../config/turnstile/turnstile.config';
 import { RateLimitService } from '../../shared/infrastructure/rate-limit/rate-limit.service';
 import { EmailService } from '../../shared/infrastructure/email/email.service';
@@ -34,11 +35,16 @@ const none = { clientId: undefined, clientSecret: undefined };
       provide: RateLimitService,
       useValue: { hit: async () => ({ allowed: true, count: 0 }) },
     },
+    {
+      provide: appleConfig.KEY,
+      useValue: { bundleId: 'com.example.app', web: undefined },
+    },
     { provide: turnstileConfig.KEY, useValue: { secretKey: undefined } },
     { provide: appConfig.KEY, useValue: { appUrl: 'https://app.example.com' } },
   ],
   exports: [
     RateLimitService,
+    appleConfig.KEY,
     turnstileConfig.KEY,
     PrismaService,
     EmailService,
@@ -90,6 +96,14 @@ describe('AuthModule (production wiring)', () => {
     ['account deletion', 'delete', '/me'],
     ['oauth login', 'get', '/auth/oidc/google/login'],
     ['oauth callback', 'get', '/auth/oidc/google/callback'],
+    ['apple sign-in', 'post', '/auth/apple'],
+    ['two-factor verify', 'post', '/auth/mfa/verify'],
+    [
+      'passkey sign-in options',
+      'post',
+      '/auth/passkeys/authentication/options',
+    ],
+    ['magic link request', 'post', '/auth/magic-link'],
   ] as const)('exposes the %s route', async (_name, method, path) => {
     const response = await request(app.getHttpServer())[method](path);
 

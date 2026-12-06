@@ -3,6 +3,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
 import appConfig from './config/app/app.config';
+import appleConfig from './config/apple/apple.config';
 import githubConfig from './config/github/github.config';
 import googleConfig from './config/google/google.config';
 import { configurations } from './config/registry';
@@ -43,12 +44,24 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'api',
     }),
     AuthenticationModule.forRootAsync({
-      inject: [appConfig.KEY, googleConfig.KEY, githubConfig.KEY],
+      inject: [
+        appConfig.KEY,
+        googleConfig.KEY,
+        githubConfig.KEY,
+        appleConfig.KEY,
+      ],
       useFactory: (
         config: ConfigType<typeof appConfig>,
         google: ConfigType<typeof googleConfig>,
         github: ConfigType<typeof githubConfig>,
-      ) => buildAuthenticationOptions({ ...config, google, github }),
+        apple: ConfigType<typeof appleConfig>,
+      ) =>
+        buildAuthenticationOptions({
+          ...config,
+          google,
+          github,
+          appleWebEnabled: Boolean(apple.web),
+        }),
     }),
     LoggerModule,
     PrismaModule,

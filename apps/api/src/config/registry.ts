@@ -1,3 +1,4 @@
+import appleConfig from './apple/apple.config';
 import appConfig from './app/app.config';
 import databaseConfig from './database/database.config';
 import githubConfig from './github/github.config';
@@ -6,6 +7,7 @@ import turnstileConfig from './turnstile/turnstile.config';
 
 export const configRegistry = {
   app: appConfig,
+  apple: appleConfig,
   database: databaseConfig,
   google: googleConfig,
   github: githubConfig,

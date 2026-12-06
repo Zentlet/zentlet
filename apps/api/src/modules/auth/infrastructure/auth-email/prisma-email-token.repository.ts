@@ -7,9 +7,9 @@ import {
 } from '@nestjs/authentication';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import { keepVerificationBounded } from './verification-sweep';
+import { isRecordNotFound } from '../prisma-record-not-found';
 
 const IDENTIFIER_PREFIX = 'auth-token';
-const RECORD_NOT_FOUND = 'P2025';
 
 type StoredValue = { email: string; fingerprint?: string };
 
@@ -79,7 +79,7 @@ export class PrismaEmailTokenRepository implements EmailTokenStore {
         expiresAt: row.expiresAt,
       };
     } catch (error) {
-      if ((error as { code?: string }).code === RECORD_NOT_FOUND) {
+      if (isRecordNotFound(error)) {
         return undefined;
       }
       throw error;

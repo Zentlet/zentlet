@@ -7,6 +7,11 @@ export abstract class AccountRepository {
   ): Promise<Account | null>;
   abstract findCredentialByUserId(userId: string): Promise<Account | null>;
   abstract create(account: Account): Promise<Account>;
+  abstract upgradeCredentialHash(
+    userId: string,
+    currentHash: string,
+    upgradedHash: string,
+  ): Promise<boolean>;
   abstract setCredentialPassword(
     userId: string,
     passwordHash: string,

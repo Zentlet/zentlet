@@ -6,9 +6,9 @@ import {
 } from '@nestjs/authentication';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import { keepVerificationBounded } from '../auth-email/verification-sweep';
+import { isRecordNotFound } from '../prisma-record-not-found';
 
 const IDENTIFIER_PREFIX = 'auth-oidc:';
-const RECORD_NOT_FOUND = 'P2025';
 
 type StoredValue = Pick<
   OidcTransaction,
@@ -66,7 +66,7 @@ export class PrismaOidcStateRepository implements OidcStateStore {
         expiresAt: row.expiresAt,
       };
     } catch (error) {
-      if ((error as { code?: string }).code === RECORD_NOT_FOUND) {
+      if (isRecordNotFound(error)) {
         return undefined;
       }
       throw error;

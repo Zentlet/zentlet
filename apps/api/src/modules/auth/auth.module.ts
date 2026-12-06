@@ -12,6 +12,16 @@ import { PrismaOidcStateRepository } from './infrastructure/oidc/prisma-oidc-sta
 import { ResolveOAuthAccountUseCase } from './application/use-cases/resolve-oauth-account/resolve-oauth-account.use-case';
 import { AuthController } from './presentation/http/auth.controller';
 import { OidcController } from './presentation/http/oidc.controller';
+import { AppleWebController } from './presentation/http/apple-web.controller';
+import { AppleWebLoginService } from './application/services/apple-web-login.service';
+import { AppleWebClient } from './domain/apple/apple-web.client';
+import { AppleLoginStateRepository } from './domain/apple/apple-login-state.repository';
+import { HttpAppleWebClient } from './infrastructure/apple/http-apple-web.client';
+import { PrismaAppleLoginStateRepository } from './infrastructure/apple/prisma-apple-login-state.repository';
+import { AppleController } from './presentation/http/apple.controller';
+import { SignInWithAppleUseCase } from './application/use-cases/sign-in-with-apple/sign-in-with-apple.use-case';
+import { AppleIdentityVerifier } from './domain/credentials/apple-identity-verifier';
+import { JoseAppleIdentityVerifier } from './infrastructure/credentials/jose-apple-identity-verifier';
 import { MfaController } from './presentation/http/mfa.controller';
 import { PasskeyController } from './presentation/http/passkey.controller';
 import { MagicLinkController } from './presentation/http/magic-link.controller';
@@ -42,6 +52,8 @@ import { PrismaAccountRepository } from './infrastructure/account/prisma-account
     EmailVerificationController,
     PasswordResetController,
     OidcController,
+    AppleController,
+    AppleWebController,
     MfaController,
     PasskeyController,
     MagicLinkController,
@@ -63,6 +75,14 @@ import { PrismaAccountRepository } from './infrastructure/account/prisma-account
     PasswordResetMailer,
     SignUpWithCredentialUseCase,
     SignInWithPasswordUseCase,
+    SignInWithAppleUseCase,
+    AppleWebLoginService,
+    { provide: AppleWebClient, useClass: HttpAppleWebClient },
+    {
+      provide: AppleLoginStateRepository,
+      useClass: PrismaAppleLoginStateRepository,
+    },
+    { provide: AppleIdentityVerifier, useClass: JoseAppleIdentityVerifier },
     DeleteAccountUseCase,
     NewUserOnboardingService,
     { provide: LegalConsentRepository, useClass: PrismaLegalConsentRepository },

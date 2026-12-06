@@ -17,6 +17,9 @@ interface ParsedHash {
 const CURRENT_COST: ScryptCost = { N: 16384, r: 16, p: 1 };
 const LEGACY_COST: ScryptCost = { N: 16384, r: 16, p: 1 };
 const KEY_LENGTH = 64;
+const MAX_COST = { N: 2 ** 17, r: 16, p: 4 };
+const MAX_SALT_LENGTH = 128;
+const MAX_KEY_HEX_LENGTH = 256;
 const SALT_BYTES = 16;
 const VERSIONED_PREFIX = 'scrypt';
 const VERSIONED_PART_COUNT = 6;
@@ -57,10 +60,23 @@ function parseVersionedHash(parts: string[]): ParsedHash | null {
   }
   const [, N, r, p, salt, keyHex] = parts;
   const cost = { N: Number(N), r: Number(r), p: Number(p) };
-  const isValidCost = Object.values(cost).every(
-    (value) => Number.isInteger(value) && value > 0,
-  );
-  if (!isValidCost || !salt || !keyHex) {
+  const isPowerOfTwo = Number.isInteger(Math.log2(cost.N));
+  const isWithinBounds =
+    cost.N > 1 &&
+    isPowerOfTwo &&
+    cost.N <= MAX_COST.N &&
+    Number.isInteger(cost.r) &&
+    cost.r > 0 &&
+    cost.r <= MAX_COST.r &&
+    Number.isInteger(cost.p) &&
+    cost.p > 0 &&
+    cost.p <= MAX_COST.p;
+  const isWithinLengths =
+    Boolean(salt) &&
+    Boolean(keyHex) &&
+    salt.length <= MAX_SALT_LENGTH &&
+    keyHex.length <= MAX_KEY_HEX_LENGTH;
+  if (!isWithinBounds || !isWithinLengths) {
     return null;
   }
   return { cost, salt, key: Buffer.from(keyHex, 'hex') };

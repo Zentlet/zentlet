@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { CREDENTIAL_PROVIDER_ID, type Account } from '../../domain/account/account';
+import {
+  CREDENTIAL_PROVIDER_ID,
+  type Account,
+} from '../../domain/account/account';
 import { AccountRepository } from '../../domain/account/account.repository';
 
 @Injectable()
@@ -22,7 +25,8 @@ export class InMemoryAccountRepository extends AccountRepository {
     return (
       this.accounts.find(
         (account) =>
-          account.userId === userId && account.providerId === CREDENTIAL_PROVIDER_ID,
+          account.userId === userId &&
+          account.providerId === CREDENTIAL_PROVIDER_ID,
       ) ?? null
     );
   }
@@ -32,13 +36,36 @@ export class InMemoryAccountRepository extends AccountRepository {
     return account;
   }
 
+  async upgradeCredentialHash(
+    userId: string,
+    currentHash: string,
+    upgradedHash: string,
+  ): Promise<boolean> {
+    const index = this.accounts.findIndex(
+      (account) =>
+        account.userId === userId &&
+        account.providerId === CREDENTIAL_PROVIDER_ID &&
+        account.password === currentHash,
+    );
+    if (index === -1) {
+      return false;
+    }
+    this.accounts[index] = {
+      ...this.accounts[index],
+      password: upgradedHash,
+      updatedAt: new Date(),
+    };
+    return true;
+  }
+
   async setCredentialPassword(
     userId: string,
     passwordHash: string,
   ): Promise<void> {
     const index = this.accounts.findIndex(
       (account) =>
-        account.userId === userId && account.providerId === CREDENTIAL_PROVIDER_ID,
+        account.userId === userId &&
+        account.providerId === CREDENTIAL_PROVIDER_ID,
     );
     const now = new Date();
     if (index === -1) {
