@@ -29,6 +29,9 @@ export class UpdateTransactionListMemberRoleUseCase {
       throw new TransactionListForbiddenError(input.listId);
     }
 
-    await this.transactionListMemberRepository.updateRole(input.listId, input.memberId, input.role);
+    const result = await this.transactionListMemberRepository.updateRole(input.listId, input.userId, input.memberId, input.role);
+    if (result === 'not_owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
   }
 }

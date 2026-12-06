@@ -83,16 +83,19 @@ describe('RecordPaymentUseCase', () => {
     });
     if (pending === 'live_exists') throw new Error('unexpected live_exists');
     await subscriptionRepository.attachCheckout(pending.id, 'pre-1', 'https://mp/checkout');
-    await billingPaymentRepository.upsert({
-      subscriptionId: pending.id,
-      provider: 'mercadopago',
-      externalId: 'pay-1',
-      providerPaymentId: '99',
-      status: 'refunded',
-      amount: 1490,
-      currency: 'PEN',
-      paidAt: new Date(),
-    });
+    await billingPaymentRepository.upsertIfStatusUnchanged(
+      {
+        subscriptionId: pending.id,
+        provider: 'mercadopago',
+        externalId: 'pay-1',
+        providerPaymentId: '99',
+        status: 'refunded',
+        amount: 1490,
+        currency: 'PEN',
+        paidAt: new Date(),
+      },
+      null,
+    );
     provider.getSubscription.mockResolvedValue({ externalId: 'pre-1', reference: pending.id, status: 'active', currentPeriodEnd: null });
 
     await useCase.execute('mercadopago', {
@@ -104,6 +107,44 @@ describe('RecordPaymentUseCase', () => {
       currency: 'PEN',
       paidAt: new Date(),
     });
+
+    expect(await billingPaymentRepository.findStatus('mercadopago', 'pay-1')).toBe('refunded');
+  });
+
+  it('never loses a refund to a concurrently-processed stale approved webhook for the same payment', async () => {
+    const pending = await subscriptionRepository.createPending({
+      userId: 'user-1',
+      planKey: 'pro',
+      amount: 1490,
+      currency: 'PEN',
+      interval: 'month',
+      provider: 'mercadopago',
+      trialEndsAt: null,
+    });
+    if (pending === 'live_exists') throw new Error('unexpected live_exists');
+    await subscriptionRepository.attachCheckout(pending.id, 'pre-1', 'https://mp/checkout');
+    provider.getSubscription.mockResolvedValue({ externalId: 'pre-1', reference: pending.id, status: 'active', currentPeriodEnd: null });
+
+    await Promise.all([
+      useCase.execute('mercadopago', {
+        externalId: 'pay-1',
+        subscriptionExternalId: 'pre-1',
+        providerPaymentId: '99',
+        status: 'refunded',
+        amount: 1490,
+        currency: 'PEN',
+        paidAt: new Date(),
+      }),
+      useCase.execute('mercadopago', {
+        externalId: 'pay-1',
+        subscriptionExternalId: 'pre-1',
+        providerPaymentId: '99',
+        status: 'approved',
+        amount: 1490,
+        currency: 'PEN',
+        paidAt: new Date(),
+      }),
+    ]);
 
     expect(await billingPaymentRepository.findStatus('mercadopago', 'pay-1')).toBe('refunded');
   });

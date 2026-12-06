@@ -8,7 +8,7 @@ export abstract class BillingPaymentRepository {
 
   abstract findWithSubscription(id: string): Promise<PaymentWithSubscription | null>;
 
-  abstract upsert(payment: PaymentRecord): Promise<void>;
+  abstract upsertIfStatusUnchanged(payment: PaymentRecord, expectedStatus: PaymentStatus | null): Promise<'applied' | 'conflict'>;
 
   abstract recordRefund(id: string, refund: Refund): Promise<'recorded' | 'conflict'>;
 }

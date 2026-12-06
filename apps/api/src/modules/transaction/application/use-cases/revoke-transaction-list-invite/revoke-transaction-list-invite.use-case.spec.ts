@@ -72,4 +72,19 @@ describe('RevokeTransactionListInviteUseCase', () => {
       useCase.execute({ userId: OWNER_ID, listId: LIST_ID, inviteId: invite.id }),
     ).rejects.toThrow(TransactionListInviteInvalidError);
   });
+
+  it('rejects the write when ownership moved away between the read and the write (stale authority)', async () => {
+    const { useCase, transactionListInviteRepository, transactionListMemberRepository } = makeUseCase();
+    const invite = await seedActiveInvite(transactionListInviteRepository);
+    await transactionListMemberRepository.create(LIST_ID, 'editor-1', 'editor');
+    const realRevokeAsOwner = transactionListInviteRepository.revokeAsOwner.bind(transactionListInviteRepository);
+    transactionListInviteRepository.revokeAsOwner = async (...args) => {
+      await transactionListMemberRepository.transferOwnership(LIST_ID, OWNER_ID, 'editor-1');
+      return realRevokeAsOwner(...args);
+    };
+
+    await expect(
+      useCase.execute({ userId: OWNER_ID, listId: LIST_ID, inviteId: invite.id }),
+    ).rejects.toThrow(TransactionListForbiddenError);
+  });
 });

@@ -38,12 +38,36 @@ export class PrismaTransactionListMemberRepository extends TransactionListMember
     await this.prisma.transactionListMember.create({ data: { listId, userId, role } });
   }
 
-  async updateRole(listId: string, userId: string, role: TransactionListRole): Promise<void> {
-    await this.prisma.transactionListMember.update({ where: { listId_userId: { listId, userId } }, data: { role } });
+  async updateRole(listId: string, actingOwnerId: string, memberId: string, role: TransactionListRole): Promise<'updated' | 'not_owner'> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.transactionList.updateMany({
+        where: { id: listId, ownerId: actingOwnerId },
+        data: { ownerId: actingOwnerId },
+      });
+      if (count === 0) {
+        return 'not_owner';
+      }
+      await tx.transactionListMember.update({ where: { listId_userId: { listId, userId: memberId } }, data: { role } });
+      return 'updated';
+    });
   }
 
   async remove(listId: string, userId: string): Promise<void> {
     await this.prisma.transactionListMember.deleteMany({ where: { listId, userId } });
+  }
+
+  async removeAsOwner(listId: string, actingOwnerId: string, memberId: string): Promise<'removed' | 'not_owner'> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.transactionList.updateMany({
+        where: { id: listId, ownerId: actingOwnerId },
+        data: { ownerId: actingOwnerId },
+      });
+      if (count === 0) {
+        return 'not_owner';
+      }
+      await tx.transactionListMember.deleteMany({ where: { listId, userId: memberId } });
+      return 'removed';
+    });
   }
 
   async transferOwnership(listId: string, fromUserId: string, toUserId: string): Promise<'transferred' | 'not_current_owner'> {

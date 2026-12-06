@@ -25,20 +25,25 @@ export class RemoveTransactionListMemberUseCase {
       if (membership.role === 'owner') {
         throw new TransactionListOwnerCannotLeaveError(input.listId);
       }
-    } else {
-      if (membership.role !== 'owner') {
-        throw new TransactionListForbiddenError(input.listId);
-      }
-
-      const target = await this.transactionListMemberRepository.find(input.listId, input.memberId);
-      if (!target) {
-        throw new TransactionListMembershipNotFoundError(input.listId, input.memberId);
-      }
-      if (target.role === 'owner') {
-        throw new TransactionListForbiddenError(input.listId);
-      }
+      await this.transactionListMemberRepository.remove(input.listId, input.memberId);
+      return;
     }
 
-    await this.transactionListMemberRepository.remove(input.listId, input.memberId);
+    if (membership.role !== 'owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
+
+    const target = await this.transactionListMemberRepository.find(input.listId, input.memberId);
+    if (!target) {
+      throw new TransactionListMembershipNotFoundError(input.listId, input.memberId);
+    }
+    if (target.role === 'owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
+
+    const result = await this.transactionListMemberRepository.removeAsOwner(input.listId, input.userId, input.memberId);
+    if (result === 'not_owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
   }
 }

@@ -68,4 +68,17 @@ describe('UpdateTransactionListMemberRoleUseCase', () => {
       useCase.execute({ userId: OWNER_ID, listId: LIST_ID, memberId: 'missing', role: 'editor' }),
     ).rejects.toThrow(TransactionListMembershipNotFoundError);
   });
+
+  it('rejects the write when ownership moved away between the read and the write (stale authority)', async () => {
+    const { useCase, transactionListMemberRepository } = makeUseCase();
+    const realUpdateRole = transactionListMemberRepository.updateRole.bind(transactionListMemberRepository);
+    transactionListMemberRepository.updateRole = async (...args) => {
+      await transactionListMemberRepository.transferOwnership(LIST_ID, OWNER_ID, 'editor-1');
+      return realUpdateRole(...args);
+    };
+
+    await expect(
+      useCase.execute({ userId: OWNER_ID, listId: LIST_ID, memberId: 'viewer-1', role: 'editor' }),
+    ).rejects.toThrow(TransactionListForbiddenError);
+  });
 });

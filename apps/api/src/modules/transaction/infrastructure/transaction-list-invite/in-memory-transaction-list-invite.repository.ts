@@ -65,6 +65,14 @@ export class InMemoryTransactionListInviteRepository extends TransactionListInvi
     return 'revoked';
   }
 
+  async revokeAsOwner(listId: string, actingOwnerId: string, inviteId: string, now: Date): Promise<'revoked' | 'not_revocable' | 'not_owner'> {
+    const owner = await this.memberRepository.find(listId, actingOwnerId);
+    if (!owner || owner.role !== 'owner') {
+      return 'not_owner';
+    }
+    return this.revoke(listId, inviteId, now);
+  }
+
   async accept(inviteId: string, userId: string, now: Date): Promise<'accepted' | 'not_usable'> {
     const row = this.invites.get(inviteId);
     if (!row || !isInviteUsable(row, now)) {

@@ -42,13 +42,30 @@ export class InMemoryBillingPaymentRepository extends BillingPaymentRepository {
     return { ...payment, subscription };
   }
 
-  async upsert(payment: PaymentRecord): Promise<void> {
+  async upsertIfStatusUnchanged(payment: PaymentRecord, expectedStatus: PaymentStatus | null): Promise<'applied' | 'conflict'> {
     const existing = this.findByProviderId(payment.provider, payment.externalId);
-    const now = new Date();
-    const updated: BillingPayment = existing
-      ? { ...existing, status: payment.status, providerPaymentId: payment.providerPaymentId, paidAt: payment.paidAt, updatedAt: now }
-      : { ...payment, id: crypto.randomUUID(), refundedAmount: 0, createdAt: now, updatedAt: now };
-    this.payments.set(updated.id, updated);
+
+    if (expectedStatus === null) {
+      if (existing) {
+        return 'conflict';
+      }
+      const now = new Date();
+      const created: BillingPayment = { ...payment, id: crypto.randomUUID(), refundedAmount: 0, createdAt: now, updatedAt: now };
+      this.payments.set(created.id, created);
+      return 'applied';
+    }
+
+    if (!existing || existing.status !== expectedStatus) {
+      return 'conflict';
+    }
+    this.payments.set(existing.id, {
+      ...existing,
+      status: payment.status,
+      providerPaymentId: payment.providerPaymentId,
+      paidAt: payment.paidAt,
+      updatedAt: new Date(),
+    });
+    return 'applied';
   }
 
   async recordRefund(id: string, { previousRefundedAmount, refundedAmount, status }: Refund): Promise<'recorded' | 'conflict'> {

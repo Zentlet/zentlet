@@ -61,6 +61,24 @@ export class PrismaTransactionListInviteRepository extends TransactionListInvite
     return 'revoked';
   }
 
+  async revokeAsOwner(listId: string, actingOwnerId: string, inviteId: string, now: Date): Promise<'revoked' | 'not_revocable' | 'not_owner'> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count: ownerCount } = await tx.transactionList.updateMany({
+        where: { id: listId, ownerId: actingOwnerId },
+        data: { ownerId: actingOwnerId },
+      });
+      if (ownerCount === 0) {
+        return 'not_owner';
+      }
+
+      const { count } = await tx.transactionListInvite.updateMany({
+        where: { id: inviteId, listId, acceptedAt: null, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      return count === 0 ? 'not_revocable' : 'revoked';
+    });
+  }
+
   async accept(inviteId: string, userId: string, now: Date): Promise<'accepted' | 'not_usable'> {
     return this.prisma.$transaction(async (tx) => {
       const invite = await tx.transactionListInvite.findUnique({ where: { id: inviteId } });

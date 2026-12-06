@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
+import { isUniqueViolation } from '../../../../shared/infrastructure/prisma/db-errors';
 import { BillingPaymentRepository } from '../../domain/billing-payment/billing-payment.repository';
 import type { PaymentRecord, Refund } from '../../domain/billing-payment/billing-payment';
+import type { PaymentStatus } from '../../domain/billing.types';
 import { toPaymentStatus, toPaymentWithSubscription } from './prisma-billing.mapper';
 
 const byProviderId = (provider: string, externalId: string) => ({ provider_externalId: { provider, externalId } });
@@ -38,16 +40,28 @@ export class PrismaBillingPaymentRepository extends BillingPaymentRepository {
     return row ? toPaymentWithSubscription(row) : null;
   }
 
-  async upsert(payment: PaymentRecord): Promise<void> {
-    await this.prisma.billingPayment.upsert({
-      where: byProviderId(payment.provider, payment.externalId),
-      create: payment,
-      update: {
+  async upsertIfStatusUnchanged(payment: PaymentRecord, expectedStatus: PaymentStatus | null): Promise<'applied' | 'conflict'> {
+    if (expectedStatus === null) {
+      try {
+        await this.prisma.billingPayment.create({ data: payment });
+        return 'applied';
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          return 'conflict';
+        }
+        throw error;
+      }
+    }
+
+    const { count } = await this.prisma.billingPayment.updateMany({
+      where: { ...byProviderId(payment.provider, payment.externalId), status: expectedStatus },
+      data: {
         status: payment.status,
         providerPaymentId: payment.providerPaymentId,
         paidAt: payment.paidAt,
       },
     });
+    return count > 0 ? 'applied' : 'conflict';
   }
 
   async recordRefund(id: string, { previousRefundedAmount, refundedAmount, status }: Refund): Promise<'recorded' | 'conflict'> {

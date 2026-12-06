@@ -22,11 +22,16 @@ export class InMemoryTransactionListMemberRepository extends TransactionListMemb
     this.members.push({ listId, userId, role, joinedAt: new Date() });
   }
 
-  async updateRole(listId: string, userId: string, role: TransactionListRole): Promise<void> {
-    const member = await this.find(listId, userId);
+  async updateRole(listId: string, actingOwnerId: string, memberId: string, role: TransactionListRole): Promise<'updated' | 'not_owner'> {
+    const owner = await this.find(listId, actingOwnerId);
+    if (!owner || owner.role !== 'owner') {
+      return 'not_owner';
+    }
+    const member = await this.find(listId, memberId);
     if (member) {
       member.role = role;
     }
+    return 'updated';
   }
 
   async remove(listId: string, userId: string): Promise<void> {
@@ -34,6 +39,15 @@ export class InMemoryTransactionListMemberRepository extends TransactionListMemb
     if (index !== -1) {
       this.members.splice(index, 1);
     }
+  }
+
+  async removeAsOwner(listId: string, actingOwnerId: string, memberId: string): Promise<'removed' | 'not_owner'> {
+    const owner = await this.find(listId, actingOwnerId);
+    if (!owner || owner.role !== 'owner') {
+      return 'not_owner';
+    }
+    await this.remove(listId, memberId);
+    return 'removed';
   }
 
   async transferOwnership(listId: string, fromUserId: string, toUserId: string): Promise<'transferred' | 'not_current_owner'> {

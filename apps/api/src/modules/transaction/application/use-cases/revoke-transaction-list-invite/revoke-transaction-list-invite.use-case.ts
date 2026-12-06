@@ -25,7 +25,10 @@ export class RevokeTransactionListInviteUseCase {
       throw new TransactionListForbiddenError(input.listId);
     }
 
-    const revoked = await this.transactionListInviteRepository.revoke(input.listId, input.inviteId, now);
+    const revoked = await this.transactionListInviteRepository.revokeAsOwner(input.listId, input.userId, input.inviteId, now);
+    if (revoked === 'not_owner') {
+      throw new TransactionListForbiddenError(input.listId);
+    }
     if (revoked === 'not_revocable') {
       throw new TransactionListInviteInvalidError();
     }

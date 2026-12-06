@@ -43,17 +43,7 @@ export class RecordPaymentUseCase {
       return null;
     }
 
-    const currentStatus = await this.billingPaymentRepository.findStatus(providerName, snapshot.externalId);
-    await this.billingPaymentRepository.upsert({
-      subscriptionId: subscription.id,
-      provider: providerName,
-      externalId: snapshot.externalId,
-      providerPaymentId: snapshot.providerPaymentId,
-      status: resolvePaymentStatus(currentStatus, snapshot.status),
-      amount: snapshot.amount,
-      currency: snapshot.currency,
-      paidAt: snapshot.paidAt,
-    });
+    await this.recordWithOneOptimisticRetry(subscription.id, providerName, snapshot);
 
     if (subscription.externalId) {
       const provider = this.billingProviderRegistry.get(providerName);
@@ -62,5 +52,35 @@ export class RecordPaymentUseCase {
     }
 
     return subscription;
+  }
+
+  private async recordWithOneOptimisticRetry(
+    subscriptionId: string,
+    providerName: string,
+    snapshot: PaymentSnapshot,
+  ): Promise<void> {
+    const attempt = async (): Promise<'applied' | 'conflict'> => {
+      const currentStatus = await this.billingPaymentRepository.findStatus(providerName, snapshot.externalId);
+      return this.billingPaymentRepository.upsertIfStatusUnchanged(
+        {
+          subscriptionId,
+          provider: providerName,
+          externalId: snapshot.externalId,
+          providerPaymentId: snapshot.providerPaymentId,
+          status: resolvePaymentStatus(currentStatus, snapshot.status),
+          amount: snapshot.amount,
+          currency: snapshot.currency,
+          paidAt: snapshot.paidAt,
+        },
+        currentStatus,
+      );
+    };
+
+    if ((await attempt()) === 'applied') {
+      return;
+    }
+    if ((await attempt()) === 'conflict') {
+      throw new Error(`Payment ${providerName}:${snapshot.externalId} kept conflicting after one retry`);
+    }
   }
 }
