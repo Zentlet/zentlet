@@ -6,7 +6,7 @@ import {
 } from '@nestjs/authentication';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import { keepVerificationBounded } from '../auth-email/verification-sweep';
-import { isRecordNotFound } from '../prisma-record-not-found';
+import { deleteToConsume } from '../prisma-record-not-found';
 
 const IDENTIFIER_PREFIX = 'auth-oidc:';
 
@@ -49,8 +49,8 @@ export class PrismaOidcStateRepository implements OidcStateStore {
     });
   }
 
-  async consumeOidcState(state: string): Promise<OidcTransaction | undefined> {
-    try {
+  consumeOidcState(state: string): Promise<OidcTransaction | undefined> {
+    return deleteToConsume(async () => {
       const row = await this.prisma.verification.delete({
         where: { id: state, identifier: { startsWith: IDENTIFIER_PREFIX } },
       });
@@ -65,11 +65,6 @@ export class PrismaOidcStateRepository implements OidcStateStore {
         createdAt: row.createdAt,
         expiresAt: row.expiresAt,
       };
-    } catch (error) {
-      if (isRecordNotFound(error)) {
-        return undefined;
-      }
-      throw error;
-    }
+    });
   }
 }

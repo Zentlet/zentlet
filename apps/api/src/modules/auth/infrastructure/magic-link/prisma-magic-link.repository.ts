@@ -5,7 +5,7 @@ import {
   type MagicLinkStore,
 } from '@nestjs/authentication';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import { isRecordNotFound } from '../prisma-record-not-found';
+import { deleteToConsume } from '../prisma-record-not-found';
 
 @Injectable()
 export class PrismaMagicLinkRepository implements MagicLinkStore {
@@ -31,8 +31,8 @@ export class PrismaMagicLinkRepository implements MagicLinkStore {
     });
   }
 
-  async consumeMagicLink(id: string): Promise<MagicLinkRecord | undefined> {
-    try {
+  consumeMagicLink(id: string): Promise<MagicLinkRecord | undefined> {
+    return deleteToConsume(async () => {
       const row = await this.prisma.magicLink.delete({ where: { id } });
       return {
         id: row.id,
@@ -41,11 +41,6 @@ export class PrismaMagicLinkRepository implements MagicLinkStore {
         createdAt: row.createdAt,
         expiresAt: row.expiresAt,
       };
-    } catch (error) {
-      if (isRecordNotFound(error)) {
-        return undefined;
-      }
-      throw error;
-    }
+    });
   }
 }

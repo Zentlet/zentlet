@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
-import { FakeLogger } from '../../../infrastructure/fake-logger';
+import { FakeLogger } from '../../../../../shared/infrastructure/logger/fake-logger';
 import { InMemoryFeatureRepository } from '../../../infrastructure/feature/in-memory-feature.repository';
 import type { Feature } from '../../../domain/feature/feature';
 import { SetFeatureFlagUseCase } from './set-feature-flag.use-case';

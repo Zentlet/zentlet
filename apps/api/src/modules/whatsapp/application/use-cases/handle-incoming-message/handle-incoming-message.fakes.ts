@@ -2,16 +2,9 @@ import type { ZodTypeAny, z } from 'zod';
 
 import { AiService } from '../../../../../shared/infrastructure/ai/ai.service';
 import { ObjectGenerator, type GenerateObjectRequest, type GenerateObjectResult } from '../../../../../shared/infrastructure/ai/object-generator';
-import { Logger, type LogContext } from '../../../../../shared/infrastructure/logger/logger';
+import { FakeLogger } from '../../../../../shared/infrastructure/logger/fake-logger';
 import { WhatsappLedger, type RecordableMovement, type WhatsappCategory } from '../../../domain/whatsapp-ledger/whatsapp-ledger';
 import { WhatsappMessenger } from '../../../domain/whatsapp-messenger';
-
-export class FakeLogger extends Logger {
-  debug(_context: LogContext, _message: string): void {}
-  info(_context: LogContext, _message: string): void {}
-  warn(_context: LogContext, _message: string): void {}
-  error(_context: LogContext, _message: string): void {}
-}
 
 export class FakeObjectGenerator extends ObjectGenerator {
   readonly model = 'fake-model';

@@ -1,5 +1,6 @@
 import { registerAs } from '@nestjs/config';
 import { z } from 'zod';
+import { allOrNoneSet } from '../all-or-none';
 import { validateConfig } from '../validate-config';
 import type { AppleConfig } from './apple-config.type';
 
@@ -20,18 +21,10 @@ const environmentSchema = z
     APPLE_KEY_ID: optionalText,
     APPLE_PRIVATE_KEY: optionalText,
   })
-  .refine(
-    (env) => {
-      const configured = WEB_VARIABLES.filter((name) => Boolean(env[name]));
-      return (
-        configured.length === 0 || configured.length === WEB_VARIABLES.length
-      );
-    },
-    {
-      message: `${WEB_VARIABLES.join(', ')} must be set together`,
-      path: ['APPLE_SERVICE_ID'],
-    },
-  );
+  .refine(allOrNoneSet(WEB_VARIABLES), {
+    message: `${WEB_VARIABLES.join(', ')} must be set together`,
+    path: ['APPLE_SERVICE_ID'],
+  });
 
 export function getAppleConfig(): AppleConfig {
   const env = validateConfig(process.env, environmentSchema);

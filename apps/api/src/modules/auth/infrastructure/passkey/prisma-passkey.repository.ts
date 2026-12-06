@@ -8,7 +8,7 @@ import {
 } from '@nestjs/authentication';
 import type { Passkey } from '@repo/database';
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import { isRecordNotFound } from '../prisma-record-not-found';
+import { deleteToConsume } from '../prisma-record-not-found';
 
 function toPasskeyRecord(row: Passkey): PasskeyRecord {
   return {
@@ -49,10 +49,10 @@ export class PrismaPasskeyRepository implements PasskeyStore {
     });
   }
 
-  async consumePasskeyChallenge(
+  consumePasskeyChallenge(
     id: string,
   ): Promise<PasskeyChallengeRecord | undefined> {
-    try {
+    return deleteToConsume(async () => {
       const row = await this.prisma.passkeyChallenge.delete({ where: { id } });
       return {
         id: row.id,
@@ -62,12 +62,7 @@ export class PrismaPasskeyRepository implements PasskeyStore {
         createdAt: row.createdAt,
         expiresAt: row.expiresAt,
       };
-    } catch (error) {
-      if (isRecordNotFound(error)) {
-        return undefined;
-      }
-      throw error;
-    }
+    });
   }
 
   async savePasskey(record: PasskeyRecord): Promise<void> {

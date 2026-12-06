@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_ATTEMPTS } from '../../rules/notification-retry.rules';
-import { FakeLogger } from '../../../infrastructure/fake-logger';
+import { FakeLogger } from '../../../../../shared/infrastructure/logger/fake-logger';
 import { FakeNotificationChannel } from '../../../infrastructure/notification-channel/fake-notification-channel';
 import { FakeNotificationChannelRegistry } from '../../../infrastructure/notification-channel/fake-notification-channel-registry';
 import { InMemoryNotificationDeliveryRepository } from '../../../infrastructure/notification-delivery/in-memory-notification-delivery.repository';

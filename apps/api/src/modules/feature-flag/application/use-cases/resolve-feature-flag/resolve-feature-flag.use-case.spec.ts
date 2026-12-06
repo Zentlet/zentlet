@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
 import { FakeKeyValueStore } from '../../../infrastructure/fake-key-value-store';
-import { FakeLogger } from '../../../infrastructure/fake-logger';
+import { FakeLogger } from '../../../../../shared/infrastructure/logger/fake-logger';
 import { InMemoryFeatureRepository } from '../../../infrastructure/feature/in-memory-feature.repository';
 import { InMemoryUserFeatureRepository } from '../../../infrastructure/user-feature/in-memory-user-feature.repository';
 import type { Feature } from '../../../domain/feature/feature';

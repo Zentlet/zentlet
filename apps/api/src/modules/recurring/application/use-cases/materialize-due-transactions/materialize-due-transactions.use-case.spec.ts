@@ -1,19 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { LogContext } from '../../../../../shared/infrastructure/logger/logger';
-import { Logger } from '../../../../../shared/infrastructure/logger/logger';
+import { FakeLogger } from '../../../../../shared/infrastructure/logger/fake-logger';
 import type { RecurringTransaction } from '../../../domain/recurring-transaction/recurring-transaction';
 import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
 import { MaterializeDueTransactionsUseCase } from './materialize-due-transactions.use-case';
 
 const USER_ID = 'user-1';
 const LIST_ID = 'list-1';
-
-class FakeLogger extends Logger {
-  debug(_context: LogContext, _message: string): void {}
-  info(_context: LogContext, _message: string): void {}
-  warn(_context: LogContext, _message: string): void {}
-  error(_context: LogContext, _message: string): void {}
-}
 
 function template(overrides: Partial<RecurringTransaction> = {}): RecurringTransaction {
   const now = new Date();

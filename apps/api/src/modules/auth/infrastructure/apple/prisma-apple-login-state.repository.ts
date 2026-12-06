@@ -5,7 +5,7 @@ import {
   type AppleLoginState,
 } from '../../domain/apple/apple-login-state.repository';
 import { keepVerificationBounded } from '../auth-email/verification-sweep';
-import { isRecordNotFound } from '../prisma-record-not-found';
+import { deleteToConsume } from '../prisma-record-not-found';
 
 const IDENTIFIER = 'auth-apple:login';
 const IDENTIFIER_PREFIX = 'auth-apple:';
@@ -46,17 +46,13 @@ export class PrismaAppleLoginStateRepository extends AppleLoginStateRepository {
   }
 
   async consume(state: string): Promise<AppleLoginState | null> {
-    try {
+    const result = await deleteToConsume(async () => {
       const row = await this.prisma.verification.delete({
         where: { id: state, identifier: IDENTIFIER },
       });
       const value = JSON.parse(row.value) as StoredValue;
       return { state: row.id, ...value, expiresAt: row.expiresAt };
-    } catch (error) {
-      if (isRecordNotFound(error)) {
-        return null;
-      }
-      throw error;
-    }
+    });
+    return result ?? null;
   }
 }
