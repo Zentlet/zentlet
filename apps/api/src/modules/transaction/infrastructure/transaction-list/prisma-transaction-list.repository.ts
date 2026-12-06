@@ -86,6 +86,11 @@ export class PrismaTransactionListRepository extends TransactionListRepository {
     return row ? toDomain(row) : null;
   }
 
+  async findOwned(listId: string, ownerId: string): Promise<TransactionList | null> {
+    const row = await this.prisma.transactionList.findFirst({ where: { id: listId, ownerId } });
+    return row ? toDomain(row) : null;
+  }
+
   async findOwnedIds(ownerId: string): Promise<string[]> {
     const rows = await this.prisma.transactionList.findMany({ where: { ownerId }, select: { id: true } });
     return rows.map((row) => row.id);

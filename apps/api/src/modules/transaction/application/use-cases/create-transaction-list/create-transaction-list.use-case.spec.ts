@@ -56,4 +56,25 @@ describe('CreateTransactionListUseCase', () => {
 
     await expect(useCase.execute({ ...input, userId: 'user-2' })).rejects.toThrow(TransactionListIdTakenError);
   });
+
+  it('never hands the winner\'s list to the loser when two users race to create the same id', async () => {
+    const { useCase } = makeUseCase();
+    const id = crypto.randomUUID();
+
+    const results = await Promise.allSettled([
+      useCase.execute(baseInput({ id, userId: 'user-1' })),
+      useCase.execute(baseInput({ id, userId: 'user-2' })),
+    ]);
+
+    const fulfilled = results.filter((result) => result.status === 'fulfilled');
+    const rejected = results.filter((result) => result.status === 'rejected');
+
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect((rejected[0] as PromiseRejectedResult).reason).toBeInstanceOf(TransactionListIdTakenError);
+
+    const winnerOutput = (fulfilled[0] as PromiseFulfilledResult<Awaited<ReturnType<CreateTransactionListUseCase['execute']>>>).value;
+    expect(winnerOutput.created).toBe(true);
+    expect(['user-1', 'user-2']).toContain(winnerOutput.list.ownerId);
+  });
 });

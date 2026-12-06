@@ -74,6 +74,14 @@ export class InMemoryTransactionListRepository extends TransactionListRepository
     return this.lists.get(listId) ?? null;
   }
 
+  async findOwned(listId: string, ownerId: string): Promise<TransactionList | null> {
+    const list = this.lists.get(listId);
+    if (!list || list.ownerId !== ownerId) {
+      return null;
+    }
+    return list;
+  }
+
   async findOwnedIds(ownerId: string): Promise<string[]> {
     return [...this.lists.values()].filter((list) => list.ownerId === ownerId).map((list) => list.id);
   }

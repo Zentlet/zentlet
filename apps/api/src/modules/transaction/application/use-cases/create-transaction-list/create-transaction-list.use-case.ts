@@ -30,11 +30,11 @@ export class CreateTransactionListUseCase {
       return { list: created, created: true };
     }
 
-    return this.recoverFromLostIdRace(input.id);
+    return this.recoverFromLostIdRace(input.id, input.userId);
   }
 
-  private async recoverFromLostIdRace(id: string): Promise<CreateTransactionListOutput> {
-    const retried = await this.transactionListRepository.findById(id);
+  private async recoverFromLostIdRace(id: string, userId: string): Promise<CreateTransactionListOutput> {
+    const retried = await this.transactionListRepository.findOwned(id, userId);
     if (!retried) {
       throw new TransactionListIdTakenError(id);
     }

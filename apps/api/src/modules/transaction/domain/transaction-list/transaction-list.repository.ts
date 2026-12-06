@@ -10,6 +10,8 @@ export abstract class TransactionListRepository {
 
   abstract findById(listId: string): Promise<TransactionList | null>;
 
+  abstract findOwned(listId: string, ownerId: string): Promise<TransactionList | null>;
+
   abstract findOwnedIds(ownerId: string): Promise<string[]>;
 
   abstract deleteWithTransactions(listId: string): Promise<void>;
