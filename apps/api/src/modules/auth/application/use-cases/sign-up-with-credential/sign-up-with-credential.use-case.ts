@@ -6,8 +6,8 @@ import {
   LegalConsentRequiredError,
 } from '../../../domain/auth.errors';
 import { LEGAL_VERSION } from '../../../domain/consent/legal-consent';
-import { PasswordHasher } from '../../../domain/credentials/password-hasher';
 import { UserRepository } from '../../../../user/domain/user.repository';
+import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
 import { NewUserOnboardingService } from '../../services/new-user-onboarding.service';
 import type { SignUpWithCredentialInput } from './sign-up-with-credential.input';
 import type { SignUpWithCredentialOutput } from './sign-up-with-credential.output';
@@ -17,7 +17,7 @@ export class SignUpWithCredentialUseCase {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly accountRepository: AccountRepository,
-    private readonly passwordHasher: PasswordHasher,
+    private readonly passwordHasher: NodePasswordHasher,
     private readonly newUserOnboarding: NewUserOnboardingService,
   ) {}
 

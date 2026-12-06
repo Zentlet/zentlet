@@ -23,11 +23,10 @@ import { LegalConsentRepository } from '../domain/consent/legal-consent.reposito
 import { InMemoryLegalConsentRepository } from '../infrastructure/consent/in-memory-legal-consent.repository';
 import { EnsurePrivateTransactionListUseCase } from '../../transaction/application/use-cases/ensure-private-transaction-list/ensure-private-transaction-list.use-case';
 import { ResolveOAuthAccountUseCase } from '../application/use-cases/resolve-oauth-account/resolve-oauth-account.use-case';
-import { SignInWithPasswordUseCase } from '../application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
+import { SignInWithCredentialUseCase } from '../application/use-cases/sign-in-with-credential/sign-in-with-credential.use-case';
 import { SignUpWithCredentialUseCase } from '../application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { buildAuthenticationOptions } from '../authentication-options';
 import { AccountRepository } from '../domain/account/account.repository';
-import { PasswordHasher } from '../domain/credentials/password-hasher';
 import { UserRepository } from '../../user/domain/user.repository';
 import { EmailVerificationMailer } from '../infrastructure/auth-email/email-verification.mailer';
 import { PasswordResetMailer } from '../infrastructure/auth-email/password-reset.mailer';
@@ -245,7 +244,7 @@ export async function buildAuthTestApp({
       PasswordResetMailer,
       OidcAccountLinker,
       ResolveOAuthAccountUseCase,
-      SignInWithPasswordUseCase,
+      SignInWithCredentialUseCase,
       SignInWithAppleUseCase,
       GetCurrentAccountUseCase,
       AppleWebLoginService,
@@ -271,7 +270,7 @@ export async function buildAuthTestApp({
       },
       { provide: UserRepository, useClass: InMemoryUserRepository },
       { provide: AccountRepository, useClass: InMemoryAccountRepository },
-      { provide: PasswordHasher, useClass: NodePasswordHasher },
+      NodePasswordHasher,
       { provide: EmailService, useValue: emailService },
       { provide: Logger, useClass: FakeLogger },
       { provide: CaptchaVerifier, useValue: captcha },

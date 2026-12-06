@@ -23,7 +23,7 @@ import { EmailService } from '../../../../shared/infrastructure/email/email.serv
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { DeleteAccountUseCase } from '../../application/use-cases/delete-account/delete-account.use-case';
 import { GetCurrentAccountUseCase } from '../../application/use-cases/get-current-account/get-current-account.use-case';
-import { SignInWithPasswordUseCase } from '../../application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
+import { SignInWithCredentialUseCase } from '../../application/use-cases/sign-in-with-credential/sign-in-with-credential.use-case';
 import { SignUpWithCredentialUseCase } from '../../application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import {
   EmailAlreadyRegisteredError,
@@ -51,7 +51,7 @@ import { LEGAL_CONSENT_HEADER } from '../auth.constants';
 export class AuthController {
   constructor(
     private readonly signUpWithCredential: SignUpWithCredentialUseCase,
-    private readonly signInWithPassword: SignInWithPasswordUseCase,
+    private readonly signInWithCredential: SignInWithCredentialUseCase,
     private readonly signInService: SignInService,
     private readonly emailVerificationService: EmailVerificationService,
     private readonly emailService: EmailService,
@@ -102,7 +102,7 @@ export class AuthController {
   @Post('auth/sign-in')
   @HttpCode(200)
   async signIn(@Body({ schema: signInSchema }) body: SignInBody) {
-    const { user } = await this.signInWithPassword
+    const { user } = await this.signInWithCredential
       .execute({
         ...body,
         requireVerifiedEmail: this.emailService.isConfigured(),

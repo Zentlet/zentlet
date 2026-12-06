@@ -6,8 +6,8 @@ import {
 } from '@nestjs/authentication';
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
 import { AccountRepository } from '../../domain/account/account.repository';
-import { PasswordHasher } from '../../domain/credentials/password-hasher';
 import { UserRepository } from '../../../user/domain/user.repository';
+import { NodePasswordHasher } from '../credentials/node-password-hasher';
 import { resetPasswordEmail } from './account-emails';
 
 @Injectable()
@@ -15,7 +15,7 @@ export class PasswordResetMailer extends PasswordResetHandler {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly accountRepository: AccountRepository,
-    private readonly passwordHasher: PasswordHasher,
+    private readonly passwordHasher: NodePasswordHasher,
     private readonly emailService: EmailService,
     registry: AuthenticationRegistry,
   ) {

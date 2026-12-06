@@ -4,24 +4,24 @@ import {
   EmailNotVerifiedError,
   InvalidCredentialsError,
 } from '../../../domain/auth.errors';
-import { PasswordHasher } from '../../../domain/credentials/password-hasher';
 import { UserRepository } from '../../../../user/domain/user.repository';
-import type { SignInWithPasswordInput } from './sign-in-with-password.input';
-import type { SignInWithPasswordOutput } from './sign-in-with-password.output';
+import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
+import type { SignInWithCredentialInput } from './sign-in-with-credential.input';
+import type { SignInWithCredentialOutput } from './sign-in-with-credential.output';
 
 const CONSTANT_TIME_FALLBACK_HASH = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
 
 @Injectable()
-export class SignInWithPasswordUseCase {
+export class SignInWithCredentialUseCase {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly accountRepository: AccountRepository,
-    private readonly passwordHasher: PasswordHasher,
+    private readonly passwordHasher: NodePasswordHasher,
   ) {}
 
   async execute(
-    input: SignInWithPasswordInput,
-  ): Promise<SignInWithPasswordOutput> {
+    input: SignInWithCredentialInput,
+  ): Promise<SignInWithCredentialOutput> {
     const user = await this.userRepository.findByEmail(input.email);
     const credential = user
       ? await this.accountRepository.findCredentialByUserId(user.id)

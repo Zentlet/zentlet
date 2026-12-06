@@ -5,7 +5,7 @@ import {
   InvalidPasswordError,
   SessionNotFreshError,
 } from '../../../domain/auth.errors';
-import { PasswordHasher } from '../../../domain/credentials/password-hasher';
+import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
 import type { DeleteAccountInput } from './delete-account.input';
 
 const FRESH_SESSION_MS = 24 * 60 * 60 * 1000;
@@ -14,7 +14,7 @@ const FRESH_SESSION_MS = 24 * 60 * 60 * 1000;
 export class DeleteAccountUseCase {
   constructor(
     private readonly accountRepository: AccountRepository,
-    private readonly passwordHasher: PasswordHasher,
+    private readonly passwordHasher: NodePasswordHasher,
     private readonly deleteUser: DeleteUserUseCase,
   ) {}
 

@@ -9,7 +9,7 @@ import { InMemoryUserRepository } from '../../../../user/infrastructure/in-memor
 import { NodePasswordHasher } from '../../../infrastructure/credentials/node-password-hasher';
 import { buildFakeOnboarding } from '../../services/new-user-onboarding.fake';
 import { SignUpWithCredentialUseCase } from '../sign-up-with-credential/sign-up-with-credential.use-case';
-import { SignInWithPasswordUseCase } from './sign-in-with-password.use-case';
+import { SignInWithCredentialUseCase } from './sign-in-with-credential.use-case';
 
 function buildUseCases() {
   const userRepository = new InMemoryUserRepository();
@@ -21,7 +21,7 @@ function buildUseCases() {
     passwordHasher,
     buildFakeOnboarding(userRepository).service,
   );
-  const signIn = new SignInWithPasswordUseCase(
+  const signIn = new SignInWithCredentialUseCase(
     userRepository,
     accountRepository,
     passwordHasher,
@@ -29,7 +29,7 @@ function buildUseCases() {
   return { signUp, signIn, accountRepository, passwordHasher };
 }
 
-describe('SignInWithPasswordUseCase', () => {
+describe('SignInWithCredentialUseCase', () => {
   it('signs in an existing user with the correct password', async () => {
     const { signUp, signIn } = buildUseCases();
     const { user } = await signUp.execute({
@@ -142,7 +142,7 @@ describe('SignInWithPasswordUseCase', () => {
 
     it('still checks a password hash for an unknown email, so the response time does not reveal it', async () => {
       const hasher = new CountingHasher();
-      const signIn = new SignInWithPasswordUseCase(
+      const signIn = new SignInWithCredentialUseCase(
         new InMemoryUserRepository(),
         new InMemoryAccountRepository(),
         hasher,
@@ -171,7 +171,7 @@ describe('SignInWithPasswordUseCase', () => {
         createdAt: now,
         updatedAt: now,
       });
-      const signIn = new SignInWithPasswordUseCase(
+      const signIn = new SignInWithCredentialUseCase(
         userRepository,
         new InMemoryAccountRepository(),
         hasher,

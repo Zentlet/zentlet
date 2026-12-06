@@ -1,6 +1,5 @@
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { Injectable, Optional } from '@nestjs/common';
-import { PasswordHasher } from '../../domain/credentials/password-hasher';
 
 interface ScryptCost {
   N: number;
@@ -96,10 +95,8 @@ function parseLegacyHash(hash: string): ParsedHash | null {
 }
 
 @Injectable()
-export class NodePasswordHasher extends PasswordHasher {
-  constructor(@Optional() private readonly cost: ScryptCost = CURRENT_COST) {
-    super();
-  }
+export class NodePasswordHasher {
+  constructor(@Optional() private readonly cost: ScryptCost = CURRENT_COST) {}
 
   async hash(password: string): Promise<string> {
     const salt = randomBytes(SALT_BYTES).toString('hex');

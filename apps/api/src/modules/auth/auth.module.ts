@@ -1,8 +1,7 @@
 import { Module } from '@nestjs/common';
-import { SignInWithPasswordUseCase } from './application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
+import { SignInWithCredentialUseCase } from './application/use-cases/sign-in-with-credential/sign-in-with-credential.use-case';
 import { SignUpWithCredentialUseCase } from './application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { AccountRepository } from './domain/account/account.repository';
-import { PasswordHasher } from './domain/credentials/password-hasher';
 import { PrismaAuthSessionRepository } from './infrastructure/session/prisma-auth-session.repository';
 import { EmailVerificationMailer } from './infrastructure/auth-email/email-verification.mailer';
 import { PasswordResetMailer } from './infrastructure/auth-email/password-reset.mailer';
@@ -75,7 +74,7 @@ import { PrismaAccountRepository } from './infrastructure/account/prisma-account
     EmailVerificationMailer,
     PasswordResetMailer,
     SignUpWithCredentialUseCase,
-    SignInWithPasswordUseCase,
+    SignInWithCredentialUseCase,
     SignInWithAppleUseCase,
     GetCurrentAccountUseCase,
     AppleWebLoginService,
@@ -89,9 +88,9 @@ import { PrismaAccountRepository } from './infrastructure/account/prisma-account
     NewUserOnboardingService,
     { provide: LegalConsentRepository, useClass: PrismaLegalConsentRepository },
     { provide: AccountRepository, useClass: PrismaAccountRepository },
-    { provide: PasswordHasher, useClass: NodePasswordHasher },
+    NodePasswordHasher,
     { provide: CaptchaVerifier, useClass: TurnstileCaptchaVerifier },
   ],
-  exports: [SignUpWithCredentialUseCase, SignInWithPasswordUseCase],
+  exports: [SignUpWithCredentialUseCase, SignInWithCredentialUseCase],
 })
 export class AuthModule {}
