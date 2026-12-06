@@ -67,6 +67,9 @@ and maintainability.**
 8. Security, concurrency, errors, testing, observability are not optional —
    check their reference before touching auth, money, external calls, or
    shared mutable state.
+9. **(No speculative infra)** A first-party NestJS package is worth
+   installing only for a concrete, named gap in this repo, never because
+   its tutorial sounds relevant — `nestjs-ecosystem-catalog.md`.
 
 ## Decision Gates
 
@@ -74,6 +77,7 @@ and maintainability.**
 |---|---|---|
 | Duplicated logic | Function → composition → inheritance, in that order | `architecture.md#duplication` |
 | New dependency | Contract (interface) or direct controlled dependency | `architecture.md#dependencies` |
+| A capability NestJS ships a package for (queues, mail, storage, resilience, outbox, workflows, locks, events) | Check the real gap and current status first | `nestjs-ecosystem-catalog.md` |
 | A business rule | Domain or Application | `domain-driven-design.md` |
 | A constant/metadata key | Local, module-shared, or cross-app-shared | `architecture.md#constants` |
 | Reusable logic | Pure function, injectable service, or abstraction | `nestjs.md#providers` |
@@ -116,3 +120,4 @@ which references you consulted, and verification commands run with results.
 - `references/testing.md` — unit/integration/e2e scope, testing through behavior, concurrency/external testing.
 - `references/observability.md` — structured logging, correlation IDs, metrics, tracing: when each pays off.
 - `references/example-refactor.md` — worked example from this repo, with its limits as precedent.
+- `references/nestjs-ecosystem-catalog.md` — first-party NestJS packages (resilience, outbox, workflows, locks, events, queues, mail, storage, terminus), each against the real gap it would close in this repo.

@@ -1,22 +1,33 @@
+import type { ResiliencePolicy, ResilienceService } from '@nestjs/resilience';
+
 import { EmailSender, type Email } from './email';
 
 const API_URL = 'https://api.resend.com';
-const SEND_TIMEOUT_MS = 10_000;
 
 export class ResendEmailSender extends EmailSender {
   readonly name = 'resend';
+  private readonly resilience: ResiliencePolicy;
 
-  constructor(private readonly apiKey: string) {
+  constructor(
+    private readonly apiKey: string,
+    resilience: ResilienceService,
+  ) {
     super();
+    this.resilience = resilience.preset('email');
   }
 
   async send(email: Email, from: string): Promise<void> {
-    const response = await fetch(`${API_URL}/emails`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: email.to, subject: email.subject, html: email.html, text: email.text }),
-      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-    });
-    if (!response.ok) throw new Error(`Email provider responded ${response.status}`);
+    await this.resilience.execute(
+      async ({ signal }) => {
+        const response = await fetch(`${API_URL}/emails`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from, to: email.to, subject: email.subject, html: email.html, text: email.text }),
+          signal,
+        });
+        if (!response.ok) throw new Error(`Email provider responded ${response.status}`);
+      },
+      { source: 'ResendEmailSender.send' },
+    );
   }
 }

@@ -34,6 +34,15 @@ model UsageLimit {
   @@map("usage_limit")
 }
 
+model DistributedLock {
+  key          String   @id
+  owner        String
+  fencingToken BigInt   @default(autoincrement())
+  expiresAt    DateTime
+
+  @@map("distributed_lock")
+}
+
 enum FeatureType {
   RELEASE
   EXPERIMENT

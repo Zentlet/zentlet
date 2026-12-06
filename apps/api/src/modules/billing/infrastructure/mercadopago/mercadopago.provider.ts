@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ResilienceService, type ResiliencePolicy } from '@nestjs/resilience';
 
 import {
   BillingProvider,
@@ -24,7 +25,6 @@ import {
 import { checkSignature, type SignatureCheck } from './mercadopago.signature';
 
 const PRODUCTION_API_URL = 'https://api.mercadopago.com';
-const TIMEOUT_MS = 10_000;
 const MAX_WEBHOOK_BYTES = 16 * 1024;
 
 const WEBHOOK_RESOURCES: Record<string, WebhookResource> = {
@@ -47,9 +47,14 @@ type WebhookBody = {
 @Injectable()
 export class MercadoPagoProvider extends BillingProvider {
   readonly name = 'mercadopago';
+  private readonly resilience: ResiliencePolicy;
 
-  constructor(private readonly logger: Logger) {
+  constructor(
+    private readonly logger: Logger,
+    resilience: ResilienceService,
+  ) {
     super();
+    this.resilience = resilience.preset('mercadopago');
   }
 
   async createCheckout(input: CheckoutInput): Promise<CheckoutResult> {
@@ -136,20 +141,25 @@ export class MercadoPagoProvider extends BillingProvider {
   }
 
   private async request<T>(path: string, { method = 'GET', body, idempotencyKey }: RequestOptions = {}): Promise<T> {
-    const response = await fetch(`${this.apiUrl()}${path}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${this.requireEnv('MERCADOPAGO_ACCESS_TOKEN')}`,
-        'Content-Type': 'application/json',
-        ...(idempotencyKey && { 'X-Idempotency-Key': idempotencyKey }),
+    return this.resilience.execute(
+      async ({ signal }) => {
+        const response = await fetch(`${this.apiUrl()}${path}`, {
+          method,
+          headers: {
+            Authorization: `Bearer ${this.requireEnv('MERCADOPAGO_ACCESS_TOKEN')}`,
+            'Content-Type': 'application/json',
+            ...(idempotencyKey && { 'X-Idempotency-Key': idempotencyKey }),
+          },
+          body: body === undefined ? undefined : JSON.stringify(body),
+          signal,
+        });
+        if (!response.ok) {
+          throw await this.providerError(response, `${method} ${path.split('?')[0]}`);
+        }
+        return (await response.json()) as T;
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!response.ok) {
-      throw await this.providerError(response, `${method} ${path.split('?')[0]}`);
-    }
-    return (await response.json()) as T;
+      { source: `MercadoPagoProvider.request:${method}` },
+    );
   }
 
   private async providerError(response: Response, operation: string): Promise<BillingProviderError> {

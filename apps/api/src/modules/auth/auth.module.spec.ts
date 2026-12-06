@@ -5,6 +5,7 @@ import {
   Module,
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
+import { ResilienceService } from '@nestjs/resilience';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -21,7 +22,7 @@ import { FakeLogger } from '../../shared/infrastructure/logger/fake-logger';
 
 const none = { clientId: undefined, clientSecret: undefined };
 
-// What PrismaModule, EmailModule and LoggerModule provide globally in the real application.
+// What PrismaModule, EmailModule, LoggerModule and ResilienceModule provide globally in the real application.
 @Global()
 @Module({
   providers: [
@@ -36,6 +37,14 @@ const none = { clientId: undefined, clientSecret: undefined };
       useValue: { hit: async () => ({ allowed: true, count: 0 }) },
     },
     {
+      provide: ResilienceService,
+      useValue: {
+        preset: () => ({
+          execute: (fn: (context: { signal: AbortSignal }) => unknown) => fn({ signal: new AbortController().signal }),
+        }),
+      },
+    },
+    {
       provide: appleConfig.KEY,
       useValue: { bundleId: 'com.example.app', web: undefined },
     },
@@ -44,6 +53,7 @@ const none = { clientId: undefined, clientSecret: undefined };
   ],
   exports: [
     RateLimitService,
+    ResilienceService,
     appleConfig.KEY,
     turnstileConfig.KEY,
     PrismaService,

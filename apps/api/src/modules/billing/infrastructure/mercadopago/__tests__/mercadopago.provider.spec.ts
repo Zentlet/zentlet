@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import type { ResilienceService } from '@nestjs/resilience';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { BillingProviderError } from '../../../domain/billing-provider/billing-provider';
@@ -9,6 +10,11 @@ const SECRET = 'webhook-secret';
 const TOKEN = 'TEST-token';
 const fetchMock = vi.fn();
 const fakeLogger: Logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+const fakeResilience = {
+  preset: () => ({
+    execute: (fn: (context: { signal: AbortSignal }) => unknown) => fn({ signal: new AbortController().signal }),
+  }),
+} as unknown as ResilienceService;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const lastCall = () => {
@@ -53,7 +59,7 @@ function signedNotification({
 }
 
 function provider(): MercadoPagoProvider {
-  return new MercadoPagoProvider(fakeLogger);
+  return new MercadoPagoProvider(fakeLogger, fakeResilience);
 }
 
 beforeEach(() => {

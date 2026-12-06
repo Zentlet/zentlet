@@ -54,3 +54,13 @@ APP_PORT=3001 DB_PORT=5434 docker compose up
 - Es un entorno de **desarrollo**. Producción sigue en Vercel ([README](../README.md#-desplegar-a-producción)).
 - Los tests E2E (`pnpm test:e2e`) se ejecutan fuera de Docker: necesitan el navegador de Playwright.
 - `.next` en modo desarrollo crece con el uso (varios GB). Si Docker se queda sin espacio, borra el volumen `zentlet_next-cache`.
+
+## API (NestJS)
+
+`apps/api` tiene su propio compose en [infrastructure/docker/docker-compose.yml](../infrastructure/docker/docker-compose.yml), con su propia `db` y `redis` en otros puertos (`5434`, `6380`) para poder correr junto a este. Arranca igual:
+
+```bash
+docker compose -f infrastructure/docker/docker-compose.yml up
+```
+
+Abre **http://localhost:3001**. El stack opcional de Turborepo (cache hit rate, duración de runs) vive aparte en [infrastructure/docker/docker-compose.observability.yml](../infrastructure/docker/docker-compose.observability.yml).

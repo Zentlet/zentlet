@@ -14,7 +14,7 @@ WORKDIR /app
 # node_modules, .next y la store de pnpm son volúmenes: se crean aquí para que pertenezcan al usuario node
 RUN mkdir -p /app/node_modules /app/apps/web/node_modules /app/apps/web/.next /pnpm/store && chown -R node:node /app /pnpm
 
-COPY --chmod=755 docker/dev-entrypoint.sh /usr/local/bin/dev-entrypoint
+COPY --chmod=755 infrastructure/docker/dev-entrypoint.sh /usr/local/bin/dev-entrypoint
 
 USER node
 EXPOSE 3000

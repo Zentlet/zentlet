@@ -1,0 +1,57 @@
+# Entorno de desarrollo del API (NestJS). Desde la raíz del repo:
+#   docker compose -f infrastructure/docker/docker-compose.yml up
+# Puede correr junto al docker-compose.yml de la raíz (web): usa otros puertos.
+name: zentlet-api
+
+x-database-url: &database-url postgresql://postgres:postgres@db:5432/zentlet?schema=public
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: zentlet
+    ports:
+      - "${API_DB_PORT:-5434}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d zentlet"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # opcional para el API: sin él todo va a Postgres (prueba de caída: docker compose stop redis)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${API_REDIS_PORT:-6380}:6379"
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.api.dev
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "${API_PORT:-3001}:3001"
+    # sólo valores no vacíos: el resto (OAuth, Observe…) se toma del .env si existe
+    environment:
+      DATABASE_URL: *database-url
+      DIRECT_URL: *database-url
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - ../..:/app
+      - node-modules:/app/node_modules
+      - api-node-modules:/app/apps/api/node_modules
+      - pnpm-store:/pnpm/store
+
+volumes:
+  db-data:
+  node-modules:
+  api-node-modules:
+  pnpm-store:

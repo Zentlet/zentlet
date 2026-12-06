@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
+import { ResilienceModule } from '@nestjs/resilience';
 import appConfig from './config/app/app.config';
 import appleConfig from './config/apple/apple.config';
 import githubConfig from './config/github/github.config';
@@ -16,6 +17,7 @@ import { BudgetModule } from './modules/budget/budget.module';
 import { CategoryModule } from './modules/category/category.module';
 import { FeatureFlagModule } from './modules/feature-flag/feature-flag.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
+import { HealthModule } from './health/health.module';
 import { InboxModule } from './modules/inbox/inbox.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { UserPreferenceModule } from './modules/user-preference/user-preference.module';
@@ -26,6 +28,7 @@ import { AiModule } from './shared/infrastructure/ai/ai.module';
 import { BackgroundModule } from './shared/infrastructure/background/background.module';
 import { EmailModule } from './shared/infrastructure/email/email.module';
 import { KvModule } from './shared/infrastructure/kv/kv.module';
+import { LocksModule } from './shared/infrastructure/locks/locks.module';
 import { LoggerModule } from './shared/infrastructure/logger/logger.module';
 import { RateLimitModule } from './shared/infrastructure/rate-limit/rate-limit.module';
 import { PrismaModule } from './shared/infrastructure/prisma/prisma.module';
@@ -63,12 +66,30 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
           appleWebEnabled: Boolean(apple.web),
         }),
     }),
+    ResilienceModule.forRoot({
+      presets: {
+        mercadopago: {
+          timeout: '10s',
+          circuitBreaker: { failureRateThreshold: 50, minimumCalls: 10, openDuration: '30s' },
+        },
+        whatsapp: {
+          timeout: '10s',
+          circuitBreaker: { failureRateThreshold: 50, minimumCalls: 10, openDuration: '30s' },
+        },
+        email: {
+          timeout: '10s',
+          circuitBreaker: { failureRateThreshold: 50, minimumCalls: 10, openDuration: '30s' },
+        },
+      },
+    }),
     LoggerModule,
     PrismaModule,
     EmailModule,
     KvModule,
     RateLimitModule,
+    LocksModule,
     BackgroundModule,
+    HealthModule,
     AiModule,
     AuthModule,
     BillingModule,

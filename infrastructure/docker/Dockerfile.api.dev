@@ -1,0 +1,22 @@
+FROM node:24-bookworm-slim
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g pnpm@12.6.0
+
+ENV npm_config_store_dir=/pnpm/store
+
+WORKDIR /app
+
+# node_modules y la store de pnpm son volúmenes: se crean aquí para que pertenezcan al usuario node
+RUN mkdir -p /app/node_modules /app/apps/api/node_modules /pnpm/store && chown -R node:node /app /pnpm
+
+COPY --chmod=755 infrastructure/docker/dev-entrypoint.sh /usr/local/bin/dev-entrypoint
+
+USER node
+EXPOSE 3001
+
+ENTRYPOINT ["dev-entrypoint"]
+CMD ["pnpm", "--filter", "@zentlet/api", "dev"]
