@@ -71,4 +71,18 @@ describe('AcceptInboxTransactionUseCase', () => {
     expect(await useCase.execute(USER, item.id, { ...input, categoryId: 'someone-elses-category' })).toEqual({ error: 'category_not_found' });
     expect(await inboxTransactionRepository.findPendingOwned(USER, item.id)).not.toBeNull();
   });
+
+  it('two concurrent accepts on the same candidate resolve it exactly once', async () => {
+    const { inboxTransactionRepository, inboxSenderRepository, merchantRuleRepository, useCase } = setup();
+    const item = await seedPendingTransaction(inboxTransactionRepository);
+
+    const [first, second] = await Promise.all([useCase.execute(USER, item.id, input), useCase.execute(USER, item.id, input)]);
+
+    const results = [first, second];
+    expect(results.filter((result) => 'inboxTransactionId' in result)).toHaveLength(1);
+    expect(results.filter((result) => 'error' in result && result.error === 'not_found')).toHaveLength(1);
+    expect(await merchantRuleRepository.find(USER, 'ikf')).toEqual({ categoryId: 'food', description: 'Almuerzo' });
+    const [sender] = await inboxSenderRepository.findAll(USER);
+    expect(sender).toMatchObject({ acceptedCount: 1 });
+  });
 });

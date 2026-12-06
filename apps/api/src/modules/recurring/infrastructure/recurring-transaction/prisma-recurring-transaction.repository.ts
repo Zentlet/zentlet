@@ -96,7 +96,7 @@ export class PrismaRecurringTransactionRepository extends RecurringTransactionRe
     return due;
   }
 
-  async recordOccurrences(id: string, occurrences: OccurrenceDraft[], nextDueDate: Date): Promise<number> {
+  async recordOccurrences(id: string, occurrences: OccurrenceDraft[], previousNextDueDate: Date, nextDueDate: Date): Promise<number> {
     const [{ count: createdCount }] = await this.prisma.$transaction([
       this.prisma.transaction.createMany({
         data: occurrences.map((occurrence) => ({
@@ -112,7 +112,7 @@ export class PrismaRecurringTransactionRepository extends RecurringTransactionRe
         })),
         skipDuplicates: true,
       }),
-      this.prisma.recurringTransaction.update({ where: { id }, data: { nextDueDate } }),
+      this.prisma.recurringTransaction.updateMany({ where: { id, nextDueDate: previousNextDueDate }, data: { nextDueDate } }),
     ]);
     return createdCount;
   }

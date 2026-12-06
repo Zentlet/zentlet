@@ -82,4 +82,17 @@ describe('DismissInboxTransactionUseCase', () => {
 
     expect(await useCase.execute(USER, 'missing')).toEqual({ error: 'not_found' });
   });
+
+  it('two concurrent dismisses on the same candidate resolve it exactly once', async () => {
+    const { inboxTransactionRepository, inboxSenderRepository, useCase } = setup();
+    const item = await seedPendingTransaction(inboxTransactionRepository);
+
+    const [first, second] = await Promise.all([useCase.execute(USER, item.id), useCase.execute(USER, item.id)]);
+
+    const results = [first, second];
+    expect(results.filter((result) => 'ok' in result)).toHaveLength(1);
+    expect(results.filter((result) => 'error' in result && result.error === 'not_found')).toHaveLength(1);
+    const [sender] = await inboxSenderRepository.findAll(USER);
+    expect(sender).toMatchObject({ dismissedCount: 1 });
+  });
 });

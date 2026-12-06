@@ -80,25 +80,34 @@ export class PrismaSubscriptionRepository extends SubscriptionRepository {
   }
 
   async attachCheckout(id: string, externalId: string, checkoutUrl: string): Promise<void> {
-    await this.prisma.subscription.update({ where: { id }, data: { externalId, checkoutUrl } });
+    await this.prisma.subscription.update({ where: { id }, data: { externalId, checkoutUrl, version: { increment: 1 } } });
   }
 
-  async markAbandoned(id: string, abandonedAt: Date): Promise<void> {
-    await this.prisma.subscription.update({
-      where: { id },
-      data: { status: 'canceled', canceledAt: abandonedAt, trialEndsAt: null, checkoutUrl: null },
+  async markAbandoned(id: string, previousVersion: number, abandonedAt: Date): Promise<'updated' | 'conflict'> {
+    const { count } = await this.prisma.subscription.updateMany({
+      where: { id, version: previousVersion },
+      data: { status: 'canceled', canceledAt: abandonedAt, trialEndsAt: null, checkoutUrl: null, version: { increment: 1 } },
     });
+    return count > 0 ? 'updated' : 'conflict';
   }
 
-  async markCanceled(id: string, { canceledAt, accessUntil }: Cancellation): Promise<void> {
-    await this.prisma.subscription.update({
-      where: { id },
-      data: { status: 'canceled', canceledAt, currentPeriodEnd: accessUntil, checkoutUrl: null },
+  async markCanceled(id: string, previousVersion: number, { canceledAt, accessUntil }: Cancellation): Promise<'updated' | 'conflict'> {
+    const { count } = await this.prisma.subscription.updateMany({
+      where: { id, version: previousVersion },
+      data: { status: 'canceled', canceledAt, currentPeriodEnd: accessUntil, checkoutUrl: null, version: { increment: 1 } },
     });
+    return count > 0 ? 'updated' : 'conflict';
   }
 
-  async applyProviderState(id: string, state: ProviderState): Promise<Subscription> {
-    const row = await this.prisma.subscription.update({ where: { id }, data: state });
+  async applyProviderState(id: string, previousVersion: number, state: ProviderState): Promise<Subscription | 'conflict'> {
+    const { count } = await this.prisma.subscription.updateMany({
+      where: { id, version: previousVersion },
+      data: { ...state, version: { increment: 1 } },
+    });
+    if (count === 0) {
+      return 'conflict';
+    }
+    const row = await this.prisma.subscription.findUniqueOrThrow({ where: { id } });
     return toSubscription(row);
   }
 }

@@ -65,7 +65,7 @@ describe('CreateCheckoutUseCase', () => {
       trialEndsAt: null,
     });
     const [existing] = await subscriptionRepository.findHistory('user-1', 10);
-    await subscriptionRepository.applyProviderState(existing.id, {
+    await subscriptionRepository.applyProviderState(existing.id, existing.version, {
       status: 'active',
       externalId: 'pre-1',
       currentPeriodEnd: null,

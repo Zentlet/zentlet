@@ -99,14 +99,19 @@ export class PrismaInboxTransactionRepository extends InboxTransactionRepository
     return match?.id ?? null;
   }
 
-  async markDismissed(id: string): Promise<void> {
-    await this.prisma.inboxTransaction.update({ where: { id }, data: { status: 'dismissed', resolvedAt: new Date() } });
+  async markDismissed(id: string): Promise<boolean> {
+    const { count } = await this.prisma.inboxTransaction.updateMany({
+      where: { id, status: 'pending' },
+      data: { status: 'dismissed', resolvedAt: new Date() },
+    });
+    return count > 0;
   }
 
-  async markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<void> {
-    await this.prisma.inboxTransaction.update({
-      where: { id: item.id },
+  async markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<boolean> {
+    const { count } = await this.prisma.inboxTransaction.updateMany({
+      where: { id: item.id, status: 'pending' },
       data: { status: 'accepted', categoryId: draft.categoryId, resolvedAt: new Date() },
     });
+    return count > 0;
   }
 }

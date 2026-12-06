@@ -37,7 +37,10 @@ export class AcceptInboxTransactionUseCase {
       reference: item.reference,
     };
 
-    await this.inboxTransactionRepository.markAccepted(item, draft);
+    const accepted = await this.inboxTransactionRepository.markAccepted(item, draft);
+    if (!accepted) {
+      return fail('not_found');
+    }
 
     const key = merchantKey(item.merchant ?? item.description);
     if (key) {

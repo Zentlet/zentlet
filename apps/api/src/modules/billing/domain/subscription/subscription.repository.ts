@@ -21,9 +21,9 @@ export abstract class SubscriptionRepository {
 
   abstract attachCheckout(id: string, externalId: string, checkoutUrl: string): Promise<void>;
 
-  abstract markAbandoned(id: string, abandonedAt: Date): Promise<void>;
+  abstract markAbandoned(id: string, previousVersion: number, abandonedAt: Date): Promise<'updated' | 'conflict'>;
 
-  abstract markCanceled(id: string, cancellation: Cancellation): Promise<void>;
+  abstract markCanceled(id: string, previousVersion: number, cancellation: Cancellation): Promise<'updated' | 'conflict'>;
 
-  abstract applyProviderState(id: string, state: ProviderState): Promise<Subscription>;
+  abstract applyProviderState(id: string, previousVersion: number, state: ProviderState): Promise<Subscription | 'conflict'>;
 }

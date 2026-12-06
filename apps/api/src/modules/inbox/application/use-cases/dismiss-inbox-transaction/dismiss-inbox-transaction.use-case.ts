@@ -18,7 +18,11 @@ export class DismissInboxTransactionUseCase {
       return fail('not_found');
     }
 
-    await this.inboxTransactionRepository.markDismissed(item.id);
+    const dismissed = await this.inboxTransactionRepository.markDismissed(item.id);
+    if (!dismissed) {
+      return fail('not_found');
+    }
+
     const sender = await this.inboxSenderRepository.recordDismissal(userId, item.senderAddress);
 
     const isStillTrusted = sender.status === 'trusted';

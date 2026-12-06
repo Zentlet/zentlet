@@ -76,10 +76,25 @@ describe('SubscriptionLifecycleService', () => {
     expect(provider.cancelSubscription).not.toHaveBeenCalled();
   });
 
+  it('a second webhook racing on the same stale read retries against the fresh state instead of losing the update', async () => {
+    const pending = await createPending();
+    await subscriptionRepository.attachCheckout(pending.id, 'pre-1', 'https://mp/checkout');
+
+    const first = await service.applySnapshot(pending, { externalId: 'pre-1', reference: pending.id, status: 'active', currentPeriodEnd: null });
+    const second = await service.applySnapshot(pending, { externalId: 'pre-1', reference: pending.id, status: 'canceled', currentPeriodEnd: null });
+
+    expect(first.status).toBe('active');
+    expect(second.status).toBe('canceled');
+    const [final] = await subscriptionRepository.findHistory('user-1', 10);
+    expect(final).toMatchObject({ status: 'canceled' });
+    expect(billingEventRepository.recorded).toContainEqual(expect.objectContaining({ data: { from: 'pending', to: 'active' } }));
+    expect(billingEventRepository.recorded).toContainEqual(expect.objectContaining({ data: { from: 'active', to: 'canceled' } }));
+  });
+
   it('cancel on an active subscription keeps access until the current period ends', async () => {
     const pending = await createPending();
     const currentPeriodEnd = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
-    await subscriptionRepository.applyProviderState(pending.id, { status: 'active', externalId: 'pre-1', currentPeriodEnd, canceledAt: null });
+    await subscriptionRepository.applyProviderState(pending.id, pending.version, { status: 'active', externalId: 'pre-1', currentPeriodEnd, canceledAt: null });
     const [active] = await subscriptionRepository.findHistory('user-1', 10);
 
     await service.cancel(active, { source: 'user' });
@@ -87,5 +102,20 @@ describe('SubscriptionLifecycleService', () => {
     expect(provider.cancelSubscription).toHaveBeenCalledWith('pre-1');
     const [canceled] = await subscriptionRepository.findHistory('user-1', 10);
     expect(canceled).toMatchObject({ status: 'canceled', currentPeriodEnd });
+  });
+
+  it('cancel racing a concurrent provider update on the same status retries against the fresh state', async () => {
+    const pending = await createPending();
+    const currentPeriodEnd = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
+    await subscriptionRepository.applyProviderState(pending.id, pending.version, { status: 'active', externalId: 'pre-1', currentPeriodEnd, canceledAt: null });
+    const [stale] = await subscriptionRepository.findHistory('user-1', 10);
+
+    const newCurrentPeriodEnd = new Date(currentPeriodEnd.getTime() + 24 * 60 * 60 * 1000);
+    await subscriptionRepository.applyProviderState(stale.id, stale.version, { status: 'active', externalId: 'pre-1', currentPeriodEnd: newCurrentPeriodEnd, canceledAt: null });
+
+    await service.cancel(stale, { source: 'user' });
+
+    const [canceled] = await subscriptionRepository.findHistory('user-1', 10);
+    expect(canceled).toMatchObject({ status: 'canceled', currentPeriodEnd: newCurrentPeriodEnd });
   });
 });

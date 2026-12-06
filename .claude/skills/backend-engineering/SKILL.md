@@ -4,7 +4,7 @@ description: "Trigger: backend code, NestJS, guard, service, use case, module, c
 license: Apache-2.0
 metadata:
   author: "cesarcunyarache"
-  version: "2.2"
+  version: "2.4"
 ---
 
 # Backend Engineering
@@ -42,11 +42,12 @@ and maintainability.**
    Never name a variable, log field, or error message after data it must
    not leak (password, token, full card/account number, raw secret) —
    naming is part of the security surface, not just readability.
-2. **(No comments)** Default to zero comments — readability comes from the
-   code itself, never from text next to it. Don't explain what a block
-   does; rename or extract until it's obvious instead. The only exception
-   is a genuine "why" that no name or extraction could ever express (rare)
-   — never a comment that restates what the code already says.
+2. **(No comments)** Zero comments, no exceptions — readability comes from
+   the code itself, never from text next to it. Don't explain what a block
+   does or why it does it; rename, extract, or restructure until it's
+   obvious instead. If a decision is genuinely non-obvious, make the name
+   say it (e.g. `nextDueDateReadBeforeThisRun`, `maxOneOptimisticRetry`)
+   rather than writing a comment next to a plain one.
 3. **(SRP/OCP/LSP/ISP)** Don't extract an abstraction from 2 occurrences by
    reflex — `architecture.md#duplication`.
 4. **(Honest types)** Return `T | null` for "0 or 1 item", never `T[]`
@@ -89,6 +90,9 @@ and maintainability.**
 | Shared logic reused by ≥2 use cases | Domain Service, Application Service, or stays duplicated-but-simple | `domain-driven-design.md#service-placement` |
 | Several `.spec.ts` siblings in one folder | Colocated next to source, or grouped under `__tests__/` | `testing.md#test-file-organization` |
 | Behavior must vary by type/condition, or be added around an existing call without editing it | Name the GoF/architectural pattern that fits (Strategy, Decorator, Factory, Observer, Chain of Responsibility, ...) and check it's actually earned here, not already covered by an existing mechanism | `design-patterns.md` |
+| A query over a growing table, or a list returned to a client | Check N+1, projection, pagination, indexing before shipping | `performance.md` |
+| Touching a module with weak/no test coverage for the behavior you're about to change | Characterization tests first; strangler pattern if the module is too large to replace at once | `refactoring-safety.md` |
+| A change to route shape, DTO fields, status codes, pagination format, or error codes | Additive (safe) vs breaking (needs versioning/deprecation window) | `api-contract-design.md` |
 
 ## Execution Steps
 
@@ -123,3 +127,6 @@ which references you consulted, and verification commands run with results.
 - `references/observability.md` — structured logging, correlation IDs, metrics, tracing: when each pays off.
 - `references/example-refactor.md` — worked example from this repo, with its limits as precedent.
 - `references/nestjs-ecosystem-catalog.md` — first-party NestJS packages (resilience, outbox, workflows, locks, events, queues, mail, storage, terminus), each against the real gap it would close in this repo.
+- `references/performance.md` — N+1, projection, pagination, indexing, caching, connection pooling: when each pays off, with examples from this repo.
+- `references/refactoring-safety.md` — characterization tests before touching untested code, strangler pattern for large modules, verifying against the whole suite, gating risky refactors behind a feature flag.
+- `references/api-contract-design.md` — DTO vs domain model, pagination convention, versioning, backward compatibility, idempotency and error contracts at the API boundary.

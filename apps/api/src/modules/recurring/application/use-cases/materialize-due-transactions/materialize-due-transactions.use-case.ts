@@ -63,6 +63,6 @@ export class MaterializeDueTransactionsUseCase {
       listId: template.listId,
     }));
 
-    return this.recurringTransactionRepository.recordOccurrences(template.id, occurrences, nextDueDate);
+    return this.recurringTransactionRepository.recordOccurrences(template.id, occurrences, template.nextDueDate, nextDueDate);
   }
 }

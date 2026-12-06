@@ -44,7 +44,7 @@ describe('CancelSubscriptionUseCase', () => {
       trialEndsAt,
     });
     if (pending === 'live_exists') throw new Error('unexpected live_exists');
-    await subscriptionRepository.applyProviderState(pending.id, {
+    await subscriptionRepository.applyProviderState(pending.id, pending.version, {
       status: 'trialing',
       externalId: 'pre-1',
       currentPeriodEnd: null,

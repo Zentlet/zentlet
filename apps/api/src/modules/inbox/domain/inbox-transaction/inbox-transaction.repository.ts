@@ -15,6 +15,6 @@ export abstract class InboxTransactionRepository {
   abstract categoryBelongsTo(userId: string, categoryId: string): Promise<boolean>;
   abstract findMatchableCategories(userId: string): Promise<MatchableCategory[]>;
   abstract findSimilarTransactionId(userId: string, movement: EmailMovement, window: DateWindow): Promise<string | null>;
-  abstract markDismissed(id: string): Promise<void>;
-  abstract markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<void>;
+  abstract markDismissed(id: string): Promise<boolean>;
+  abstract markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<boolean>;
 }

@@ -38,7 +38,7 @@ describe('RefundPaymentUseCase', () => {
       trialEndsAt: null,
     });
     if (created === 'live_exists') throw new Error('unexpected live_exists');
-    await subscriptionRepository.applyProviderState(created.id, {
+    await subscriptionRepository.applyProviderState(created.id, created.version, {
       status: 'active',
       externalId: 'pre-1',
       currentPeriodEnd: null,

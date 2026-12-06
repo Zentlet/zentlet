@@ -87,11 +87,23 @@ describe('MaterializeDueTransactionsUseCase', () => {
       listId: LIST_ID,
     };
 
-    const first = await recurringTransactionRepository.recordOccurrences('rec-1', [occurrence], new Date('2026-11-06'));
-    const second = await recurringTransactionRepository.recordOccurrences('rec-1', [occurrence], new Date('2026-11-06'));
+    const first = await recurringTransactionRepository.recordOccurrences('rec-1', [occurrence], template().nextDueDate, new Date('2026-11-06'));
+    const second = await recurringTransactionRepository.recordOccurrences('rec-1', [occurrence], template().nextDueDate, new Date('2026-11-06'));
 
     expect(first).toBe(1);
     expect(second).toBe(0);
+  });
+
+  it('a stale concurrent run cannot regress nextDueDate once another run already advanced it', async () => {
+    const { recurringTransactionRepository } = makeUseCase();
+    recurringTransactionRepository.seedTemplate(template(), LIST_ID);
+    const staleReadNextDueDate = template().nextDueDate;
+
+    await recurringTransactionRepository.recordOccurrences('rec-1', [], staleReadNextDueDate, new Date('2026-11-06T00:00:00.000Z'));
+    await recurringTransactionRepository.recordOccurrences('rec-1', [], staleReadNextDueDate, new Date('2026-10-13T00:00:00.000Z'));
+
+    const due = await recurringTransactionRepository.findDueBy(new Date('2027-01-01T00:00:00.000Z'));
+    expect(due[0]?.nextDueDate.toISOString()).toBe('2026-11-06T00:00:00.000Z');
   });
 
   it('caps a long-overdue template at the 60-occurrence limit and catches up on the next run', async () => {

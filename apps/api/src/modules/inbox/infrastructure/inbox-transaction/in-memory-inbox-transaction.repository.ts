@@ -66,18 +66,21 @@ export class InMemoryInboxTransactionRepository extends InboxTransactionReposito
     return null;
   }
 
-  async markDismissed(id: string): Promise<void> {
+  async markDismissed(id: string): Promise<boolean> {
     const item = this.items.get(id);
-    if (item) {
-      this.items.set(id, { ...item, status: 'dismissed', resolvedAt: new Date() });
+    if (!item || item.status !== 'pending') {
+      return false;
     }
+    this.items.set(id, { ...item, status: 'dismissed', resolvedAt: new Date() });
+    return true;
   }
 
-  async markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<void> {
+  async markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<boolean> {
     const current = this.items.get(item.id);
-    if (!current) {
-      return;
+    if (!current || current.status !== 'pending') {
+      return false;
     }
     this.items.set(item.id, { ...current, status: 'accepted', categoryId: draft.categoryId, resolvedAt: new Date() });
+    return true;
   }
 }

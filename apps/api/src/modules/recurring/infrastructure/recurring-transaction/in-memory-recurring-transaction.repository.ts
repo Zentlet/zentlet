@@ -54,7 +54,7 @@ export class InMemoryRecurringTransactionRepository extends RecurringTransaction
     return due;
   }
 
-  async recordOccurrences(id: string, drafts: OccurrenceDraft[], nextDueDate: Date): Promise<number> {
+  async recordOccurrences(id: string, drafts: OccurrenceDraft[], previousNextDueDate: Date, nextDueDate: Date): Promise<number> {
     const existing = this.occurrences.get(id) ?? [];
     // Stands in for the DB's `@@unique([recurringTransactionId, transactionDate])`
     // plus `skipDuplicates`: replaying the same drafts never double-inserts.
@@ -72,7 +72,7 @@ export class InMemoryRecurringTransactionRepository extends RecurringTransaction
     this.occurrences.set(id, existing);
 
     const template = this.templates.get(id);
-    if (template) {
+    if (template && template.nextDueDate.getTime() === previousNextDueDate.getTime()) {
       this.templates.set(id, { ...template, nextDueDate });
     }
 

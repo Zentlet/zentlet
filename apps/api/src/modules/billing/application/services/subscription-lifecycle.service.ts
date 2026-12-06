@@ -25,6 +25,14 @@ export class SubscriptionLifecycleService {
   ) {}
 
   async applySnapshot(subscription: Subscription, snapshot: SubscriptionSnapshot, now = new Date()): Promise<Subscription> {
+    return this.withOneOptimisticRetry(subscription, (current) => this.resolveAndApply(current, snapshot, now));
+  }
+
+  private async resolveAndApply(
+    subscription: Subscription,
+    snapshot: SubscriptionSnapshot,
+    now: Date,
+  ): Promise<Subscription | 'conflict'> {
     const status = resolveStatus({
       providerStatus: snapshot.status,
       lastPaymentStatus: await this.billingPaymentRepository.findLatestStatus(subscription.id),
@@ -33,12 +41,15 @@ export class SubscriptionLifecycleService {
     });
     const isNewlyCanceled = status === 'canceled' && subscription.status !== 'canceled';
 
-    const updated = await this.subscriptionRepository.applyProviderState(subscription.id, {
+    const result = await this.subscriptionRepository.applyProviderState(subscription.id, subscription.version, {
       status,
       externalId: snapshot.externalId,
       currentPeriodEnd: snapshot.currentPeriodEnd ?? subscription.currentPeriodEnd,
       canceledAt: isNewlyCanceled ? now : subscription.canceledAt,
     });
+    if (result === 'conflict') {
+      return 'conflict';
+    }
 
     if (status !== subscription.status) {
       await this.billingEventRepository.record({
@@ -50,7 +61,7 @@ export class SubscriptionLifecycleService {
       });
     }
 
-    return updated;
+    return result;
   }
 
   async sync(subscription: Subscription): Promise<Subscription> {
@@ -64,7 +75,9 @@ export class SubscriptionLifecycleService {
   }
 
   async abandonPending(subscription: Subscription, now = new Date()): Promise<void> {
-    await this.subscriptionRepository.markAbandoned(subscription.id, now);
+    await this.withOneOptimisticRetry(subscription, (current) =>
+      this.subscriptionRepository.markAbandoned(current.id, current.version, now),
+    );
     await this.billingEventRepository.record({
       source: 'system',
       type: 'checkout.abandoned',
@@ -85,13 +98,26 @@ export class SubscriptionLifecycleService {
       return;
     }
 
+    await this.withOneOptimisticRetry(subscription, (current) => this.applyCancellation(current, source, immediate, now));
+  }
+
+  private async applyCancellation(
+    subscription: Subscription,
+    source: BillingEventSource,
+    immediate: boolean,
+    now: Date,
+  ): Promise<'updated' | 'conflict'> {
     const paidAccessEnd = subscription.currentPeriodEnd ?? subscription.trialEndsAt;
     const accessUntil = immediate ? now : paidAccessEnd;
 
-    await this.subscriptionRepository.markCanceled(subscription.id, {
+    const result = await this.subscriptionRepository.markCanceled(subscription.id, subscription.version, {
       canceledAt: subscription.canceledAt ?? now,
       accessUntil,
     });
+    if (result === 'conflict') {
+      return 'conflict';
+    }
+
     await this.billingEventRepository.record({
       source,
       type: 'subscription.canceled',
@@ -99,5 +125,26 @@ export class SubscriptionLifecycleService {
       subscriptionId: subscription.id,
       data: { from: subscription.status, immediate, accessUntil: accessUntil?.toISOString() ?? null },
     });
+    return 'updated';
+  }
+
+  private async withOneOptimisticRetry<T>(
+    subscription: Subscription,
+    attempt: (subscription: Subscription) => Promise<T | 'conflict'>,
+  ): Promise<T> {
+    const first = await attempt(subscription);
+    if (first !== 'conflict') {
+      return first;
+    }
+
+    const fresh = await this.subscriptionRepository.findByReference(subscription.provider, subscription.id);
+    if (!fresh) {
+      throw new Error(`Subscription disappeared mid-update: ${subscription.id}`);
+    }
+    const retried = await attempt(fresh);
+    if (retried === 'conflict') {
+      throw new Error(`Subscription ${subscription.id} kept conflicting after one retry`);
+    }
+    return retried;
   }
 }

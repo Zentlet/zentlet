@@ -74,6 +74,7 @@ export class InMemorySubscriptionRepository extends SubscriptionRepository {
       checkoutUrl: null,
       currentPeriodEnd: null,
       canceledAt: null,
+      version: 0,
       createdAt: now,
       updatedAt: now,
     };
@@ -85,16 +86,35 @@ export class InMemorySubscriptionRepository extends SubscriptionRepository {
     this.update(id, { externalId, checkoutUrl });
   }
 
-  async markAbandoned(id: string, abandonedAt: Date): Promise<void> {
+  async markAbandoned(id: string, previousVersion: number, abandonedAt: Date): Promise<'updated' | 'conflict'> {
+    if (!this.matchesVersion(id, previousVersion)) {
+      return 'conflict';
+    }
     this.update(id, { status: 'canceled', canceledAt: abandonedAt, trialEndsAt: null, checkoutUrl: null });
+    return 'updated';
   }
 
-  async markCanceled(id: string, { canceledAt, accessUntil }: Cancellation): Promise<void> {
+  async markCanceled(id: string, previousVersion: number, { canceledAt, accessUntil }: Cancellation): Promise<'updated' | 'conflict'> {
+    if (!this.matchesVersion(id, previousVersion)) {
+      return 'conflict';
+    }
     this.update(id, { status: 'canceled', canceledAt, currentPeriodEnd: accessUntil, checkoutUrl: null });
+    return 'updated';
   }
 
-  async applyProviderState(id: string, state: ProviderState): Promise<Subscription> {
+  async applyProviderState(id: string, previousVersion: number, state: ProviderState): Promise<Subscription | 'conflict'> {
+    if (!this.matchesVersion(id, previousVersion)) {
+      return 'conflict';
+    }
     return this.update(id, state);
+  }
+
+  private matchesVersion(id: string, previousVersion: number): boolean {
+    const existing = this.subscriptions.get(id);
+    if (!existing) {
+      throw new Error(`Subscription not found: ${id}`);
+    }
+    return existing.version === previousVersion;
   }
 
   private update(id: string, patch: Partial<Subscription>): Subscription {
@@ -102,7 +122,7 @@ export class InMemorySubscriptionRepository extends SubscriptionRepository {
     if (!existing) {
       throw new Error(`Subscription not found: ${id}`);
     }
-    const updated: Subscription = { ...existing, ...patch, updatedAt: new Date() };
+    const updated: Subscription = { ...existing, ...patch, version: existing.version + 1, updatedAt: new Date() };
     this.subscriptions.set(id, updated);
     return updated;
   }
