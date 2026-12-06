@@ -21,6 +21,7 @@ import {
 } from '@nestjs/authentication';
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
 import { DeleteAccountUseCase } from '../../application/use-cases/delete-account/delete-account.use-case';
+import { GetCurrentAccountUseCase } from '../../application/use-cases/get-current-account/get-current-account.use-case';
 import { SignInWithPasswordUseCase } from '../../application/use-cases/sign-in-with-password/sign-in-with-password.use-case';
 import { SignUpWithCredentialUseCase } from '../../application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import {
@@ -54,6 +55,7 @@ export class AuthController {
     private readonly emailVerificationService: EmailVerificationService,
     private readonly emailService: EmailService,
     private readonly deleteAccountUseCase: DeleteAccountUseCase,
+    private readonly getCurrentAccount: GetCurrentAccountUseCase,
   ) {}
 
   @Public()
@@ -131,8 +133,17 @@ export class AuthController {
   }
 
   @Get('me')
-  me(@CurrentUser() user: User) {
-    return { user };
+  async me(
+    @CurrentUser() user: User,
+    @CurrentSession() session: SessionRecord,
+  ) {
+    const account = await this.getCurrentAccount.execute({ userId: user.id });
+    return {
+      user,
+      session: { expiresAt: session.expiresAt },
+      hasPassword: account.hasPassword,
+      onboardingCompletedAt: account.onboardingCompletedAt,
+    };
   }
 
   @Delete('me')

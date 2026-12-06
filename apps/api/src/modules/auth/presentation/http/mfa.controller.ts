@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Post,
   UnauthorizedException,
@@ -37,6 +38,17 @@ export class MfaController {
     private readonly signInService: SignInService,
     private readonly sessionService: SessionService,
   ) {}
+
+  @Get()
+  async status(@CurrentUser('id') userId: string) {
+    const enrolled = await this.mfaService.isEnrolled(userId);
+    return {
+      enrolled,
+      recoveryCodesRemaining: enrolled
+        ? await this.mfaService.remainingRecoveryCodes(userId)
+        : 0,
+    };
+  }
 
   @RateLimit({ name: 'mfa-enroll', limit: 10, windowSeconds: 60 })
   @Post('enroll')

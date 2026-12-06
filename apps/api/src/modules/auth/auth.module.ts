@@ -18,6 +18,7 @@ import { AppleWebClient } from './domain/apple/apple-web.client';
 import { AppleLoginStateRepository } from './domain/apple/apple-login-state.repository';
 import { HttpAppleWebClient } from './infrastructure/apple/http-apple-web.client';
 import { PrismaAppleLoginStateRepository } from './infrastructure/apple/prisma-apple-login-state.repository';
+import { GetCurrentAccountUseCase } from './application/use-cases/get-current-account/get-current-account.use-case';
 import { AppleController } from './presentation/http/apple.controller';
 import { SignInWithAppleUseCase } from './application/use-cases/sign-in-with-apple/sign-in-with-apple.use-case';
 import { AppleIdentityVerifier } from './domain/credentials/apple-identity-verifier';
@@ -76,6 +77,7 @@ import { PrismaAccountRepository } from './infrastructure/account/prisma-account
     SignUpWithCredentialUseCase,
     SignInWithPasswordUseCase,
     SignInWithAppleUseCase,
+    GetCurrentAccountUseCase,
     AppleWebLoginService,
     { provide: AppleWebClient, useClass: HttpAppleWebClient },
     {

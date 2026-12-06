@@ -39,6 +39,7 @@ import { InMemoryUserRepository } from '../../user/infrastructure/in-memory-user
 import { SessionAuth } from '../presentation/http/session-auth.provider';
 import { AuthController } from '../presentation/http/auth.controller';
 import { EmailVerificationController } from '../presentation/http/email-verification.controller';
+import { GetCurrentAccountUseCase } from '../application/use-cases/get-current-account/get-current-account.use-case';
 import { AppleController } from '../presentation/http/apple.controller';
 import { SignInWithAppleUseCase } from '../application/use-cases/sign-in-with-apple/sign-in-with-apple.use-case';
 import { AppleIdentityVerifier } from '../domain/credentials/apple-identity-verifier';
@@ -242,6 +243,7 @@ export async function buildAuthTestApp({
       ResolveOAuthAccountUseCase,
       SignInWithPasswordUseCase,
       SignInWithAppleUseCase,
+      GetCurrentAccountUseCase,
       AppleWebLoginService,
       { provide: AppleWebClient, useValue: appleWebClient },
       {

@@ -26,6 +26,14 @@ export class PrismaUserRepository extends UserRepository {
     await this.prisma.user.deleteMany({ where: { id } });
   }
 
+  async findOnboardingCompletedAt(id: string): Promise<Date | null> {
+    const row = await this.prisma.user.findUnique({
+      where: { id },
+      select: { onboardingCompletedAt: true },
+    });
+    return row?.onboardingCompletedAt ?? null;
+  }
+
   async markEmailVerified(id: string, email: string): Promise<boolean> {
     const { count } = await this.prisma.user.updateMany({
       where: { id, email },

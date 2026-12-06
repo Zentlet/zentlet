@@ -26,6 +26,10 @@ export class InMemoryUserRepository extends UserRepository {
     this.users.delete(id);
   }
 
+  async findOnboardingCompletedAt(): Promise<Date | null> {
+    return null;
+  }
+
   async markEmailVerified(id: string, email: string): Promise<boolean> {
     const user = this.users.get(id);
     if (!user || user.email !== email) {

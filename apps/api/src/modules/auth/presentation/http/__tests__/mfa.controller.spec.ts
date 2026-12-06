@@ -50,6 +50,29 @@ describe('two-factor authentication', () => {
     return { secret, recoveryCodes: recoveryCodes as string[] };
   };
 
+  it('reports that two-factor is off for a customer without an authenticator', async () => {
+    const client = await signIn();
+
+    await client
+      .get('/auth/mfa')
+      .expect(200)
+      .expect({ enrolled: false, recoveryCodesRemaining: 0 });
+  });
+
+  it('reports the authenticator and how many recovery codes are left', async () => {
+    const { recoveryCodes } = await enrolledCustomer();
+    const client = await signIn();
+    await client
+      .post('/auth/mfa/verify')
+      .send({ recoveryCode: recoveryCodes[0] })
+      .expect(200);
+
+    await client
+      .get('/auth/mfa')
+      .expect(200)
+      .expect({ enrolled: true, recoveryCodesRemaining: 9 });
+  });
+
   it('requires a session to enroll', async () => {
     await request(app.getHttpServer()).post('/auth/mfa/enroll').expect(401);
   });
