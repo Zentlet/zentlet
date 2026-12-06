@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ResilienceService, type ResiliencePolicy } from '@nestjs/resilience';
 
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
@@ -16,9 +17,10 @@ export class WhatsappCloudMessenger extends WhatsappMessenger {
   constructor(
     private readonly logger: Logger,
     resilience: ResilienceService,
+    configService: ConfigService,
   ) {
     super();
-    this.config = readWhatsappMessengerConfig();
+    this.config = readWhatsappMessengerConfig(configService);
     this.resilience = resilience.preset('whatsapp');
   }
 

@@ -9,7 +9,12 @@ import type { BudgetNotification } from '../../../domain/budget-notifier';
 import { BudgetNotifier } from '../../../domain/budget-notifier';
 import { BudgetNotFoundError } from '../../../domain/budget.errors';
 import { crossedAlert } from '../../rules/alert.rules';
-import { activePeriod, fromISODate, limitAt, toISODate } from '../../rules/period.rules';
+import {
+  activePeriod,
+  fromISODate,
+  limitAt,
+  toISODate,
+} from '../../rules/period.rules';
 import type { CheckBudgetInput } from './check-budget.input';
 import type { CheckBudgetOutput } from './check-budget.output';
 
@@ -26,25 +31,41 @@ export class CheckBudgetUseCase {
     private readonly logger: Logger,
   ) {}
 
-  async execute(input: CheckBudgetInput, now = new Date()): Promise<CheckBudgetOutput> {
-    const budget = await this.budgetRepository.findOwned(input.budgetId, input.userId);
+  async execute(
+    input: CheckBudgetInput,
+    now = new Date(),
+  ): Promise<CheckBudgetOutput> {
+    const budget = await this.budgetRepository.findOwned(
+      input.budgetId,
+      input.userId,
+    );
     if (!budget) {
       throw new BudgetNotFoundError(input.budgetId);
     }
 
     const today = toISODate(now);
     const period = activePeriod(
-      { kind: budget.kind, periodUnit: budget.periodUnit, periodCount: budget.periodCount, startDate: toISODate(budget.startDate) },
+      {
+        kind: budget.kind,
+        periodUnit: budget.periodUnit,
+        periodCount: budget.periodCount,
+        startDate: toISODate(budget.startDate),
+      },
       today,
     );
     if (!period) {
       return { checked: false };
     }
 
-    const limits = await this.budgetLimitRepository.findAllByBudgetId(budget.id);
+    const limits = await this.budgetLimitRepository.findAllByBudgetId(
+      budget.id,
+    );
     const limit = limitAt(
       toISODate(budget.startDate),
-      limits.map((entry) => ({ effectiveFrom: toISODate(entry.effectiveFrom), amount: entry.amount })),
+      limits.map((entry) => ({
+        effectiveFrom: toISODate(entry.effectiveFrom),
+        amount: entry.amount,
+      })),
       period.from,
     );
     if (limit === null) {
@@ -58,12 +79,6 @@ export class CheckBudgetUseCase {
         categoryId: budget.categoryId,
         listId: budget.listId,
         from: fromISODate(period.from),
-        // `period.to` is the exclusive start of the NEXT period. The shared
-        // SummarizeTransactionsUseCase filters with `lte`, not `lt`, so a
-        // transaction dated exactly at that boundary would otherwise be
-        // double-counted into both this period and the next one. Step back
-        // one millisecond to make the inclusive upper bound land on the last
-        // instant of this period instead.
         to: new Date(fromISODate(period.to).getTime() - ONE_MS),
       }),
       this.budgetAlertRepository.findAllByBudgetId(budget.id),
@@ -92,7 +107,10 @@ export class CheckBudgetUseCase {
       await this.budgetNotifier.notify(notification);
       return true;
     } catch (error) {
-      this.logger.error({ err: error, budgetId: notification.budgetId }, 'budget.notify_failed');
+      this.logger.error(
+        { err: error, budgetId: notification.budgetId },
+        'budget.notify_failed',
+      );
       return false;
     }
   }

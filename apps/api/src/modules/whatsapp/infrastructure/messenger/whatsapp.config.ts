@@ -1,3 +1,5 @@
+import type { ConfigService } from '@nestjs/config';
+
 export type WhatsappMessengerConfig = {
   accessToken: string;
   phoneNumberId: string;
@@ -6,9 +8,9 @@ export type WhatsappMessengerConfig = {
 
 const DEFAULT_GRAPH_VERSION = 'v23.0';
 
-export function readWhatsappMessengerConfig(): WhatsappMessengerConfig | null {
-  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+export function readWhatsappMessengerConfig(config: ConfigService): WhatsappMessengerConfig | null {
+  const accessToken = config.get<string>('WHATSAPP_ACCESS_TOKEN')?.trim();
+  const phoneNumberId = config.get<string>('WHATSAPP_PHONE_NUMBER_ID')?.trim();
   if (!accessToken || !phoneNumberId) {
     return null;
   }
@@ -16,6 +18,6 @@ export function readWhatsappMessengerConfig(): WhatsappMessengerConfig | null {
   return {
     accessToken,
     phoneNumberId,
-    graphVersion: process.env.WHATSAPP_GRAPH_VERSION?.trim() || DEFAULT_GRAPH_VERSION,
+    graphVersion: config.get<string>('WHATSAPP_GRAPH_VERSION')?.trim() || DEFAULT_GRAPH_VERSION,
   };
 }

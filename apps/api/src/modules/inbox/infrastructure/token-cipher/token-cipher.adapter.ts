@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 import { TokenCipher } from '../../domain/token-cipher';
 
@@ -8,15 +9,19 @@ const ALGORITHM = 'aes-256-gcm';
 const IV_BYTES = 12;
 const VERSION = 'v1';
 
-function encryptionKey(): Buffer | null {
-  const secret = process.env.TOKEN_ENCRYPTION_KEY?.trim();
-  return secret ? createHash('sha256').update(secret).digest() : null;
-}
-
 @Injectable()
 export class AesTokenCipher extends TokenCipher {
+  constructor(private readonly config: ConfigService) {
+    super();
+  }
+
+  private encryptionKey(): Buffer | null {
+    const secret = this.config.get<string>('TOKEN_ENCRYPTION_KEY')?.trim();
+    return secret ? createHash('sha256').update(secret).digest() : null;
+  }
+
   isConfigured(): boolean {
-    return encryptionKey() !== null;
+    return this.encryptionKey() !== null;
   }
 
   seal(plain: string): string {
@@ -39,7 +44,7 @@ export class AesTokenCipher extends TokenCipher {
   }
 
   private requireKey(): Buffer {
-    const key = encryptionKey();
+    const key = this.encryptionKey();
     if (!key) {
       throw new Error('TOKEN_ENCRYPTION_KEY is not configured');
     }

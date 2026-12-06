@@ -1,5 +1,6 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
+import appConfig from '../../../../config/app/app.config';
 import turnstileConfig from '../../../../config/turnstile/turnstile.config';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { CaptchaVerifier } from '../../domain/captcha-verifier';
@@ -16,13 +17,15 @@ export class TurnstileCaptchaVerifier
   constructor(
     @Inject(turnstileConfig.KEY)
     private readonly config: ConfigType<typeof turnstileConfig>,
+    @Inject(appConfig.KEY)
+    private readonly app: ConfigType<typeof appConfig>,
     private readonly logger: Logger,
   ) {
     super();
   }
 
   onModuleInit(): void {
-    if (!this.isEnabled && process.env.NODE_ENV === 'production') {
+    if (!this.isEnabled && this.app.nodeEnv === 'production') {
       throw new Error(
         'TURNSTILE_SECRET_KEY is not set: refusing to start in production with bot/abuse protection disabled',
       );

@@ -1,5 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService, type ConfigType } from '@nestjs/config';
 
+import appConfig from '../../../../config/app/app.config';
+import googleConfig from '../../../../config/google/google.config';
 import { GmailClient, type GmailGrant, type GmailHistoryPage, type GmailMessage } from '../../domain/gmail-client';
 import type { GmailWatch } from '../../domain/gmail-connection/gmail-connection';
 import { TokenCipher } from '../../domain/token-cipher';
@@ -41,15 +44,20 @@ async function nullWhenNotFound<T>(request: Promise<T>): Promise<T | null> {
 
 @Injectable()
 export class FetchGmailClient extends GmailClient {
-  constructor(private readonly tokenCipher: TokenCipher) {
+  constructor(
+    private readonly tokenCipher: TokenCipher,
+    @Inject(googleConfig.KEY) private readonly google: ConfigType<typeof googleConfig>,
+    @Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
+    private readonly configService: ConfigService,
+  ) {
     super();
   }
 
   private config(): GmailConfig | null {
-    const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
-    const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
-    const topic = process.env.GMAIL_PUBSUB_TOPIC?.trim();
-    const baseUrl = process.env.API_BASE_URL?.trim();
+    const clientId = this.google.clientId?.trim();
+    const clientSecret = this.google.clientSecret?.trim();
+    const topic = this.configService.get<string>('GMAIL_PUBSUB_TOPIC')?.trim();
+    const baseUrl = this.app.apiBaseUrl?.trim();
     if (!clientId || !clientSecret || !topic || !baseUrl || !this.tokenCipher.isConfigured()) {
       return null;
     }

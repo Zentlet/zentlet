@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService, type ConfigType } from '@nestjs/config';
 import { ResilienceService, type ResiliencePolicy } from '@nestjs/resilience';
 
+import appConfig from '../../../../config/app/app.config';
 import {
   BillingProvider,
   BillingProviderError,
@@ -52,6 +54,8 @@ export class MercadoPagoProvider extends BillingProvider {
   constructor(
     private readonly logger: Logger,
     resilience: ResilienceService,
+    @Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
+    private readonly config: ConfigService,
   ) {
     super();
     this.resilience = resilience.preset('mercadopago');
@@ -119,21 +123,21 @@ export class MercadoPagoProvider extends BillingProvider {
   }
 
   private isProduction(): boolean {
-    // NODE_ENV, not VERCEL_ENV: this adapter runs in a standalone Nest process,
+    // nodeEnv, not VERCEL_ENV: this adapter runs in a standalone Nest process,
     // not on Vercel, so the Next.js deployment env var does not apply here.
-    return process.env.NODE_ENV === 'production';
+    return this.app.nodeEnv === 'production';
   }
 
   private sandboxPayerEmail(): string | undefined {
-    return this.isProduction() ? undefined : process.env.MERCADOPAGO_TEST_PAYER_EMAIL || undefined;
+    return this.isProduction() ? undefined : this.config.get<string>('MERCADOPAGO_TEST_PAYER_EMAIL') || undefined;
   }
 
   private apiUrl(): string {
-    return (!this.isProduction() && process.env.MERCADOPAGO_API_URL) || PRODUCTION_API_URL;
+    return (!this.isProduction() && this.config.get<string>('MERCADOPAGO_API_URL')) || PRODUCTION_API_URL;
   }
 
   private requireEnv(name: string): string {
-    const value = process.env[name];
+    const value = this.config.get<string>(name);
     if (!value) {
       throw new BillingProviderError(`${name} is not configured`, 500);
     }

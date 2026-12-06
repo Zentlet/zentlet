@@ -4,7 +4,12 @@ import type { Budget } from '../../../domain/budget/budget';
 import { BudgetRepository } from '../../../domain/budget/budget.repository';
 import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';
 import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
-import { BudgetIdTakenError, CategoryNotOwnedError, DuplicateBudgetError, TransactionListNotOwnedError } from '../../../domain/budget.errors';
+import {
+  BudgetIdTakenError,
+  CategoryNotOwnedError,
+  DuplicateBudgetError,
+  TransactionListNotOwnedError,
+} from '../../../domain/budget.errors';
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { TransactionListOwnershipPort } from '../../../domain/transaction-list-ownership.port';
 import { DEFAULT_ALERTS } from '../../rules/alert.rules';
@@ -33,12 +38,18 @@ export class CreateBudgetUseCase {
       }
     }
 
-    const ownsCategory = await this.categoryOwnership.belongsToUser(input.categoryId, input.userId);
+    const ownsCategory = await this.categoryOwnership.belongsToUser(
+      input.categoryId,
+      input.userId,
+    );
     if (!ownsCategory) {
       throw new CategoryNotOwnedError(input.categoryId);
     }
 
-    const ownsList = await this.transactionListOwnership.belongsToUser(input.listId, input.userId);
+    const ownsList = await this.transactionListOwnership.belongsToUser(
+      input.listId,
+      input.userId,
+    );
     if (!ownsList) {
       throw new TransactionListNotOwnedError(input.listId);
     }
@@ -59,9 +70,10 @@ export class CreateBudgetUseCase {
 
     const created = await this.budgetRepository.create(draft);
     if (created === 'id_taken') {
-      // Lost the race between our existence check and the insert: another
-      // request with the same id landed first.
-      const retried = await this.budgetRepository.findOwned(draft.id, input.userId);
+      const retried = await this.budgetRepository.findOwned(
+        draft.id,
+        input.userId,
+      );
       if (!retried) {
         throw new BudgetIdTakenError(draft.id);
       }
@@ -76,13 +88,21 @@ export class CreateBudgetUseCase {
       effectiveFrom: created.startDate,
       amount: input.initialLimitAmount,
     });
-    await this.budgetAlertRepository.replaceAllForBudget(created.id, DEFAULT_ALERTS);
+    await this.budgetAlertRepository.replaceAllForBudget(
+      created.id,
+      DEFAULT_ALERTS,
+    );
 
     return { budget: created, limit, created: true };
   }
 
-  private async toOutput(budget: Budget, created: boolean): Promise<CreateBudgetOutput> {
-    const limits = await this.budgetLimitRepository.findAllByBudgetId(budget.id);
+  private async toOutput(
+    budget: Budget,
+    created: boolean,
+  ): Promise<CreateBudgetOutput> {
+    const limits = await this.budgetLimitRepository.findAllByBudgetId(
+      budget.id,
+    );
     return { budget, limit: currentLimitOf(limits), created };
   }
 }

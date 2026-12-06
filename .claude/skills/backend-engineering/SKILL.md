@@ -4,7 +4,7 @@ description: "Trigger: backend code, NestJS, guard, service, use case, module, c
 license: Apache-2.0
 metadata:
   author: "cesarcunyarache"
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Backend Engineering
@@ -88,6 +88,7 @@ and maintainability.**
 | A layer folder (`domain/`, `infrastructure/`) growing flat files | Keep flat or split into sub-concept folders | `architecture.md#folder-organization` |
 | Shared logic reused by ≥2 use cases | Domain Service, Application Service, or stays duplicated-but-simple | `domain-driven-design.md#service-placement` |
 | Several `.spec.ts` siblings in one folder | Colocated next to source, or grouped under `__tests__/` | `testing.md#test-file-organization` |
+| Behavior must vary by type/condition, or be added around an existing call without editing it | Name the GoF/architectural pattern that fits (Strategy, Decorator, Factory, Observer, Chain of Responsibility, ...) and check it's actually earned here, not already covered by an existing mechanism | `design-patterns.md` |
 
 ## Execution Steps
 
@@ -112,6 +113,7 @@ which references you consulted, and verification commands run with results.
 ## References
 
 - `references/architecture.md` — layers, dependency rule, module boundaries, extraction/constant/dependency thresholds.
+- `references/design-patterns.md` — catalog of classic design patterns (Strategy, Factory, Builder, Decorator, Adapter, Facade, Observer, Command, Chain of Responsibility, Specification, Singleton), each with the concrete problem it solves, the SOLID principle it serves, its reflex misuse, and where it already exists in this repo under a different name.
 - `references/domain-driven-design.md` — Entity/VO/Aggregate/Domain Service/Use Case/Repository/Bounded Context/Event: when each earns its keep.
 - `references/nestjs.md` — Module/Guard/Interceptor/Pipe/Filter/Middleware: responsibility and layer of each.
 - `references/security.md` — validation, authN/authZ, rate limiting, abuse/enumeration, sensitive data, external providers.

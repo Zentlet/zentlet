@@ -1,4 +1,7 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { type ConfigType } from '@nestjs/config';
 import pino, { type DestinationStream, type LevelWithSilent } from 'pino';
+import appConfig from '../../../config/app/app.config';
 import { Logger, type LogContext } from './logger';
 
 const REDACT_PATHS = [
@@ -15,9 +18,9 @@ const REDACT_PATHS = [
   'headers.authorization',
 ].flatMap((path) => [path, `*.${path}`]);
 
-function resolveLevel(): LevelWithSilent {
-  const isDev = process.env.NODE_ENV !== 'production';
-  const level = process.env.LOG_LEVEL;
+function resolveLevel(config: ConfigType<typeof appConfig>): LevelWithSilent {
+  const isDev = config.nodeEnv !== 'production';
+  const level = config.logLevel;
   if (level && (level === 'silent' || level in pino.levels.values)) return level as LevelWithSilent;
   return isDev ? 'debug' : 'info';
 }
@@ -31,14 +34,15 @@ const devStream: DestinationStream = {
   },
 };
 
+@Injectable()
 export class PinoLogger extends Logger {
   private readonly instance: pino.Logger;
 
-  constructor() {
+  constructor(@Inject(appConfig.KEY) config: ConfigType<typeof appConfig>) {
     super();
-    const isDev = process.env.NODE_ENV !== 'production';
+    const isDev = config.nodeEnv !== 'production';
     const options: pino.LoggerOptions = {
-      level: resolveLevel(),
+      level: resolveLevel(config),
       base: null,
       timestamp: pino.stdTimeFunctions.isoTime,
       formatters: { level: (label) => ({ level: label }) },

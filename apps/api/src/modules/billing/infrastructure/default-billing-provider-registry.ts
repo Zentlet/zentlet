@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 import { BillingProviderError, type BillingProvider } from '../domain/billing-provider/billing-provider';
 import { BillingProviderRegistry } from '../domain/billing-provider/billing-provider-registry';
@@ -10,13 +11,13 @@ const DEFAULT_PROVIDER = 'mercadopago';
 export class DefaultBillingProviderRegistry extends BillingProviderRegistry {
   private readonly providers: Map<string, BillingProvider>;
 
-  constructor(mercadoPagoProvider: MercadoPagoProvider) {
+  constructor(mercadoPagoProvider: MercadoPagoProvider, private readonly config: ConfigService) {
     super();
     this.providers = new Map([[mercadoPagoProvider.name, mercadoPagoProvider]]);
   }
 
   current(): BillingProvider {
-    return this.get(process.env.BILLING_PROVIDER || DEFAULT_PROVIDER);
+    return this.get(this.config.get('BILLING_PROVIDER', DEFAULT_PROVIDER));
   }
 
   get(name: string): BillingProvider {
