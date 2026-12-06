@@ -41,9 +41,9 @@ export class PrismaGmailConnectionRepository extends GmailConnectionRepository {
   }
 
   async save(userId: string, { sealedRefreshToken, ...connection }: GmailConnectionData): Promise<'saved' | 'taken'> {
-    const data = { ...connection, refreshToken: sealedRefreshToken };
+    const payload = { ...connection, refreshToken: sealedRefreshToken };
     try {
-      await this.prisma.gmailConnection.upsert({ where: { userId }, create: { userId, ...data }, update: data });
+      await this.prisma.gmailConnection.upsert({ where: { userId }, create: { userId, ...payload }, update: payload });
       return 'saved';
     } catch (error) {
       if (isUniqueViolation(error)) {
