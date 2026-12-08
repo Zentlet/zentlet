@@ -25,6 +25,8 @@ import { InviteToTransactionListUseCase } from './application/use-cases/invite-t
 import { ListTransactionListMembersUseCase } from './application/use-cases/list-transaction-list-members/list-transaction-list-members.use-case';
 import { ListTransactionsUseCase } from './application/use-cases/list-transactions/list-transactions.use-case';
 import { RemoveTransactionListMemberUseCase } from './application/use-cases/remove-transaction-list-member/remove-transaction-list-member.use-case';
+import { ScanReceiptUseCase } from './application/use-cases/scan-receipt/scan-receipt.use-case';
+import { SuggestTransactionCategoryUseCase } from './application/use-cases/suggest-transaction-category/suggest-transaction-category.use-case';
 import { RevokeTransactionListInviteUseCase } from './application/use-cases/revoke-transaction-list-invite/revoke-transaction-list-invite.use-case';
 import { SummarizeTransactionsUseCase } from './application/use-cases/summarize-transactions/summarize-transactions.use-case';
 import { TransferTransactionListOwnershipUseCase } from './application/use-cases/transfer-transaction-list-ownership/transfer-transaction-list-ownership.use-case';
@@ -55,6 +57,7 @@ import { TransactionListInviteTokenController } from './presentation/http/transa
 import { TransactionListInviteController } from './presentation/http/transaction-list-invite.controller';
 import { TransactionListMemberController } from './presentation/http/transaction-list-member.controller';
 import { TransactionListController } from './presentation/http/transaction-list.controller';
+import { TransactionAiController } from './presentation/http/transaction-ai.controller';
 import { TransactionController } from './presentation/http/transaction.controller';
 
 @Module({
@@ -66,6 +69,7 @@ import { TransactionController } from './presentation/http/transaction.controlle
     TransactionListInviteController,
     TransactionListMemberController,
     TransactionListInviteTokenController,
+    TransactionAiController,
   ],
   providers: [
     GetTransactionUseCase,
@@ -95,6 +99,8 @@ import { TransactionController } from './presentation/http/transaction.controlle
     TransferTransactionListOwnershipUseCase,
     HandOverTransactionListsUseCase,
     EnsurePrivateTransactionListUseCase,
+    SuggestTransactionCategoryUseCase,
+    ScanReceiptUseCase,
     { provide: TransactionRepository, useClass: PrismaTransactionRepository },
     { provide: TransactionListRepository, useClass: PrismaTransactionListRepository },
     { provide: TransactionListMemberRepository, useClass: PrismaTransactionListMemberRepository },

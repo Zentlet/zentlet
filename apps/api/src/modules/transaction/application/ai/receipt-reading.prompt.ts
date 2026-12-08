@@ -1,7 +1,6 @@
-import type { WhatsappCategory } from '../../domain/whatsapp-ledger/whatsapp-ledger';
-import { formatPromptCategories } from './prompt-categories';
+import { formatPromptCategories, type PromptCategory } from './prompt-categories';
 
-export function buildReceiptReadingPrompt(categories: WhatsappCategory[], today: string): string {
+export function buildReceiptReadingPrompt(categories: readonly PromptCategory[], today: string): string {
   return `
 Eres un experto en finanzas personales que registra movimientos a partir de una imagen.
 

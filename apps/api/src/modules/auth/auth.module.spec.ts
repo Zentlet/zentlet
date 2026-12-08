@@ -13,6 +13,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import appConfig from '../../config/app/app.config';
 import appleConfig from '../../config/apple/apple.config';
 import turnstileConfig from '../../config/turnstile/turnstile.config';
+import { AiQuota } from '../../shared/infrastructure/ai/ai-quota';
+import { AiService } from '../../shared/infrastructure/ai/ai.service';
 import { BackgroundRunner } from '../../shared/infrastructure/background/background-runner';
 import { KvService } from '../../shared/infrastructure/kv/kv.service';
 import { RateLimitService } from '../../shared/infrastructure/rate-limit/rate-limit.service';
@@ -56,6 +58,8 @@ const none = { clientId: undefined, clientSecret: undefined };
     { provide: ConfigService, useValue: new ConfigService() },
     { provide: BackgroundRunner, useValue: { run: () => {} } },
     { provide: KvService, useValue: { withStore: async () => null } },
+    { provide: AiService, useValue: {} },
+    { provide: AiQuota, useValue: {} },
   ],
   exports: [
     RateLimitService,
@@ -69,6 +73,8 @@ const none = { clientId: undefined, clientSecret: undefined };
     ConfigService,
     BackgroundRunner,
     KvService,
+    AiService,
+    AiQuota,
   ],
 })
 class InfrastructureStubModule {}

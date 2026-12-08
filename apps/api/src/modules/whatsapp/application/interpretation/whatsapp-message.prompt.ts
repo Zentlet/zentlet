@@ -1,7 +1,7 @@
+import { formatPromptCategories } from '../../../transaction/index';
 import type { ChatProfile } from '../../domain/chat-profile';
 import type { WhatsappCategory } from '../../domain/whatsapp-ledger/whatsapp-ledger';
 import type { ConversationTurn, MovementDraft } from '../../domain/whatsapp-link/whatsapp-link';
-import { formatPromptCategories } from './prompt-categories';
 
 const MAX_REPLY_CHARS = 300;
 

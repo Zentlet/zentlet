@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+import { promptCategoriesSchema } from './prompt-categories';
+
+export const RECEIPT_IMAGE_TYPES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
+export const RECEIPT_IMAGE_MAX_BYTES = 900_000;
+
+export const receiptReadingInputSchema = z.object({
+  categories: promptCategoriesSchema,
+  today: z.iso.date(),
+});
+
 export const receiptExtractionSchema = z.object({
   isReceipt: z.boolean(),
   amount: z.number().nullable(),
