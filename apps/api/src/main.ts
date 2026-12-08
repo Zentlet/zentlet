@@ -1,16 +1,19 @@
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule, ObserveInstrument } from './app.module';
 import appConfig from './config/app/app.config';
 import { buildCorsOptions } from './cors-options';
+import { registerJsonBodyParsers } from './shared/presentation/http/json-body-limits';
 import appleConfig from './config/apple/apple.config';
 import { withAppleOrigin } from './modules/auth/apple-trusted-origin';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     instrument: ObserveInstrument,
     rawBody: true,
   });
+  registerJsonBodyParsers(app);
   app.useSecurityHeaders();
   const config = app.get(appConfig.KEY);
   app.useGlobalPipes(new StandardSchemaValidationPipe());
