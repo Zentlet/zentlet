@@ -1,6 +1,8 @@
 import { createHmac } from 'node:crypto';
+import { ConfigService, type ConfigType } from '@nestjs/config';
 import type { ResilienceService } from '@nestjs/resilience';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type appConfig from '../../../../../config/app/app.config';
 import type { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { BillingProviderError } from '../../../domain/billing-provider/billing-provider';
 import type { WebhookRequest } from '../../../domain/billing-provider/billing-provider';
@@ -59,7 +61,12 @@ function signedNotification({
 }
 
 function provider(): MercadoPagoProvider {
-  return new MercadoPagoProvider(fakeLogger, fakeResilience);
+  const appConfigReadingStubbedNodeEnv = {
+    get nodeEnv() {
+      return process.env.NODE_ENV === 'production' ? ('production' as const) : ('development' as const);
+    },
+  } as ConfigType<typeof appConfig>;
+  return new MercadoPagoProvider(fakeLogger, fakeResilience, appConfigReadingStubbedNodeEnv, new ConfigService());
 }
 
 beforeEach(() => {

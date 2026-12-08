@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { grantsAccess, PAST_DUE_GRACE_DAYS } from '../subscription-access.rules';
+import { effectivePlan, grantsAccess, PAST_DUE_GRACE_DAYS } from '../subscription-access.rules';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-10-15T12:00:00Z');
@@ -30,5 +30,25 @@ describe('grantsAccess', () => {
 
   it('pending never grants access', () => {
     expect(grantsAccess({ status: 'pending', trialEndsAt: null, currentPeriodEnd: null }, NOW)).toBe(false);
+  });
+});
+
+describe('effectivePlan', () => {
+  it('is the default plan when no subscription grants access', () => {
+    expect(effectivePlan([], NOW)).toBe('free');
+    expect(effectivePlan([{ planKey: 'pro', status: 'pending', trialEndsAt: null, currentPeriodEnd: null }], NOW)).toBe('free');
+  });
+
+  it('is the plan of the first subscription that grants access', () => {
+    const history = [
+      { planKey: 'pro', status: 'pending' as const, trialEndsAt: null, currentPeriodEnd: null },
+      { planKey: 'pro', status: 'canceled' as const, trialEndsAt: null, currentPeriodEnd: days(3) },
+    ];
+
+    expect(effectivePlan(history, NOW)).toBe('pro');
+  });
+
+  it('falls back to the default plan when the granting subscription has an unknown plan key', () => {
+    expect(effectivePlan([{ planKey: 'legacy', status: 'active', trialEndsAt: null, currentPeriodEnd: null }], NOW)).toBe('free');
   });
 });

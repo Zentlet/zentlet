@@ -1,4 +1,5 @@
 import type { SubscriptionStatus } from '../../domain/billing.types';
+import { DEFAULT_PLAN, isPlanKey, type PlanKey } from '../../domain/plan-catalog';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const PAST_DUE_GRACE_DAYS = 10;
@@ -25,4 +26,12 @@ export function grantsAccess(subscription: AccessWindow, now: Date): boolean {
     case 'pending':
       return false;
   }
+}
+
+export function effectivePlan(history: (AccessWindow & { planKey: string })[], now: Date): PlanKey {
+  const granting = history.find((subscription) => grantsAccess(subscription, now));
+  if (granting && isPlanKey(granting.planKey)) {
+    return granting.planKey;
+  }
+  return DEFAULT_PLAN;
 }
