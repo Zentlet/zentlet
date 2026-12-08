@@ -227,3 +227,27 @@ model MagicLinkCode {
   @@index([expiresAt])
   @@map("magic_link_code")
 }
+
+model RefreshToken {
+  id              String    @id
+  familyId        String
+  userId          String
+  createdAt       DateTime
+  expiresAt       DateTime
+  familyExpiresAt DateTime
+  usedAt          DateTime?
+  claims          Json?
+
+  @@index([familyId])
+  @@index([userId])
+  @@index([familyExpiresAt])
+  @@map("refresh_token")
+}
+
+model RefreshTokenRevocation {
+  familyId  String   @id
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("refresh_token_revocation")
+}

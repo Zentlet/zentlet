@@ -36,6 +36,8 @@ import { OidcAccountLinker } from '../infrastructure/oidc/oidc-account-linker';
 import { NodePasswordHasher } from '../infrastructure/credentials/node-password-hasher';
 import { InMemoryUserRepository } from '../../user/infrastructure/in-memory-user.repository';
 import { SessionAuth } from '../presentation/http/session-auth.provider';
+import { JwtAuth } from '../presentation/http/jwt-auth.provider';
+import { TokenController } from '../presentation/http/token.controller';
 import { AuthController } from '../presentation/http/auth.controller';
 import { EmailVerificationController } from '../presentation/http/email-verification.controller';
 import { GetCurrentAccountUseCase } from '../application/use-cases/get-current-account/get-current-account.use-case';
@@ -149,6 +151,7 @@ function testOptions(
     google: configured,
     github: { clientId: undefined, clientSecret: undefined },
     totpEncryptionKey: TEST_TOTP_ENCRYPTION_KEY,
+    jwtSecret: 'test-jwt-secret-'.padEnd(32, 'x'),
     appleWebEnabled: true,
   });
   const providers = oauth
@@ -227,6 +230,7 @@ export async function buildAuthTestApp({
     imports: [AuthenticationModule.forRoot(testOptions(oauth, fake))],
     controllers: [
       AuthController,
+      TokenController,
       EmailVerificationController,
       PasswordResetController,
       OidcController,
@@ -240,6 +244,7 @@ export async function buildAuthTestApp({
       PasskeyAccounts,
       MagicLinkMailer,
       SessionAuth,
+      JwtAuth,
       EmailVerificationMailer,
       PasswordResetMailer,
       OidcAccountLinker,

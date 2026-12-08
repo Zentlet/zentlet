@@ -10,6 +10,7 @@ describe('app config', () => {
     delete process.env.API_BASE_URL;
     delete process.env.TRUST_PROXY_HOPS;
     delete process.env.TOTP_ENCRYPTION_KEY;
+    delete process.env.JWT_SECRET;
     delete process.env.LOG_LEVEL;
     delete process.env.TRUSTED_ORIGINS;
     delete process.env.APP_URL;
@@ -27,6 +28,7 @@ describe('app config', () => {
     process.env.NODE_ENV = 'production';
     process.env.APP_URL = 'https://app.example.com';
     process.env.TOTP_ENCRYPTION_KEY = 'x'.repeat(32);
+    process.env.JWT_SECRET = 'j'.repeat(32);
     expect(getAppConfig().nodeEnv).toBe('production');
   });
 
@@ -126,5 +128,22 @@ describe('app config', () => {
 
   it('does not require TOTP_ENCRYPTION_KEY outside production', () => {
     expect(getAppConfig().totpEncryptionKey).toBeUndefined();
+  });
+
+  it('requires JWT_SECRET in production so mobile sessions survive a restart', () => {
+    process.env.NODE_ENV = 'production';
+    process.env.APP_URL = 'https://app.example.com';
+    process.env.TOTP_ENCRYPTION_KEY = 'x'.repeat(32);
+    expect(() => getAppConfig()).toThrow('JWT_SECRET');
+  });
+
+  it('rejects a JWT_SECRET shorter than 32 characters', () => {
+    process.env.JWT_SECRET = 'short';
+    expect(() => getAppConfig()).toThrow('JWT_SECRET');
+  });
+
+  it('uses a random JWT secret outside production when none is set', () => {
+    expect(getAppConfig().jwtSecret).toHaveLength(64);
+    expect(getAppConfig().jwtSecret).not.toBe(getAppConfig().jwtSecret);
   });
 });

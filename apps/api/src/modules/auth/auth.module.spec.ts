@@ -87,6 +87,7 @@ describe('AuthModule (production wiring)', () => {
             apiBaseUrl: undefined,
             google: none,
             github: none,
+            jwtSecret: 'production-wiring-test'.padEnd(32, 'x'),
           }),
         ),
         AuthModule,

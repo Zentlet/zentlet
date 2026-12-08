@@ -14,6 +14,7 @@ import {
   MfaService,
   Public,
   SessionService,
+  TokenService,
   SignInService,
   type SessionRecord,
 } from '@nestjs/authentication';
@@ -37,6 +38,7 @@ export class MfaController {
     private readonly mfaService: MfaService,
     private readonly signInService: SignInService,
     private readonly sessionService: SessionService,
+    private readonly tokenService: TokenService,
   ) {}
 
   @Get()
@@ -113,5 +115,6 @@ export class MfaController {
     }
     await this.mfaService.disable(userId);
     await this.sessionService.revokeAll(userId, { except: currentSession.id });
+    await this.tokenService.revokeAll(userId);
   }
 }

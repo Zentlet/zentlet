@@ -8,7 +8,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-import { Public, SignInService } from '@nestjs/authentication';
+import { Public, SignInService, TokenService } from '@nestjs/authentication';
 import { SignInWithAppleUseCase } from '../../application/use-cases/sign-in-with-apple/sign-in-with-apple.use-case';
 import { InvalidAppleIdentityError } from '../../domain/auth.errors';
 import { LEGAL_VERSION } from '../../domain/consent/legal-consent';
@@ -20,6 +20,13 @@ import {
   appleSignInSchema,
   type AppleSignInBody,
 } from './schemas/apple-sign-in.schema';
+import { signInClaims } from './authenticated-session';
+import {
+  appleTokenSignInSchema,
+  type AppleTokenSignInBody,
+} from './schemas/token.schema';
+
+const APPLE_AMR = ['fed'];
 
 function refusal(code: string) {
   return new ForbiddenException({ code, message: code });
@@ -32,6 +39,7 @@ export class AppleController {
   constructor(
     private readonly signInWithApple: SignInWithAppleUseCase,
     private readonly signInService: SignInService,
+    private readonly tokenService: TokenService,
   ) {}
 
   @RateLimit({ name: 'apple-sign-in', limit: 20, windowSeconds: 60 })
@@ -56,6 +64,32 @@ export class AppleController {
       method: 'apple',
     });
     return { user, mfaRequired: issued.session.mfa === 'pending' };
+  }
+
+  @RateLimit({ name: 'apple-sign-in', limit: 20, windowSeconds: 60 })
+  @Post('token')
+  @HttpCode(200)
+  async signInForTokens(
+    @Body({ schema: appleTokenSignInSchema }) body: AppleTokenSignInBody,
+    @Headers(LEGAL_CONSENT_HEADER) acceptedLegalVersion: string | undefined,
+  ) {
+    const { user } = await this.signInWithApple
+      .execute({
+        identityToken: body.identityToken,
+        rawNonce: body.nonce,
+        name: body.name,
+        allowSignUp: acceptedLegalVersion === LEGAL_VERSION,
+      })
+      .catch((error: unknown) => {
+        throw this.toHttpError(error);
+      });
+
+    const tokens = await this.tokenService.issue(user.id, {
+      method: 'apple',
+      claims: signInClaims(APPLE_AMR),
+      ...(body.secondFactor ? { secondFactor: body.secondFactor } : {}),
+    });
+    return { ...tokens, user };
   }
 
   private toHttpError(error: unknown): unknown {

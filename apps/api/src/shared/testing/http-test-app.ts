@@ -40,6 +40,7 @@ function sessionOnlyAuthenticationOptions(): AuthenticationModuleOptions {
     apiBaseUrl: 'http://localhost:3001',
     google: noOAuthCredentials,
     github: noOAuthCredentials,
+    jwtSecret: 'session-only-test-app'.padEnd(32, 'x'),
   });
   return { session: { ...productionOptions.session, cookie: { secure: false } } };
 }

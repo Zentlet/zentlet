@@ -9,6 +9,7 @@ describe('buildAuthenticationOptions', () => {
     apiBaseUrl: 'https://api.example.com',
     google: none,
     github: none,
+    jwtSecret: 's'.repeat(32),
   };
   const options = buildAuthenticationOptions(base);
 
@@ -27,6 +28,16 @@ describe('buildAuthenticationOptions', () => {
       idleTtl: '7d',
       trustedOrigins: ['https://app.example.com'],
     });
+  });
+
+  it('signs 15 minute access tokens for the mobile app with the JWT secret', () => {
+    expect(options.accessToken).toEqual({
+      key: 's'.repeat(32),
+      issuer: 'zentlet-api',
+      audience: 'zentlet-app',
+      ttl: '15m',
+    });
+    expect(options.refreshToken).toEqual({ ttl: '30d', absoluteTtl: '90d' });
   });
 
   describe('oauth providers', () => {

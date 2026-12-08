@@ -76,6 +76,7 @@ const testAppConfig: AppConfig = {
   appUrl: APP_URL,
   trustProxyHops: 0,
   totpEncryptionKey: undefined,
+  jwtSecret: 'inbox-test-app'.padEnd(32, 'x'),
 };
 
 const defaultSecrets = { CRON_SECRET, GMAIL_PUSH_SECRET, INBOUND_EMAIL_SECRET };

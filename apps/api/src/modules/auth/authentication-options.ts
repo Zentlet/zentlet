@@ -8,6 +8,8 @@ import { withAppleOrigin } from './apple-trusted-origin';
 import { SIGN_UP_PROVIDER_SUFFIX } from './domain/credentials/oauth-provider';
 
 const PRODUCT_NAME = 'Zentlet';
+const ACCESS_TOKEN_ISSUER = 'zentlet-api';
+const ACCESS_TOKEN_AUDIENCE = 'zentlet-app';
 
 type Credentials = {
   clientId: string | undefined;
@@ -19,6 +21,7 @@ type AuthenticationSettings = {
   appUrl: string;
   apiBaseUrl: string | undefined;
   totpEncryptionKey?: string | undefined;
+  jwtSecret: string;
   appleWebEnabled?: boolean;
   google: Credentials;
   github: Credentials;
@@ -74,6 +77,13 @@ export function buildAuthenticationOptions(
         settings.appleWebEnabled ?? false,
       ),
     },
+    accessToken: {
+      key: settings.jwtSecret,
+      issuer: ACCESS_TOKEN_ISSUER,
+      audience: ACCESS_TOKEN_AUDIENCE,
+      ttl: '15m',
+    },
+    refreshToken: { ttl: '30d', absoluteTtl: '90d' },
     ...(settings.totpEncryptionKey
       ? {
           mfa: {

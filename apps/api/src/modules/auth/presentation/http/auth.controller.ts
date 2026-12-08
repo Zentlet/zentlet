@@ -17,7 +17,7 @@ import {
   EmailVerificationService,
   Public,
   SignInService,
-  type SessionRecord,
+  TokenService,
 } from '@nestjs/authentication';
 import { EmailService } from '../../../../shared/infrastructure/email/email.service';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
@@ -45,6 +45,11 @@ import { RateLimitGuard } from '../guard/rate-limit.guard';
 import { EmailRateLimitGuard } from '../guard/email-rate-limit.guard';
 import { RateLimit } from '../guard/rate-limit.types';
 import { LEGAL_CONSENT_HEADER } from '../auth.constants';
+import {
+  sessionExpiresAt,
+  sessionSignedInAt,
+  type AuthenticatedSession,
+} from './authenticated-session';
 
 @UseGuards(RateLimitGuard, CaptchaGuard, EmailRateLimitGuard)
 @Controller()
@@ -53,6 +58,7 @@ export class AuthController {
     private readonly signUpWithCredential: SignUpWithCredentialUseCase,
     private readonly signInWithCredential: SignInWithCredentialUseCase,
     private readonly signInService: SignInService,
+    private readonly tokenService: TokenService,
     private readonly emailVerificationService: EmailVerificationService,
     private readonly emailService: EmailService,
     private readonly deleteAccountUseCase: DeleteAccountUseCase,
@@ -137,12 +143,12 @@ export class AuthController {
   @Get('me')
   async me(
     @CurrentUser() user: User,
-    @CurrentSession() session: SessionRecord,
+    @CurrentSession() session: AuthenticatedSession,
   ) {
     const account = await this.getCurrentAccount.execute({ userId: user.id });
     return {
       user,
-      session: { expiresAt: session.expiresAt },
+      session: { expiresAt: sessionExpiresAt(session) },
       hasPassword: account.hasPassword,
       onboardingCompletedAt: account.onboardingCompletedAt,
     };
@@ -153,14 +159,14 @@ export class AuthController {
   @RateLimit({ name: 'delete-account', limit: 5, windowSeconds: 60 })
   async deleteAccount(
     @CurrentUser() user: User,
-    @CurrentSession() session: SessionRecord,
+    @CurrentSession() session: AuthenticatedSession,
     @Body({ schema: deleteAccountSchema }) body: DeleteAccountBody,
   ) {
     await this.deleteAccountUseCase
       .execute({
         userId: user.id,
         password: body?.password,
-        sessionCreatedAt: session.createdAt,
+        sessionCreatedAt: sessionSignedInAt(session),
       })
       .catch((error: unknown) => {
         if (error instanceof InvalidPasswordError) {
@@ -178,6 +184,7 @@ export class AuthController {
         throw error;
       });
     await this.signInService.signOut();
+    await this.tokenService.revokeAll(user.id);
   }
 
   private async sendVerificationEmail(user: { id: string; email: string }): Promise<void> {

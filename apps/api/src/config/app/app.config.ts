@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { registerAs } from '@nestjs/config';
 import { z } from 'zod';
 import { validateConfig } from '../validate-config';
@@ -36,6 +37,7 @@ const environmentSchema = z
       .pipe(z.number().max(10))
       .optional(),
     TOTP_ENCRYPTION_KEY: z.string().min(32).optional(),
+    JWT_SECRET: z.string().min(32).optional(),
     LOG_LEVEL: z
       .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent'])
       .optional(),
@@ -59,6 +61,14 @@ const environmentSchema = z
           'is required in production, otherwise two-factor authentication is silently off',
       });
     }
+    if (!env.JWT_SECRET) {
+      context.addIssue({
+        code: 'custom',
+        path: ['JWT_SECRET'],
+        message:
+          'is required in production, otherwise mobile sessions end on every restart',
+      });
+    }
   });
 
 export function getAppConfig(): AppConfig {
@@ -73,6 +83,7 @@ export function getAppConfig(): AppConfig {
     appUrl: (env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, ''),
     trustProxyHops: env.TRUST_PROXY_HOPS ?? 0,
     totpEncryptionKey: env.TOTP_ENCRYPTION_KEY,
+    jwtSecret: env.JWT_SECRET ?? randomBytes(32).toString('hex'),
   };
 }
 

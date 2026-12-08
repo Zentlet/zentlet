@@ -3,6 +3,7 @@ import { SignInWithCredentialUseCase } from './application/use-cases/sign-in-wit
 import { SignUpWithCredentialUseCase } from './application/use-cases/sign-up-with-credential/sign-up-with-credential.use-case';
 import { AccountRepository } from './domain/account/account.repository';
 import { PrismaAuthSessionRepository } from './infrastructure/session/prisma-auth-session.repository';
+import { PrismaRefreshTokenRepository } from './infrastructure/session/prisma-refresh-token.repository';
 import { EmailVerificationMailer } from './infrastructure/auth-email/email-verification.mailer';
 import { PasswordResetMailer } from './infrastructure/auth-email/password-reset.mailer';
 import { PrismaEmailTokenRepository } from './infrastructure/auth-email/prisma-email-token.repository';
@@ -34,6 +35,8 @@ import { MagicLinkMailer } from './infrastructure/magic-link/magic-link.mailer';
 import { EmailVerificationController } from './presentation/http/email-verification.controller';
 import { PasswordResetController } from './presentation/http/password-reset.controller';
 import { SessionAuth } from './presentation/http/session-auth.provider';
+import { JwtAuth } from './presentation/http/jwt-auth.provider';
+import { TokenController } from './presentation/http/token.controller';
 import { CaptchaVerifier } from './domain/captcha-verifier';
 import { TurnstileCaptchaVerifier } from './infrastructure/captcha/turnstile-captcha-verifier';
 import { DeleteAccountUseCase } from './application/use-cases/delete-account/delete-account.use-case';
@@ -49,6 +52,7 @@ import { PrismaAccountRepository } from './infrastructure/account/prisma-account
   imports: [UserModule, TransactionModule],
   controllers: [
     AuthController,
+    TokenController,
     EmailVerificationController,
     PasswordResetController,
     OidcController,
@@ -60,7 +64,9 @@ import { PrismaAccountRepository } from './infrastructure/account/prisma-account
   ],
   providers: [
     SessionAuth,
+    JwtAuth,
     PrismaAuthSessionRepository,
+    PrismaRefreshTokenRepository,
     PrismaEmailTokenRepository,
     PrismaOidcStateRepository,
     PrismaMfaRepository,

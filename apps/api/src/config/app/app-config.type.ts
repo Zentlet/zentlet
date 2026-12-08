@@ -7,4 +7,5 @@ export type AppConfig = {
   appUrl: string;
   trustProxyHops: number;
   totpEncryptionKey: string | undefined;
+  jwtSecret: string;
 };
