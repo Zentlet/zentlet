@@ -5,6 +5,7 @@ import {
   Module,
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ResilienceService } from '@nestjs/resilience';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -50,6 +51,7 @@ const none = { clientId: undefined, clientSecret: undefined };
     },
     { provide: turnstileConfig.KEY, useValue: { secretKey: undefined } },
     { provide: appConfig.KEY, useValue: { appUrl: 'https://app.example.com' } },
+    { provide: ConfigService, useValue: new ConfigService() },
   ],
   exports: [
     RateLimitService,
@@ -60,6 +62,7 @@ const none = { clientId: undefined, clientSecret: undefined };
     EmailService,
     Logger,
     appConfig.KEY,
+    ConfigService,
   ],
 })
 class InfrastructureStubModule {}
