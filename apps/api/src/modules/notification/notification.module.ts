@@ -10,8 +10,11 @@ import { DefaultNotificationChannelRegistry } from './infrastructure/notificatio
 import { EmailNotificationChannel } from './infrastructure/notification-channel/email-notification-channel';
 import { PrismaNotificationDeliveryRepository } from './infrastructure/notification-delivery/prisma-notification-delivery.repository';
 import { PrismaNotificationRepository } from './infrastructure/notification/prisma-notification.repository';
+import { NotificationCronController } from './presentation/http/notification-cron.controller';
+import { NotificationController } from './presentation/http/notification.controller';
 
 @Module({
+  controllers: [NotificationController, NotificationCronController],
   providers: [
     EmailNotificationChannel,
     NotifyUseCase,
