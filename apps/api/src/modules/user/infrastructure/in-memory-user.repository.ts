@@ -6,6 +6,7 @@ import { UserRepository } from '../domain/user.repository';
 @Injectable()
 export class InMemoryUserRepository extends UserRepository {
   private readonly users = new Map<string, User>();
+  private readonly onboardingCompletedAtByUserId = new Map<string, Date>();
 
   async findById(id: string): Promise<User | null> {
     return this.users.get(id) ?? null;
@@ -24,10 +25,18 @@ export class InMemoryUserRepository extends UserRepository {
 
   async delete(id: string): Promise<void> {
     this.users.delete(id);
+    this.onboardingCompletedAtByUserId.delete(id);
   }
 
-  async findOnboardingCompletedAt(): Promise<Date | null> {
-    return null;
+  async findOnboardingCompletedAt(id: string): Promise<Date | null> {
+    return this.onboardingCompletedAtByUserId.get(id) ?? null;
+  }
+
+  async markOnboardingCompletedOnce(id: string, completedAt: Date): Promise<void> {
+    if (!this.users.has(id) || this.onboardingCompletedAtByUserId.has(id)) {
+      return;
+    }
+    this.onboardingCompletedAtByUserId.set(id, completedAt);
   }
 
   async markEmailVerified(id: string, email: string): Promise<boolean> {

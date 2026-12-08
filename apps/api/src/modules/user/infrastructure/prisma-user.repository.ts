@@ -34,6 +34,13 @@ export class PrismaUserRepository extends UserRepository {
     return row?.onboardingCompletedAt ?? null;
   }
 
+  async markOnboardingCompletedOnce(id: string, completedAt: Date): Promise<void> {
+    await this.prisma.user.updateMany({
+      where: { id, onboardingCompletedAt: null },
+      data: { onboardingCompletedAt: completedAt },
+    });
+  }
+
   async markEmailVerified(id: string, email: string): Promise<boolean> {
     const { count } = await this.prisma.user.updateMany({
       where: { id, email },

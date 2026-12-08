@@ -6,5 +6,6 @@ export abstract class UserRepository {
   abstract create(user: User): Promise<User>;
   abstract delete(id: string): Promise<void>;
   abstract findOnboardingCompletedAt(id: string): Promise<Date | null>;
+  abstract markOnboardingCompletedOnce(id: string, completedAt: Date): Promise<void>;
   abstract markEmailVerified(id: string, email: string): Promise<boolean>;
 }

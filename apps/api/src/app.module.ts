@@ -20,6 +20,7 @@ import { FeedbackModule } from './modules/feedback/feedback.module';
 import { HealthModule } from './health/health.module';
 import { InboxModule } from './modules/inbox/inbox.module';
 import { LegalModule } from './modules/legal';
+import { AccountModule } from './modules/account/account.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { UserPreferenceModule } from './modules/user-preference/user-preference.module';
@@ -110,6 +111,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     WhatsappModule,
     MaintenanceModule,
     LegalModule,
+    AccountModule,
   ],
   controllers: [AppController],
   providers: [AppService],
