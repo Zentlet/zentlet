@@ -146,11 +146,11 @@ public struct RemoteCategoryRepository: CategoryRepository {
 
     public func update(id: UUID, _ draft: CategoryDraft) async throws -> ZentletCore.Category {
         let body = CategoryBodyDTO(id: nil, try draft.validated())
-        return try await client.send(try .send(.patch, "/api/category/\(id)", body: body), as: CategoryDTO.self).domain
+        return try await client.send(try .send(.patch, "/api/category/\(id.apiValue)", body: body), as: CategoryDTO.self).domain
     }
 
     public func delete(id: UUID) async throws {
-        try await client.send(.delete("/api/category/\(id)"))
+        try await client.send(.delete("/api/category/\(id.apiValue)"))
     }
 }
 
@@ -163,9 +163,9 @@ public struct RemoteTransactionRepository: TransactionRepository {
         let endpoint = Endpoint.get("/api/transaction", query: [
             URLQueryItem(name: "from", value: query.range.from?.iso),
             URLQueryItem(name: "to", value: query.range.to?.iso),
-            URLQueryItem(name: "listId", value: query.listId?.uuidString.lowercased()),
+            URLQueryItem(name: "listId", value: query.listId?.apiValue),
             URLQueryItem(name: "type", value: query.type?.rawValue),
-            URLQueryItem(name: "categoryId", value: query.categoryId?.uuidString.lowercased()),
+            URLQueryItem(name: "categoryId", value: query.categoryId?.apiValue),
             URLQueryItem(name: "q", value: query.search),
             URLQueryItem(name: "cursor", value: query.cursor),
             URLQueryItem(name: "limit", value: String(query.limit)),
@@ -177,7 +177,7 @@ public struct RemoteTransactionRepository: TransactionRepository {
     public func fetch(id: UUID) async throws -> Transaction? {
         let userId = try await session.requireUserId()
         do {
-            return try await client.send(.get("/api/transaction/\(id)"), as: TransactionDTO.self).domain(author: userId, fallbackListId: nil)
+            return try await client.send(.get("/api/transaction/\(id.apiValue)"), as: TransactionDTO.self).domain(author: userId, fallbackListId: nil)
         } catch AppError.notFound {
             return nil
         }
@@ -193,19 +193,19 @@ public struct RemoteTransactionRepository: TransactionRepository {
     public func update(id: UUID, _ draft: TransactionDraft) async throws -> Transaction {
         let userId = try await session.requireUserId()
         let body = TransactionBodyDTO(id: nil, try draft.validated(), listId: nil)
-        return try await client.send(try .send(.patch, "/api/transaction/\(id)", body: body), as: TransactionDTO.self)
+        return try await client.send(try .send(.patch, "/api/transaction/\(id.apiValue)", body: body), as: TransactionDTO.self)
             .domain(author: userId, fallbackListId: nil)
     }
 
     public func delete(id: UUID) async throws {
-        try await client.send(.delete("/api/transaction/\(id)"))
+        try await client.send(.delete("/api/transaction/\(id.apiValue)"))
     }
 
     public func summary(range: DayRange, listId: UUID?) async throws -> TransactionSummary {
         let endpoint = Endpoint.get("/api/transaction/summary", query: [
             URLQueryItem(name: "from", value: range.from?.iso),
             URLQueryItem(name: "to", value: range.to?.iso),
-            URLQueryItem(name: "listId", value: listId?.uuidString.lowercased()),
+            URLQueryItem(name: "listId", value: listId?.apiValue),
         ])
         return try await client.send(endpoint, as: SummaryDTO.self).domain
     }
@@ -219,7 +219,7 @@ public struct RemoteListRepository: ListRepository {
     }
 
     public func fetchDetail(id: UUID) async throws -> ListDetail {
-        try await client.send(.get("/api/list/\(id)"), as: ListDetailDTO.self).domain
+        try await client.send(.get("/api/list/\(id.apiValue)"), as: ListDetailDTO.self).domain
     }
 
     public func create(id: UUID, _ draft: ListDraft) async throws -> TransactionList {
@@ -229,12 +229,12 @@ public struct RemoteListRepository: ListRepository {
 
     /// PATCH answers 204, so the list is read again.
     public func update(id: UUID, _ draft: ListDraft) async throws -> TransactionList {
-        try await client.send(try .send(.patch, "/api/list/\(id)", body: ListBodyDTO(id: nil, try draft.validated())))
+        try await client.send(try .send(.patch, "/api/list/\(id.apiValue)", body: ListBodyDTO(id: nil, try draft.validated())))
         return try await fetchDetail(id: id).membership.list
     }
 
     public func delete(id: UUID) async throws {
-        try await client.send(.delete("/api/list/\(id)"))
+        try await client.send(.delete("/api/list/\(id.apiValue)"))
     }
 }
 
@@ -242,7 +242,7 @@ public struct RemoteListEntryRepository: ListEntryRepository {
     let client: APIClient
 
     public func entries(listId: UUID, cursor: String?, limit: Int) async throws -> TransactionPage {
-        let endpoint = Endpoint.get("/api/list/\(listId)/entries", query: [
+        let endpoint = Endpoint.get("/api/list/\(listId.apiValue)/entries", query: [
             URLQueryItem(name: "cursor", value: cursor), URLQueryItem(name: "limit", value: String(limit)),
         ])
         let page = try await client.send(endpoint, as: PageDTO<ListEntryDTO>.self)
@@ -250,11 +250,11 @@ public struct RemoteListEntryRepository: ListEntryRepository {
     }
 
     public func assign(listId: UUID, transactionIds: [UUID]) async throws {
-        try await client.send(try .send(.post, "/api/list/\(listId)/entries", body: AssignBodyDTO(transactionIds: transactionIds)))
+        try await client.send(try .send(.post, "/api/list/\(listId.apiValue)/entries", body: AssignBodyDTO(transactionIds: transactionIds)))
     }
 
     public func remove(listId: UUID, transactionId: UUID) async throws {
-        try await client.send(.delete("/api/list/\(listId)/entries/\(transactionId)"))
+        try await client.send(.delete("/api/list/\(listId.apiValue)/entries/\(transactionId.apiValue)"))
     }
 }
 
@@ -262,11 +262,11 @@ public struct RemoteListMemberRepository: ListMemberRepository {
     let client: APIClient
 
     public func updateRole(listId: UUID, userId: UserID, role: InviteRole) async throws {
-        try await client.send(try .send(.patch, "/api/list/\(listId)/members/\(userId)", body: RoleBodyDTO(role: role)))
+        try await client.send(try .send(.patch, "/api/list/\(listId.apiValue)/members/\(userId)", body: RoleBodyDTO(role: role)))
     }
 
     public func remove(listId: UUID, userId: UserID) async throws {
-        try await client.send(.delete("/api/list/\(listId)/members/\(userId)"))
+        try await client.send(.delete("/api/list/\(listId.apiValue)/members/\(userId)"))
     }
 }
 
@@ -274,22 +274,22 @@ public struct RemoteListInviteRepository: ListInviteRepository {
     let client: APIClient
 
     public func invites(listId: UUID) async throws -> [ListInvite] {
-        try await client.send(.get("/api/list/\(listId)/invites"), as: [InviteDTO].self).map { $0.domain(listId: listId) }
+        try await client.send(.get("/api/list/\(listId.apiValue)/invites"), as: [InviteDTO].self).map { $0.domain(listId: listId) }
     }
 
     public func create(listId: UUID, role: InviteRole) async throws -> ListInvite {
-        try await client.send(try .send(.post, "/api/list/\(listId)/invites", body: RoleBodyDTO(role: role)), as: InviteDTO.self)
+        try await client.send(try .send(.post, "/api/list/\(listId.apiValue)/invites", body: RoleBodyDTO(role: role)), as: InviteDTO.self)
             .domain(listId: listId)
     }
 
     public func createEmailInvite(listId: UUID, role: InviteRole, email: String, language: AppLanguage) async throws -> ListInvite {
         let body = EmailInviteBodyDTO(role: role, email: try EmailAddress.normalized(email), locale: language)
-        return try await client.send(try .send(.post, "/api/list/\(listId)/invites/email", body: body), as: InviteDTO.self)
+        return try await client.send(try .send(.post, "/api/list/\(listId.apiValue)/invites/email", body: body), as: InviteDTO.self)
             .domain(listId: listId)
     }
 
     public func revoke(listId: UUID, inviteId: UUID) async throws {
-        try await client.send(.delete("/api/list/\(listId)/invites/\(inviteId)"))
+        try await client.send(.delete("/api/list/\(listId.apiValue)/invites/\(inviteId.apiValue)"))
     }
 
     public func preview(token: String) async throws -> InvitePreview {
@@ -317,21 +317,21 @@ public struct RemoteBudgetRepository: BudgetRepository {
     }
 
     public func delete(id: UUID) async throws {
-        try await client.send(.delete("/api/budget/\(id)"))
+        try await client.send(.delete("/api/budget/\(id.apiValue)"))
     }
 
     public func setLimit(budgetId: UUID, effectiveFrom: CalendarDay, amount: Decimal) async throws -> Budget {
-        let endpoint = try Endpoint.send(.put, "/api/budget/\(budgetId)/limits/\(effectiveFrom.iso)", body: AmountBodyDTO(amount: amount))
+        let endpoint = try Endpoint.send(.put, "/api/budget/\(budgetId.apiValue)/limits/\(effectiveFrom.iso)", body: AmountBodyDTO(amount: amount))
         return try await client.send(endpoint, as: BudgetDTO.self).domain
     }
 
     public func alerts(budgetId: UUID) async throws -> [BudgetAlert] {
-        try await client.send(.get("/api/budget/\(budgetId)/alerts"), as: [BudgetAlertDTO].self).map(\.domain)
+        try await client.send(.get("/api/budget/\(budgetId.apiValue)/alerts"), as: [BudgetAlertDTO].self).map(\.domain)
     }
 
     public func replaceAlerts(budgetId: UUID, _ alerts: [BudgetAlert]) async throws -> [BudgetAlert] {
         let body = AlertsBodyDTO(alerts: alerts.map { BudgetAlertDTO(id: nil, kind: $0.kind, value: $0.value) })
-        return try await client.send(try .send(.put, "/api/budget/\(budgetId)/alerts", body: body), as: [BudgetAlertDTO].self).map(\.domain)
+        return try await client.send(try .send(.put, "/api/budget/\(budgetId.apiValue)/alerts", body: body), as: [BudgetAlertDTO].self).map(\.domain)
     }
 }
 
@@ -339,11 +339,11 @@ public struct RemoteRecurringRepository: RecurringRepository {
     let client: APIClient
 
     public func fetch(id: UUID) async throws -> RecurringTransaction {
-        try await client.send(.get("/api/recurring-transaction/\(id)"), as: RecurringDTO.self).domain
+        try await client.send(.get("/api/recurring-transaction/\(id.apiValue)"), as: RecurringDTO.self).domain
     }
 
     public func stop(id: UUID) async throws {
-        try await client.send(.delete("/api/recurring-transaction/\(id)"))
+        try await client.send(.delete("/api/recurring-transaction/\(id.apiValue)"))
     }
 
     /// The server materializes occurrences on its own schedule.
@@ -465,22 +465,22 @@ public struct RemoteInboxRepository: InboxRepository {
     }
 
     public func removeSender(id: UUID) async throws {
-        try await client.send(.delete("/api/inbox/senders/\(id)"))
+        try await client.send(.delete("/api/inbox/senders/\(id.apiValue)"))
     }
 
     public func accept(itemId: UUID, _ draft: TransactionDraft) async throws -> Transaction {
         let draft = try draft.validated()
         let userId = try await session.requireUserId()
         let body = InboxAcceptBodyDTO(
-            description: draft.description ?? "", amount: draft.amount, type: draft.type, categoryId: draft.categoryId,
+            description: draft.description ?? "", amount: draft.amount, type: draft.type, categoryId: draft.categoryId.apiValue,
             transactionDate: draft.transactionDate
         )
-        let created = try await client.send(try .send(.post, "/api/inbox/\(itemId)/accept", body: body), as: TransactionDTO.self)
+        let created = try await client.send(try .send(.post, "/api/inbox/\(itemId.apiValue)/accept", body: body), as: TransactionDTO.self)
         return created.domain(author: userId, fallbackListId: nil)
     }
 
     public func dismiss(itemId: UUID) async throws {
-        try await client.send(.post("/api/inbox/\(itemId)/dismiss"))
+        try await client.send(.post("/api/inbox/\(itemId.apiValue)/dismiss"))
     }
 }
 

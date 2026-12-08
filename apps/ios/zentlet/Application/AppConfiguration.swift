@@ -6,7 +6,7 @@ enum AppEnvironment: String, Sendable {
     case production
 }
 
-/// Central switch for the data source. Change `dataSourceMode` to `.remote` once the API contracts are live.
+/// Central switch for the data source. `.local` keeps everything on the device with SwiftData.
 struct AppConfiguration: Sendable {
     let environment: AppEnvironment
     let dataSourceMode: DataSourceMode
@@ -20,11 +20,11 @@ struct AppConfiguration: Sendable {
         #if DEBUG
         return AppConfiguration(
             environment: .development,
-            dataSourceMode: .local,
+            dataSourceMode: .remote,
             network: NetworkConfiguration(baseURL: URL(string: "http://localhost:3001")!)
         )
         #else
-        return AppConfiguration(environment: .production, dataSourceMode: .local, network: nil)
+        return AppConfiguration(environment: .production, dataSourceMode: .remote, network: nil)
         #endif
     }()
 }

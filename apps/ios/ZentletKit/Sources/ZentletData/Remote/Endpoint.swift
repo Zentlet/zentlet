@@ -34,6 +34,12 @@ public struct Endpoint: Sendable {
     }
 }
 
+extension UUID {
+    /// The API stores ids as case-sensitive text in lowercase, the form Postgres and the web generate;
+    /// `uuidString` is uppercase and would match nothing.
+    var apiValue: String { uuidString.lowercased() }
+}
+
 enum JSONCoding {
     static let encoder: JSONEncoder = {
         let encoder = JSONEncoder()

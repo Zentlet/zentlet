@@ -1,8 +1,10 @@
 import Foundation
 import ZentletCore
 
-/// Wire shapes of the existing web REST API (`apps/web/src/app/api/**`), field for field.
+/// Wire shapes of the REST API (`apps/api`), field for field.
 /// Mappers to domain live next to each DTO so the remote repositories stay thin.
+/// Request bodies carry ids as `UUID.apiValue` strings: the API matches ids case-sensitively in lowercase.
+/// Fields a user can clear are always encoded, as `null` when empty: the API reads a missing key as "no change".
 
 struct UserDTO: Decodable {
     let id: UserID
@@ -90,18 +92,29 @@ struct CategoryDTO: Decodable {
 }
 
 struct CategoryBodyDTO: Encodable {
-    var id: UUID?
+    var id: String?
     let name: String
     let icon: String
     let color: String
     let description: String?
 
     init(id: UUID?, _ draft: CategoryDraft) {
-        self.id = id
+        self.id = id?.apiValue
         name = draft.name
         icon = draft.icon
         color = draft.color
         description = draft.description
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, name, icon, color, description }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(icon, forKey: .icon)
+        try container.encode(color, forKey: .color)
+        try container.encode(description, forKey: .description)
     }
 }
 
@@ -127,26 +140,43 @@ struct TransactionDTO: Decodable {
 }
 
 struct TransactionBodyDTO: Encodable {
-    var id: UUID?
+    var id: String?
     let description: String
     let amount: Decimal
     let type: TransactionType
-    let categoryId: UUID
+    let categoryId: String
     let transactionDate: CalendarDay
     let reference: String?
-    var listId: UUID?
+    var listId: String?
     var recurrence: RecurrenceFrequency?
 
     init(id: UUID?, _ draft: TransactionDraft, listId: UUID?, recurrence: RecurrenceFrequency? = nil) {
         self.recurrence = recurrence
-        self.id = id
+        self.id = id?.apiValue
         description = draft.description ?? ""
         amount = draft.amount
         type = draft.type
-        categoryId = draft.categoryId
+        categoryId = draft.categoryId.apiValue
         transactionDate = draft.transactionDate
         reference = draft.reference
-        self.listId = listId
+        self.listId = listId?.apiValue
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, description, amount, type, categoryId, transactionDate, reference, listId, recurrence
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(id, forKey: .id)
+        try container.encode(description, forKey: .description)
+        try container.encode(amount, forKey: .amount)
+        try container.encode(type, forKey: .type)
+        try container.encode(categoryId, forKey: .categoryId)
+        try container.encode(transactionDate, forKey: .transactionDate)
+        try container.encode(reference, forKey: .reference)
+        try container.encodeIfPresent(listId, forKey: .listId)
+        try container.encodeIfPresent(recurrence, forKey: .recurrence)
     }
 }
 
@@ -251,18 +281,29 @@ struct ListDetailDTO: Decodable {
 }
 
 struct ListBodyDTO: Encodable {
-    var id: UUID?
+    var id: String?
     let name: String
     let icon: String
     let color: String
     let description: String?
 
     init(id: UUID?, _ draft: ListDraft) {
-        self.id = id
+        self.id = id?.apiValue
         name = draft.name
         icon = draft.icon
         color = draft.color
         description = draft.description
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, name, icon, color, description }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(icon, forKey: .icon)
+        try container.encode(color, forKey: .color)
+        try container.encode(description, forKey: .description)
     }
 }
 
@@ -321,7 +362,11 @@ struct RoleBodyDTO: Encodable {
 }
 
 struct AssignBodyDTO: Encodable {
-    let transactionIds: [UUID]
+    let transactionIds: [String]
+
+    init(transactionIds: [UUID]) {
+        self.transactionIds = transactionIds.map(\.apiValue)
+    }
 }
 
 struct BudgetDTO: Decodable {
@@ -348,9 +393,9 @@ struct BudgetDTO: Decodable {
 }
 
 struct BudgetBodyDTO: Encodable {
-    let id: UUID
-    let categoryId: UUID
-    let listId: UUID
+    let id: String
+    let categoryId: String
+    let listId: String
     let kind: BudgetKind
     let periodUnit: BudgetPeriodUnit
     let periodCount: Int
@@ -358,9 +403,9 @@ struct BudgetBodyDTO: Encodable {
     let amount: Decimal
 
     init(id: UUID, _ draft: BudgetDraft) {
-        self.id = id
-        categoryId = draft.categoryId
-        listId = draft.listId
+        self.id = id.apiValue
+        categoryId = draft.categoryId.apiValue
+        listId = draft.listId.apiValue
         kind = draft.kind
         periodUnit = draft.period.rule.unit
         periodCount = draft.period.rule.count
@@ -571,7 +616,7 @@ struct InboxAcceptBodyDTO: Encodable {
     let description: String
     let amount: Decimal
     let type: TransactionType
-    let categoryId: UUID
+    let categoryId: String
     let transactionDate: CalendarDay
 }
 
@@ -597,6 +642,7 @@ struct WhatsAppLinkDTO: Decodable {
 
 struct BillingSummaryDTO: Decodable {
     struct Price: Decodable {
+        /// Minor units (cents): the API sends 1490 for 14.90.
         let amount: Decimal
         let currency: String
         let interval: String
@@ -615,7 +661,7 @@ struct BillingSummaryDTO: Decodable {
         BillingSummary(
             plan: plan, features: features, status: status.flatMap(SubscriptionStatus.init(rawValue:)), trialEndsAt: trialEndsAt,
             currentPeriodEnd: currentPeriodEnd, isTrialEligible: isTrialEligible, hasPendingCheckout: hasPendingCheckout,
-            price: Money.rounded(price.amount), currency: price.currency, interval: price.interval
+            price: Money.rounded(price.amount / 100), currency: price.currency, interval: price.interval
         )
     }
 }
