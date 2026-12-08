@@ -3,10 +3,10 @@ import type { InboxTransaction as InboxTransactionRow } from '@repo/database';
 
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type {
-  AcceptedInboxTransactionDraft,
   DateWindow,
   EmailMovement,
   InboxTransaction,
+  InboxTransactionAcceptance,
   InboxTransactionStatus,
   MatchableCategory,
   NewInboxTransaction,
@@ -109,10 +109,15 @@ export class PrismaInboxTransactionRepository extends InboxTransactionRepository
     return count > 0;
   }
 
-  async markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<boolean> {
+  async markAccepted(id: string, acceptance: InboxTransactionAcceptance): Promise<boolean> {
     const { count } = await this.prisma.inboxTransaction.updateMany({
-      where: { id: item.id, status: 'pending' },
-      data: { status: 'accepted', categoryId: draft.categoryId, resolvedAt: new Date() },
+      where: { id, status: 'pending' },
+      data: {
+        status: 'accepted',
+        categoryId: acceptance.categoryId,
+        transactionId: acceptance.transactionId,
+        resolvedAt: new Date(),
+      },
     });
     return count > 0;
   }

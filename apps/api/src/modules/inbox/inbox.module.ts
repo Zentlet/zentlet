@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { TransactionModule } from '../transaction/index';
 import { EmailIngestionService } from './application/services/email-ingestion.service';
 import { GmailAccessService } from './application/services/gmail-access.service';
 import { GmailSyncService } from './application/services/gmail-sync.service';
@@ -20,6 +21,7 @@ import { EmailInboxRepository } from './domain/email-inbox/email-inbox.repositor
 import { GmailClient } from './domain/gmail-client';
 import { GmailConnectionRepository } from './domain/gmail-connection/gmail-connection.repository';
 import { InboundMailbox } from './domain/inbound-mailbox';
+import { InboxLedger } from './domain/inbox-ledger';
 import { InboxSenderRepository } from './domain/inbox-sender/inbox-sender.repository';
 import { InboxTransactionRepository } from './domain/inbox-transaction/inbox-transaction.repository';
 import { MerchantRuleRepository } from './domain/merchant-rule/merchant-rule.repository';
@@ -29,13 +31,20 @@ import { PrismaEmailInboxRepository } from './infrastructure/email-inbox/prisma-
 import { FetchGmailClient } from './infrastructure/gmail/gmail-client.adapter';
 import { PrismaGmailConnectionRepository } from './infrastructure/gmail-connection/prisma-gmail-connection.repository';
 import { EnvInboundMailbox } from './infrastructure/inbound-mailbox/inbound-mailbox.adapter';
+import { TransactionInboxLedger } from './infrastructure/inbox-ledger/transaction-inbox-ledger';
 import { PrismaInboxSenderRepository } from './infrastructure/inbox-sender/prisma-inbox-sender.repository';
 import { PrismaInboxTransactionRepository } from './infrastructure/inbox-transaction/prisma-inbox-transaction.repository';
 import { PrismaMerchantRuleRepository } from './infrastructure/merchant-rule/prisma-merchant-rule.repository';
 import { AesTokenCipher } from './infrastructure/token-cipher/token-cipher.adapter';
 import { UtcUserCalendar } from './infrastructure/user-calendar/user-calendar.adapter';
+import { GmailOAuthController } from './presentation/http/gmail-oauth.controller';
+import { GmailWatchCronController } from './presentation/http/gmail-watch-cron.controller';
+import { InboxController } from './presentation/http/inbox.controller';
+import { InboxWebhooksController } from './presentation/http/webhooks/inbox-webhooks.controller';
 
 @Module({
+  imports: [TransactionModule],
+  controllers: [InboxWebhooksController, GmailOAuthController, InboxController, GmailWatchCronController],
   providers: [
     EmailIngestionService,
     GmailAccessService,
@@ -62,6 +71,7 @@ import { UtcUserCalendar } from './infrastructure/user-calendar/user-calendar.ad
     { provide: TokenCipher, useClass: AesTokenCipher },
     { provide: InboundMailbox, useClass: EnvInboundMailbox },
     { provide: UserCalendar, useClass: UtcUserCalendar },
+    { provide: InboxLedger, useClass: TransactionInboxLedger },
   ],
   exports: [
     ListPendingInboxTransactionsUseCase,

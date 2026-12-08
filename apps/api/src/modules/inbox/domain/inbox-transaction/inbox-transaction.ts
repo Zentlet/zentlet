@@ -50,9 +50,8 @@ export type AcceptedInboxTransactionDraft = {
 };
 
 export type InboxTransactionAcceptance = {
-  item: InboxTransaction;
-  merchantKey: string | null;
-  transaction: AcceptedInboxTransactionDraft;
+  categoryId: string;
+  transactionId: string;
 };
 
 export type MatchableCategory = {

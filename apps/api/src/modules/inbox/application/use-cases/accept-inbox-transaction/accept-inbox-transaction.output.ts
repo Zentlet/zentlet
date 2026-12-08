@@ -1,8 +1,5 @@
-import type { AcceptedInboxTransactionDraft } from '../../../domain/inbox-transaction/inbox-transaction';
+import type { RecordedTransaction } from '../../../domain/inbox-ledger';
 
-// What a caller needs to create the real Transaction elsewhere: this module
-// never writes to the transaction table itself.
 export type AcceptInboxTransactionOutput = {
-  inboxTransactionId: string;
-  transaction: AcceptedInboxTransactionDraft;
+  transaction: RecordedTransaction;
 };

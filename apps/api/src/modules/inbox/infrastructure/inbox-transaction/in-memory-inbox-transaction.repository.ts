@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type {
-  AcceptedInboxTransactionDraft,
   DateWindow,
   EmailMovement,
   InboxTransaction,
+  InboxTransactionAcceptance,
   MatchableCategory,
   NewInboxTransaction,
 } from '../../domain/inbox-transaction/inbox-transaction';
@@ -75,12 +75,22 @@ export class InMemoryInboxTransactionRepository extends InboxTransactionReposito
     return true;
   }
 
-  async markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<boolean> {
-    const current = this.items.get(item.id);
+  async markAccepted(id: string, acceptance: InboxTransactionAcceptance): Promise<boolean> {
+    const current = this.items.get(id);
     if (!current || current.status !== 'pending') {
       return false;
     }
-    this.items.set(item.id, { ...current, status: 'accepted', categoryId: draft.categoryId, resolvedAt: new Date() });
+    this.items.set(id, {
+      ...current,
+      status: 'accepted',
+      categoryId: acceptance.categoryId,
+      transactionId: acceptance.transactionId,
+      resolvedAt: new Date(),
+    });
     return true;
+  }
+
+  findById(id: string): InboxTransaction | null {
+    return this.items.get(id) ?? null;
   }
 }

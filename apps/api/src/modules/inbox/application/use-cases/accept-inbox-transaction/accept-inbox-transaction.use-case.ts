@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
 import { fail } from '../../../domain/inbox.errors';
+import { InboxLedger } from '../../../domain/inbox-ledger';
+import type { AcceptedInboxTransactionDraft } from '../../../domain/inbox-transaction/inbox-transaction';
 import { InboxTransactionRepository } from '../../../domain/inbox-transaction/inbox-transaction.repository';
 import { InboxSenderRepository } from '../../../domain/inbox-sender/inbox-sender.repository';
 import { MerchantRuleRepository } from '../../../domain/merchant-rule/merchant-rule.repository';
@@ -14,6 +16,7 @@ export class AcceptInboxTransactionUseCase {
     private readonly inboxTransactionRepository: InboxTransactionRepository,
     private readonly inboxSenderRepository: InboxSenderRepository,
     private readonly merchantRuleRepository: MerchantRuleRepository,
+    private readonly inboxLedger: InboxLedger,
   ) {}
 
   async execute(userId: string, id: string, input: AcceptInboxTransactionInput) {
@@ -27,7 +30,7 @@ export class AcceptInboxTransactionUseCase {
       return fail('category_not_found');
     }
 
-    const draft = {
+    const draft: AcceptedInboxTransactionDraft = {
       userId,
       description: input.description,
       amount: input.amount,
@@ -37,7 +40,13 @@ export class AcceptInboxTransactionUseCase {
       reference: item.reference,
     };
 
-    const accepted = await this.inboxTransactionRepository.markAccepted(item, draft);
+    const transactionIdReusedByRetries = item.id;
+    const transaction = await this.inboxLedger.record(transactionIdReusedByRetries, draft);
+
+    const accepted = await this.inboxTransactionRepository.markAccepted(item.id, {
+      categoryId: input.categoryId,
+      transactionId: transaction.id,
+    });
     if (!accepted) {
       return fail('not_found');
     }
@@ -48,6 +57,6 @@ export class AcceptInboxTransactionUseCase {
     }
     await this.inboxSenderRepository.recordAcceptance(userId, item.senderAddress);
 
-    return { inboxTransactionId: item.id, transaction: draft } satisfies AcceptInboxTransactionOutput;
+    return { transaction } satisfies AcceptInboxTransactionOutput;
   }
 }

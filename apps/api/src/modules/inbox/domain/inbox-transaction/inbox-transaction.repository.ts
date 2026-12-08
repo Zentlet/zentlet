@@ -1,8 +1,8 @@
 import type {
-  AcceptedInboxTransactionDraft,
   DateWindow,
   EmailMovement,
   InboxTransaction,
+  InboxTransactionAcceptance,
   MatchableCategory,
   NewInboxTransaction,
 } from './inbox-transaction';
@@ -16,5 +16,5 @@ export abstract class InboxTransactionRepository {
   abstract findMatchableCategories(userId: string): Promise<MatchableCategory[]>;
   abstract findSimilarTransactionId(userId: string, movement: EmailMovement, window: DateWindow): Promise<string | null>;
   abstract markDismissed(id: string): Promise<boolean>;
-  abstract markAccepted(item: InboxTransaction, draft: AcceptedInboxTransactionDraft): Promise<boolean>;
+  abstract markAccepted(id: string, acceptance: InboxTransactionAcceptance): Promise<boolean>;
 }
