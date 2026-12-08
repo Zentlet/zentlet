@@ -4,6 +4,7 @@ import { AlertAboveLimitError, BudgetNotFoundError } from '../../../domain/budge
 import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository';
 import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
 import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
+import { RecordingBudgetMonitor } from '../../../infrastructure/recording-budget-monitor';
 import { ReplaceBudgetAlertsUseCase } from './replace-budget-alerts.use-case';
 
 const USER_ID = 'user-1';
@@ -30,7 +31,7 @@ async function setup() {
   await budgetLimitRepository.append({ budgetId: 'b1', effectiveFrom: new Date('2026-09-01'), amount: 1000 });
 
   return {
-    useCase: new ReplaceBudgetAlertsUseCase(budgetRepository, budgetLimitRepository, budgetAlertRepository),
+    useCase: new ReplaceBudgetAlertsUseCase(budgetRepository, budgetLimitRepository, budgetAlertRepository, new RecordingBudgetMonitor()),
     budgetAlertRepository,
   };
 }

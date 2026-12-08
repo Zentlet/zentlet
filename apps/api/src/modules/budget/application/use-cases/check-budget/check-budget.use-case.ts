@@ -1,22 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
-import { Logger } from '../../../../../shared/infrastructure/logger/logger';
-import { SummarizeTransactionsUseCase } from '../../../../transaction/index';
+import { SummarizeTransactionsUseCase } from '../../../../transaction/application/use-cases/summarize-transactions/summarize-transactions.use-case';
+import { AccountPreferencesPort, type BudgetAccountPreferences } from '../../../domain/account-preferences.port';
+import type { CategoryBudget } from '../../../domain/budget/budget';
 import { BudgetRepository } from '../../../domain/budget/budget.repository';
 import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';
 import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
-import type { BudgetNotification } from '../../../domain/budget-notifier';
 import { BudgetNotifier } from '../../../domain/budget-notifier';
-import { BudgetNotFoundError } from '../../../domain/budget.errors';
-import { crossedAlert } from '../../rules/alert.rules';
-import {
-  activePeriod,
-  fromISODate,
-  limitAt,
-  toISODate,
-} from '../../rules/period.rules';
+import { dueBudgetNotice, noticeKeyPrefix } from '../../rules/alert.rules';
+import { activePeriod, fromISODate, isoDateIn, limitAt, toISODate } from '../../rules/period.rules';
 import type { CheckBudgetInput } from './check-budget.input';
-import type { CheckBudgetOutput } from './check-budget.output';
 
 const ONE_MS = 1;
 
@@ -27,52 +20,42 @@ export class CheckBudgetUseCase {
     private readonly budgetLimitRepository: BudgetLimitRepository,
     private readonly budgetAlertRepository: BudgetAlertRepository,
     private readonly summarizeTransactions: SummarizeTransactionsUseCase,
+    private readonly accountPreferences: AccountPreferencesPort,
     private readonly budgetNotifier: BudgetNotifier,
-    private readonly logger: Logger,
   ) {}
 
-  async execute(
-    input: CheckBudgetInput,
-    now = new Date(),
-  ): Promise<CheckBudgetOutput> {
-    const budget = await this.budgetRepository.findOwned(
-      input.budgetId,
-      input.userId,
-    );
-    if (!budget) {
-      throw new BudgetNotFoundError(input.budgetId);
-    }
+  async execute(input: CheckBudgetInput): Promise<void> {
+    const [budgets, preferences] = await Promise.all([
+      this.budgetRepository.findAllOwnedByCategory(input.userId, input.categoryId),
+      this.accountPreferences.find(input.userId),
+    ]);
 
-    const today = toISODate(now);
+    await Promise.all(budgets.map((budget) => this.checkListBudget(budget, preferences)));
+  }
+
+  private async checkListBudget(budget: CategoryBudget, { currency, timezone }: BudgetAccountPreferences): Promise<void> {
+    const startDate = toISODate(budget.startDate);
+    const userToday = isoDateIn(timezone, new Date());
+
     const period = activePeriod(
-      {
-        kind: budget.kind,
-        periodUnit: budget.periodUnit,
-        periodCount: budget.periodCount,
-        startDate: toISODate(budget.startDate),
-      },
-      today,
+      { kind: budget.kind, periodUnit: budget.periodUnit, periodCount: budget.periodCount, startDate },
+      userToday,
     );
     if (!period) {
-      return { checked: false };
+      return;
     }
 
-    const limits = await this.budgetLimitRepository.findAllByBudgetId(
-      budget.id,
-    );
+    const limits = await this.budgetLimitRepository.findAllByBudgetId(budget.id);
     const limit = limitAt(
-      toISODate(budget.startDate),
-      limits.map((entry) => ({
-        effectiveFrom: toISODate(entry.effectiveFrom),
-        amount: entry.amount,
-      })),
+      startDate,
+      limits.map((entry) => ({ effectiveFrom: toISODate(entry.effectiveFrom), amount: entry.amount })),
       period.from,
     );
     if (limit === null) {
-      return { checked: false };
+      return;
     }
 
-    const [{ total: spent }, alerts] = await Promise.all([
+    const [{ total: spent }, alerts, sentKeys] = await Promise.all([
       this.summarizeTransactions.execute({
         userId: budget.userId,
         type: 'expense',
@@ -82,36 +65,18 @@ export class CheckBudgetUseCase {
         to: new Date(fromISODate(period.to).getTime() - ONE_MS),
       }),
       this.budgetAlertRepository.findAllByBudgetId(budget.id),
+      this.budgetNotifier.sentKeys(budget.userId, noticeKeyPrefix(budget.id, period.from)),
     ]);
 
-    const crossed = crossedAlert(spent, limit, alerts);
-    if (!crossed) {
-      return { checked: true, spent, limit, notified: false };
+    const notice = dueBudgetNotice({ budgetId: budget.id, periodFrom: period.from, spent, limit, alerts, sentKeys });
+    if (!notice) {
+      return;
     }
 
-    const notified = await this.tryNotify({
+    await this.budgetNotifier.notify({
+      ...notice,
       userId: budget.userId,
-      budgetId: budget.id,
-      categoryId: budget.categoryId,
-      periodFrom: period.from,
-      spent,
-      limit,
-      notice: crossed,
+      data: { budgetId: budget.id, categoryName: budget.categoryName, currency, spent, limit, periodFrom: period.from },
     });
-
-    return { checked: true, spent, limit, notified };
-  }
-
-  private async tryNotify(notification: BudgetNotification): Promise<boolean> {
-    try {
-      await this.budgetNotifier.notify(notification);
-      return true;
-    } catch (error) {
-      this.logger.error(
-        { err: error, budgetId: notification.budgetId },
-        'budget.notify_failed',
-      );
-      return false;
-    }
   }
 }

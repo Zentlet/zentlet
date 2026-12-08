@@ -27,7 +27,9 @@ import { CategoryOwnershipPort } from '../domain/category-ownership.port';
 import { TransactionListInviteMailer } from '../domain/transaction-list-invite/transaction-list-invite-mailer';
 import { TransactionListInviteRepository } from '../domain/transaction-list-invite/transaction-list-invite.repository';
 import { TransactionListMemberRepository } from '../domain/transaction-list-member/transaction-list-member.repository';
+import { TransactionListNotifier } from '../domain/transaction-list/transaction-list-notifier';
 import { TransactionListRepository } from '../domain/transaction-list/transaction-list.repository';
+import { BudgetMonitorPort } from '../domain/transaction/budget-monitor.port';
 import { RecurringSeriesPort } from '../domain/transaction/recurring-series.port';
 import { TransactionRepository } from '../domain/transaction/transaction.repository';
 import { TransactionListEntryController } from '../presentation/http/transaction-list-entry.controller';
@@ -82,6 +84,8 @@ export async function buildTransactionHttpTestApp(): Promise<TransactionHttpTest
       { provide: CategoryOwnershipPort, useValue: world.categoryOwnership },
       { provide: TransactionListInviteMailer, useValue: world.inviteMailer },
       { provide: RecurringSeriesPort, useValue: world.recurringSeries },
+      { provide: BudgetMonitorPort, useValue: world.budgetMonitor },
+      { provide: TransactionListNotifier, useValue: world.listNotifier },
       { provide: RateLimitService, useValue: new CountingRateLimitService() },
     ],
   });

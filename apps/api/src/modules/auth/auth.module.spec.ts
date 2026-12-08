@@ -13,6 +13,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import appConfig from '../../config/app/app.config';
 import appleConfig from '../../config/apple/apple.config';
 import turnstileConfig from '../../config/turnstile/turnstile.config';
+import { BackgroundRunner } from '../../shared/infrastructure/background/background-runner';
+import { KvService } from '../../shared/infrastructure/kv/kv.service';
 import { RateLimitService } from '../../shared/infrastructure/rate-limit/rate-limit.service';
 import { EmailService } from '../../shared/infrastructure/email/email.service';
 import { Logger } from '../../shared/infrastructure/logger/logger';
@@ -52,6 +54,8 @@ const none = { clientId: undefined, clientSecret: undefined };
     { provide: turnstileConfig.KEY, useValue: { secretKey: undefined } },
     { provide: appConfig.KEY, useValue: { appUrl: 'https://app.example.com' } },
     { provide: ConfigService, useValue: new ConfigService() },
+    { provide: BackgroundRunner, useValue: { run: () => {} } },
+    { provide: KvService, useValue: { withStore: async () => null } },
   ],
   exports: [
     RateLimitService,
@@ -63,6 +67,8 @@ const none = { clientId: undefined, clientSecret: undefined };
     Logger,
     appConfig.KEY,
     ConfigService,
+    BackgroundRunner,
+    KvService,
   ],
 })
 class InfrastructureStubModule {}

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { BudgetRepository } from '../../../domain/budget/budget.repository';
 import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
+import { BudgetMonitor } from '../../../domain/budget-monitor';
 import { BudgetNotFoundError, InvalidPeriodStartError, LimitBeforeStartDateError, SinglePeriodLimitError } from '../../../domain/budget.errors';
 import { isPeriodStart, toISODate } from '../../rules/period.rules';
 import type { SetBudgetLimitInput } from './set-budget-limit.input';
@@ -12,6 +13,7 @@ export class SetBudgetLimitUseCase {
   constructor(
     private readonly budgetRepository: BudgetRepository,
     private readonly budgetLimitRepository: BudgetLimitRepository,
+    private readonly budgetMonitor: BudgetMonitor,
   ) {}
 
   async execute(input: SetBudgetLimitInput): Promise<SetBudgetLimitOutput> {
@@ -40,6 +42,7 @@ export class SetBudgetLimitUseCase {
     });
 
     const limits = await this.budgetLimitRepository.findAllByBudgetId(budget.id);
+    this.budgetMonitor.scheduleCheck(input.userId, budget.categoryId);
     return { budget, limits };
   }
 }

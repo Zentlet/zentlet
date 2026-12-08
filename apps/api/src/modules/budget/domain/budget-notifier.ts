@@ -1,16 +1,22 @@
-export type BudgetNotice =
-  { kind: 'exceeded' } | { kind: 'alert'; alertId: string; threshold: number };
+export type BudgetNoticeType = 'budget.alert' | 'budget.exceeded';
 
-export type BudgetNotification = {
-  userId: string;
+export type BudgetNoticeData = {
   budgetId: string;
-  categoryId: string;
-  periodFrom: string;
+  categoryName: string;
+  currency: string;
   spent: number;
   limit: number;
-  notice: BudgetNotice;
+  periodFrom: string;
+};
+
+export type BudgetNotice = {
+  type: BudgetNoticeType;
+  userId: string;
+  dedupeKey: string;
+  data: BudgetNoticeData;
 };
 
 export abstract class BudgetNotifier {
-  abstract notify(notification: BudgetNotification): Promise<void>;
+  abstract sentKeys(userId: string, dedupeKeyPrefix: string): Promise<string[]>;
+  abstract notify(notice: BudgetNotice): Promise<void>;
 }

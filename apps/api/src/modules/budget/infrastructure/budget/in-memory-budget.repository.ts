@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Budget } from '../../domain/budget/budget';
+import type { Budget, CategoryBudget } from '../../domain/budget/budget';
 import { BudgetRepository } from '../../domain/budget/budget.repository';
 
 @Injectable()
 export class InMemoryBudgetRepository extends BudgetRepository {
   private readonly budgets = new Map<string, Budget>();
+  private readonly categoryNames = new Map<string, string>();
+
+  seedCategoryName(categoryId: string, name: string): void {
+    this.categoryNames.set(categoryId, name);
+  }
 
   async create(budget: Budget): Promise<Budget | 'id_taken' | 'duplicate_budget'> {
     if (this.budgets.has(budget.id)) {
@@ -46,6 +51,12 @@ export class InMemoryBudgetRepository extends BudgetRepository {
     return [...this.budgets.values()]
       .filter((budget) => budget.userId === userId)
       .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  async findAllOwnedByCategory(userId: string, categoryId: string): Promise<CategoryBudget[]> {
+    return [...this.budgets.values()]
+      .filter((budget) => budget.userId === userId && budget.categoryId === categoryId)
+      .map((budget) => ({ ...budget, categoryName: this.categoryNames.get(categoryId) ?? '' }));
   }
 
   async deleteOwned(id: string, userId: string): Promise<'deleted' | 'not_found'> {

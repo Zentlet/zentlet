@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
+import { BudgetMonitorPort } from '../../../domain/transaction/budget-monitor.port';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
 import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction/transaction.errors';
 import type { UpdateTransactionInput } from './update-transaction.input';
@@ -11,6 +12,7 @@ export class UpdateTransactionUseCase {
   constructor(
     private readonly transactionRepository: TransactionRepository,
     private readonly categoryOwnership: CategoryOwnershipPort,
+    private readonly budgetMonitor: BudgetMonitorPort,
   ) {}
 
   async execute(input: UpdateTransactionInput): Promise<UpdateTransactionOutput> {
@@ -30,6 +32,9 @@ export class UpdateTransactionUseCase {
       throw new TransactionNotFoundError(input.id);
     }
 
+    if (updated.type === 'expense') {
+      this.budgetMonitor.scheduleCheck(input.userId, updated.categoryId);
+    }
     return { transaction: updated };
   }
 }

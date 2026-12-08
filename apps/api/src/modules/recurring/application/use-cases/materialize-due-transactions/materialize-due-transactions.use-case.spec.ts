@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { FakeLogger } from '../../../../../shared/infrastructure/logger/fake-logger';
 import type { RecurringTransaction } from '../../../domain/recurring-transaction/recurring-transaction';
+import { RecordingBudgetMonitorAdapter } from '../../../infrastructure/budget-monitor/recording-budget-monitor.adapter';
 import { InMemoryPrivateListAdapter } from '../../../infrastructure/private-list/in-memory-private-list.adapter';
 import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
 import { InMemoryUserTimezoneAdapter } from '../../../infrastructure/user-timezone/in-memory-user-timezone.adapter';
@@ -33,8 +34,9 @@ function makeUseCase() {
   const userTimezone = new InMemoryUserTimezoneAdapter();
   const privateList = new InMemoryPrivateListAdapter();
   const logger = new FakeLogger();
-  const useCase = new MaterializeDueTransactionsUseCase(recurringTransactionRepository, userTimezone, privateList, logger);
-  return { useCase, recurringTransactionRepository, userTimezone, privateList, logger };
+  const budgetMonitor = new RecordingBudgetMonitorAdapter();
+  const useCase = new MaterializeDueTransactionsUseCase(recurringTransactionRepository, userTimezone, privateList, budgetMonitor, logger);
+  return { useCase, recurringTransactionRepository, userTimezone, privateList, budgetMonitor, logger };
 }
 
 describe('MaterializeDueTransactionsUseCase', () => {
@@ -95,6 +97,28 @@ describe('MaterializeDueTransactionsUseCase', () => {
     const result = await useCase.execute({ now: new Date('2026-12-06T00:00:00.000Z') });
 
     expect(result).toEqual({ created: 0, failed: 0 });
+  });
+
+  it('schedules one budget check for the owner and category of a template that created expenses', async () => {
+    const { useCase, recurringTransactionRepository, budgetMonitor } = makeUseCase();
+    recurringTransactionRepository.seedTemplate(template(), FIRST_OCCURRENCE_LIST_ID);
+
+    await useCase.execute({ now: new Date('2026-12-06T00:00:00.000Z') });
+
+    expect(budgetMonitor.scheduledChecks).toEqual([{ userId: USER_ID, categoryId: 'category-1' }]);
+  });
+
+  it('schedules no budget check for an income template or when nothing new was created', async () => {
+    const { useCase, recurringTransactionRepository, budgetMonitor } = makeUseCase();
+    recurringTransactionRepository.seedTemplate(template({ id: 'rec-income', type: 'income' }), FIRST_OCCURRENCE_LIST_ID);
+    recurringTransactionRepository.seedTemplate(template({ id: 'rec-expense' }), FIRST_OCCURRENCE_LIST_ID);
+    const now = new Date('2026-10-06T00:00:00.000Z');
+    await useCase.execute({ now });
+    budgetMonitor.scheduledChecks.length = 0;
+
+    await useCase.execute({ now });
+
+    expect(budgetMonitor.scheduledChecks).toEqual([]);
   });
 
   it('never double-generates an occurrence it already created when run again for the same date', async () => {

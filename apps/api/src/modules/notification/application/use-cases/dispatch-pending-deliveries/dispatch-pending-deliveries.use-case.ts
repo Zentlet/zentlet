@@ -21,11 +21,14 @@ export class DispatchPendingDeliveriesUseCase {
 
   async execute(input: DispatchPendingDeliveriesInput = {}): Promise<DispatchPendingDeliveriesOutput> {
     const dueIds = await this.deliveryRepository.findDueIds(new Date(), input.limit ?? DEFAULT_BATCH);
+    return this.dispatch(dueIds);
+  }
 
-    const results = await Promise.all(dueIds.map((id) => this.dispatchOne(id)));
+  async dispatch(deliveryIds: string[]): Promise<DispatchPendingDeliveriesOutput> {
+    const results = await Promise.all(deliveryIds.map((id) => this.dispatchOne(id)));
 
     return {
-      processed: dueIds.length,
+      processed: deliveryIds.length,
       sent: results.filter((result) => result === 'sent').length,
       retried: results.filter((result) => result === 'retried').length,
       failed: results.filter((result) => result === 'failed').length,

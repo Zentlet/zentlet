@@ -14,3 +14,5 @@ export type Budget = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+export type CategoryBudget = Budget & { categoryName: string };

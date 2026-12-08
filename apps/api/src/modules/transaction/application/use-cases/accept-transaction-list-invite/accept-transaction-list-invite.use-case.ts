@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 
 import { AccountCurrencyPort } from '../../../domain/account-currency.port';
 import { TransactionListCurrencyMismatchError, TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
+import type { TransactionList } from '../../../domain/transaction-list/transaction-list';
+import { TransactionListNotifier } from '../../../domain/transaction-list/transaction-list-notifier';
 import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository';
 import { hashInviteToken } from '../../../domain/transaction-list-invite/invite-token';
 import { isInviteUsable } from '../../../domain/transaction-list-invite/transaction-list-invite.policy';
@@ -17,6 +19,7 @@ export class AcceptTransactionListInviteUseCase {
     private readonly transactionListMemberRepository: TransactionListMemberRepository,
     private readonly transactionListRepository: TransactionListRepository,
     private readonly accountCurrency: AccountCurrencyPort,
+    private readonly transactionListNotifier: TransactionListNotifier,
   ) {}
 
   async execute(input: AcceptTransactionListInviteInput, now = new Date()): Promise<AcceptTransactionListInviteOutput> {
@@ -33,8 +36,9 @@ export class AcceptTransactionListInviteUseCase {
     if (!isInviteUsable(invite, now)) {
       throw new TransactionListInviteInvalidError();
     }
-    if (invite.role === 'editor') {
-      await this.ensureSameCurrencyAsAccount(invite.listId, input.userId);
+    const list = await this.transactionListRepository.findById(invite.listId);
+    if (invite.role === 'editor' && list) {
+      await this.ensureSameCurrencyAsAccount(list, input.userId);
     }
 
     const accepted = await this.transactionListInviteRepository.accept(invite.id, input.userId, now);
@@ -42,13 +46,20 @@ export class AcceptTransactionListInviteUseCase {
       throw new TransactionListInviteInvalidError();
     }
 
+    if (list) {
+      await this.notifyOwner(list, input.userId);
+    }
     return { listId: invite.listId, joined: true };
   }
 
-  private async ensureSameCurrencyAsAccount(listId: string, userId: string): Promise<void> {
-    const list = await this.transactionListRepository.findById(listId);
-    if (list && list.currency !== (await this.accountCurrency.currencyOf(userId))) {
-      throw new TransactionListCurrencyMismatchError(listId);
+  private async ensureSameCurrencyAsAccount(list: TransactionList, userId: string): Promise<void> {
+    if (list.currency !== (await this.accountCurrency.currencyOf(userId))) {
+      throw new TransactionListCurrencyMismatchError(list.id);
     }
+  }
+
+  private async notifyOwner(list: TransactionList, memberId: string): Promise<void> {
+    const memberName = await this.transactionListMemberRepository.findName(memberId);
+    await this.transactionListNotifier.memberJoined(list.ownerId, { listId: list.id, listName: list.name, memberName });
   }
 }

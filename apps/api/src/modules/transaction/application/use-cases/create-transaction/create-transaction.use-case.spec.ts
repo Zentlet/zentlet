@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction/transaction.errors';
+import { RecordingBudgetMonitorAdapter } from '../../../infrastructure/budget-monitor/recording-budget-monitor.adapter';
 import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/in-memory-category-ownership.adapter';
 import { InMemoryRecurringSeriesAdapter } from '../../../infrastructure/recurring-series/in-memory-recurring-series.adapter';
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
@@ -20,7 +21,13 @@ function makeUseCase(ownsCategory = true) {
   const recurringSeries = new InMemoryRecurringSeriesAdapter(transactionRepository);
 
   return {
-    useCase: new CreateTransactionUseCase(transactionRepository, transactionListRepository, categoryOwnership, recurringSeries),
+    useCase: new CreateTransactionUseCase(
+      transactionRepository,
+      transactionListRepository,
+      categoryOwnership,
+      recurringSeries,
+      new RecordingBudgetMonitorAdapter(),
+    ),
     transactionRepository,
     transactionListRepository,
     recurringSeries,

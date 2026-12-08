@@ -31,6 +31,14 @@ export class PrismaNotificationRepository extends NotificationRepository {
     }
   }
 
+  async findDedupeKeysStartingWith(userId: string, prefix: string): Promise<string[]> {
+    const rows = await this.prisma.notification.findMany({
+      where: { userId, dedupeKey: { startsWith: prefix } },
+      select: { dedupeKey: true },
+    });
+    return rows.flatMap(({ dedupeKey }) => (dedupeKey ? [dedupeKey] : []));
+  }
+
   async findLatest(userId: string, limit: number): Promise<Notification[]> {
     const rows = await this.prisma.notification.findMany({
       where: { userId },

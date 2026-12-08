@@ -7,6 +7,7 @@ import type {
 } from '../../domain/notification-delivery/notification-delivery';
 import { NotificationDeliveryRepository } from '../../domain/notification-delivery/notification-delivery.repository';
 import type { Notification } from '../../domain/notification/notification';
+import type { InMemoryNotificationRepository } from '../notification/in-memory-notification.repository';
 
 const DEFAULT_RECIPIENT: NotificationRecipient = { email: 'user@example.com', name: 'Test User' };
 
@@ -15,6 +16,10 @@ export class InMemoryNotificationDeliveryRepository extends NotificationDelivery
   private readonly deliveries = new Map<string, NotificationDelivery>();
   private readonly notifications = new Map<string, Notification>();
   private readonly recipients = new Map<string, NotificationRecipient>();
+
+  constructor(private readonly storedNotifications?: InMemoryNotificationRepository) {
+    super();
+  }
 
   // Test seam: this fake has no join to a notification/user table, so tests
   // register the notification (and, optionally, its recipient) a delivery resolves to.
@@ -51,7 +56,8 @@ export class InMemoryNotificationDeliveryRepository extends NotificationDelivery
     const attempts = delivery.attempts + 1;
     this.deliveries.set(id, { ...delivery, attempts, nextAttemptAt: leaseUntil });
 
-    const notification = this.notifications.get(delivery.notificationId);
+    const notification =
+      this.notifications.get(delivery.notificationId) ?? this.storedNotifications?.findStored(delivery.notificationId);
     const recipient = this.recipients.get(delivery.notificationId) ?? DEFAULT_RECIPIENT;
     if (!notification) {
       return null;

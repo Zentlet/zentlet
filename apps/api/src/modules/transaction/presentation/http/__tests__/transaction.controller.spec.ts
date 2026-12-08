@@ -275,6 +275,33 @@ describe('TransactionController', () => {
       expect(response.body.recurringTransactionId).toEqual(expect.any(String));
       expect(testApp.world.recurringSeries.startedSeries).toEqual([{ firstTransactionId: body.id, frequency: 'MONTHLY' }]);
     });
+
+    it('schedules a budget check for the category of a new expense', async () => {
+      const agent = await testApp.signedInAs(OWNER);
+
+      await agent.post('/api/transaction').send(createBody()).expect(201);
+
+      expect(testApp.world.budgetMonitor.scheduledChecks).toEqual([{ userId: OWNER, categoryId: CATEGORY_ID }]);
+    });
+
+    it('schedules a budget check for the first expense of a new recurring series', async () => {
+      const agent = await testApp.signedInAs(OWNER);
+
+      await agent.post('/api/transaction').send(createBody({ recurrence: 'MONTHLY' })).expect(201);
+
+      expect(testApp.world.budgetMonitor.scheduledChecks).toEqual([{ userId: OWNER, categoryId: CATEGORY_ID }]);
+    });
+
+    it('schedules no budget check for an income or for a retried id', async () => {
+      const agent = await testApp.signedInAs(OWNER);
+      const body = createBody();
+      await agent.post('/api/transaction').send(createBody({ type: 'income' })).expect(201);
+      await agent.post('/api/transaction').send(body).expect(201);
+
+      await agent.post('/api/transaction').send(body).expect(200);
+
+      expect(testApp.world.budgetMonitor.scheduledChecks).toEqual([{ userId: OWNER, categoryId: CATEGORY_ID }]);
+    });
   });
 
   describe('PATCH /api/transaction/:id', () => {
@@ -327,6 +354,27 @@ describe('TransactionController', () => {
 
       expect(response.body).toEqual({ message: expect.stringMatching(/^amount: /) });
     });
+
+    it('schedules a budget check for the category of the updated expense', async () => {
+      testApp.world.seedCategory({ id: 'category-travel', ownerId: OWNER });
+      const own = testApp.world.seedTransaction({ userId: OWNER, listId: 'l', categoryId: CATEGORY_ID });
+      const agent = await testApp.signedInAs(OWNER);
+
+      await agent.patch(`/api/transaction/${own.id}`).send({ categoryId: 'category-travel' }).expect(200);
+
+      expect(testApp.world.budgetMonitor.scheduledChecks).toEqual([{ userId: OWNER, categoryId: 'category-travel' }]);
+    });
+
+    it('schedules no budget check when the update leaves an income or fails', async () => {
+      const own = testApp.world.seedTransaction({ userId: OWNER, listId: 'l' });
+      const strangers = testApp.world.seedTransaction({ userId: STRANGER, listId: 'l' });
+      const agent = await testApp.signedInAs(OWNER);
+
+      await agent.patch(`/api/transaction/${own.id}`).send({ type: 'income' }).expect(200);
+      await agent.patch(`/api/transaction/${strangers.id}`).send({ amount: 1 }).expect(404);
+
+      expect(testApp.world.budgetMonitor.scheduledChecks).toEqual([]);
+    });
   });
 
   describe('DELETE /api/transaction/:id', () => {
@@ -341,6 +389,15 @@ describe('TransactionController', () => {
       await agent.delete(`/api/transaction/${own.id}`).expect(204);
 
       expect(await testApp.world.transactions.findById(own.id)).toBeNull();
+    });
+
+    it('schedules no budget check after deleting an expense, like apps/web', async () => {
+      const own = testApp.world.seedTransaction({ userId: OWNER, listId: 'l' });
+      const agent = await testApp.signedInAs(OWNER);
+
+      await agent.delete(`/api/transaction/${own.id}`).expect(204);
+
+      expect(testApp.world.budgetMonitor.scheduledChecks).toEqual([]);
     });
 
     it("answers 404 for another user's transaction and keeps it", async () => {

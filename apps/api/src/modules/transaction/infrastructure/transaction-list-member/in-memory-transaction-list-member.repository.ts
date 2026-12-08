@@ -21,6 +21,10 @@ export class InMemoryTransactionListMemberRepository extends TransactionListMemb
       .sort((a, b) => a.joinedAt.getTime() - b.joinedAt.getTime());
   }
 
+  async findName(userId: string): Promise<string> {
+    return this.store.profileOf(userId).name;
+  }
+
   async create(listId: string, userId: string, role: TransactionListRole): Promise<void> {
     this.store.members.push({ listId, userId, role, joinedAt: new Date() });
   }

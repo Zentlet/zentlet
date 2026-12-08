@@ -30,6 +30,11 @@ export class PrismaTransactionListMemberRepository extends TransactionListMember
     return toDomain(row);
   }
 
+  async findName(userId: string): Promise<string> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { name: true } });
+    return user?.name ?? '';
+  }
+
   async findAll(listId: string): Promise<TransactionListMember[]> {
     const rows = await this.prisma.transactionListMember.findMany({ where: { listId }, orderBy: { joinedAt: 'asc' } });
     return rows.map(toDomain);

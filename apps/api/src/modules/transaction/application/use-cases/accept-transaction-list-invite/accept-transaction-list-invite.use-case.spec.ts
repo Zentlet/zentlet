@@ -3,6 +3,7 @@ import { TransactionListCurrencyMismatchError, TransactionListInviteInvalidError
 import { InMemoryAccountCurrencyAdapter } from '../../../infrastructure/account-currency/in-memory-account-currency.adapter';
 import { InMemoryTransactionStore } from '../../../infrastructure/in-memory-transaction.store';
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
+import { RecordingTransactionListNotifier } from '../../../infrastructure/transaction-list/recording-transaction-list-notifier';
 import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository';
 import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
 import { hashInviteToken } from '../../../domain/transaction-list-invite/invite-token';
@@ -37,6 +38,7 @@ function makeUseCase() {
     transactionListMemberRepository,
     transactionListRepository,
     accountCurrency,
+    new RecordingTransactionListNotifier(),
   );
 
   return { useCase, transactionListMemberRepository, transactionListInviteRepository, accountCurrency };

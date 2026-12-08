@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { Logger } from '../../../../../shared/infrastructure/logger/logger';
+import { BudgetMonitorPort } from '../../../domain/budget-monitor.port';
 import { PrivateListPort } from '../../../domain/private-list.port';
 import type { OccurrenceDraft, RecurringTransaction } from '../../../domain/recurring-transaction/recurring-transaction';
 import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
@@ -17,6 +18,7 @@ export class MaterializeDueTransactionsUseCase {
     private readonly recurringTransactionRepository: RecurringTransactionRepository,
     private readonly userTimezone: UserTimezonePort,
     private readonly privateList: PrivateListPort,
+    private readonly budgetMonitor: BudgetMonitorPort,
     private readonly logger: Logger,
   ) {}
 
@@ -60,6 +62,17 @@ export class MaterializeDueTransactionsUseCase {
       listId,
     }));
 
-    return this.recurringTransactionRepository.recordOccurrences(template.id, occurrences, template.nextDueDate, nextDueDate);
+    const createdCount = await this.recurringTransactionRepository.recordOccurrences(
+      template.id,
+      occurrences,
+      template.nextDueDate,
+      nextDueDate,
+    );
+
+    const createdExpenses = createdCount > 0 && template.type === 'expense';
+    if (createdExpenses) {
+      this.budgetMonitor.scheduleCheck(template.userId, template.categoryId);
+    }
+    return createdCount;
   }
 }

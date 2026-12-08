@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alertThreshold, crossedAlert, isAlertBelowLimit } from '../alert.rules';
+import { alertThreshold, dueBudgetNotice, isAlertBelowLimit, noticeKeyPrefix } from '../alert.rules';
 
 const percent80 = { id: 'a80', kind: 'percent' as const, value: 80 };
 const percent50 = { id: 'a50', kind: 'percent' as const, value: 50 };
@@ -18,25 +18,61 @@ describe('alertThreshold', () => {
   });
 });
 
-describe('crossedAlert', () => {
+const PREFIX = 'budget:b1:2026-09-01:';
+
+function state(spent: number, overrides: Partial<Parameters<typeof dueBudgetNotice>[0]> = {}) {
+  return {
+    budgetId: 'b1',
+    periodFrom: '2026-09-01',
+    spent,
+    limit: 1000,
+    alerts: [percent50, percent80],
+    sentKeys: [],
+    ...overrides,
+  };
+}
+
+describe('dueBudgetNotice', () => {
   it('stays quiet below every threshold', () => {
-    expect(crossedAlert(400, 1000, [percent50, percent80])).toBeNull();
+    expect(dueBudgetNotice(state(400))).toBeNull();
   });
 
-  it('reports only the highest alert reached', () => {
-    expect(crossedAlert(850, 1000, [percent50, percent80])).toEqual({ kind: 'alert', alertId: 'a80', threshold: 800 });
+  it('sends only the highest alert reached', () => {
+    expect(dueBudgetNotice(state(850))).toEqual({ type: 'budget.alert', dedupeKey: `${PREFIX}alert:a80` });
   });
 
-  it('reports exceeded once spend passes the limit, superseding any alert', () => {
-    expect(crossedAlert(1100, 1000, [percent50, percent80])).toEqual({ kind: 'exceeded' });
+  it('does not repeat an alert already sent in the period', () => {
+    expect(dueBudgetNotice(state(900, { sentKeys: [`${PREFIX}alert:a80`] }))).toBeNull();
   });
 
-  it('does not alert at exactly the limit with no alerts configured', () => {
-    expect(crossedAlert(1000, 1000, [])).toBeNull();
+  it('does not send a lower alert after a higher one', () => {
+    expect(dueBudgetNotice(state(600, { sentKeys: [`${PREFIX}alert:a80`] }))).toBeNull();
+  });
+
+  it('sends a higher alert after a lower one', () => {
+    expect(dueBudgetNotice(state(820, { sentKeys: [`${PREFIX}alert:a50`] }))?.dedupeKey).toBe(`${PREFIX}alert:a80`);
+  });
+
+  it('sends only exceeded when the limit is crossed', () => {
+    expect(dueBudgetNotice(state(1100))).toEqual({ type: 'budget.exceeded', dedupeKey: `${PREFIX}exceeded` });
+  });
+
+  it('does not alert at exactly the limit', () => {
+    expect(dueBudgetNotice(state(1000, { alerts: [] }))).toBeNull();
+  });
+
+  it('sends no alerts after exceeded in the same period', () => {
+    expect(dueBudgetNotice(state(900, { sentKeys: [`${PREFIX}exceeded`] }))).toBeNull();
   });
 
   it('skips amount alerts that are no longer below the limit', () => {
-    expect(crossedAlert(650, 600, [amount700])).toEqual({ kind: 'exceeded' });
-    expect(crossedAlert(590, 600, [amount700])).toBeNull();
+    expect(dueBudgetNotice(state(650, { limit: 600, alerts: [amount700] }))?.type).toBe('budget.exceeded');
+    expect(dueBudgetNotice(state(590, { limit: 600, alerts: [amount700] }))).toBeNull();
+  });
+});
+
+describe('noticeKeyPrefix', () => {
+  it('scopes every notice key to the budget and the period start', () => {
+    expect(noticeKeyPrefix('b1', '2026-09-01')).toBe(PREFIX);
   });
 });

@@ -3,6 +3,7 @@ import type { Budget } from '../../../domain/budget/budget';
 import { BudgetNotFoundError, InvalidPeriodStartError, LimitBeforeStartDateError, SinglePeriodLimitError } from '../../../domain/budget.errors';
 import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
 import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
+import { RecordingBudgetMonitor } from '../../../infrastructure/recording-budget-monitor';
 import { SetBudgetLimitUseCase } from './set-budget-limit.use-case';
 
 const USER_ID = 'user-1';
@@ -27,7 +28,7 @@ async function setupWith(stored: Budget | null) {
   const budgetRepository = new InMemoryBudgetRepository();
   const budgetLimitRepository = new InMemoryBudgetLimitRepository();
   if (stored) await budgetRepository.create(stored);
-  return { useCase: new SetBudgetLimitUseCase(budgetRepository, budgetLimitRepository), budgetLimitRepository };
+  return { useCase: new SetBudgetLimitUseCase(budgetRepository, budgetLimitRepository, new RecordingBudgetMonitor()), budgetLimitRepository };
 }
 
 describe('SetBudgetLimitUseCase', () => {

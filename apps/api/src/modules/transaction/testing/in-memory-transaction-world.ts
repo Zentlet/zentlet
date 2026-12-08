@@ -6,6 +6,7 @@ import {
   TransactionListInviteMailer,
 } from '../domain/transaction-list-invite/transaction-list-invite-mailer';
 import { hashInviteToken } from '../domain/transaction-list-invite/invite-token';
+import { RecordingBudgetMonitorAdapter } from '../infrastructure/budget-monitor/recording-budget-monitor.adapter';
 import { InMemoryAccountCurrencyAdapter } from '../infrastructure/account-currency/in-memory-account-currency.adapter';
 import { InMemoryCategoryOwnershipAdapter } from '../infrastructure/in-memory-category-ownership.adapter';
 import { InMemoryTransactionStore } from '../infrastructure/in-memory-transaction.store';
@@ -13,6 +14,7 @@ import { InMemoryRecurringSeriesAdapter } from '../infrastructure/recurring-seri
 import { InMemoryTransactionListInviteRepository } from '../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository';
 import { InMemoryTransactionListMemberRepository } from '../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
 import { InMemoryTransactionListRepository } from '../infrastructure/transaction-list/in-memory-transaction-list.repository';
+import { RecordingTransactionListNotifier } from '../infrastructure/transaction-list/recording-transaction-list-notifier';
 import { InMemoryTransactionRepository } from '../infrastructure/transaction/in-memory-transaction.repository';
 
 type SeedSharedListInput = {
@@ -68,6 +70,8 @@ export function buildInMemoryTransactionWorld() {
   const categoryOwnership = new InMemoryCategoryOwnershipAdapter();
   const inviteMailer = new RecordingTransactionListInviteMailer();
   const recurringSeries = new InMemoryRecurringSeriesAdapter(transactions);
+  const budgetMonitor = new RecordingBudgetMonitorAdapter();
+  const listNotifier = new RecordingTransactionListNotifier();
 
   const seedSharedList = (input: SeedSharedListInput): TransactionList => {
     const list: TransactionList = {
@@ -147,6 +151,8 @@ export function buildInMemoryTransactionWorld() {
     categoryOwnership,
     inviteMailer,
     recurringSeries,
+    budgetMonitor,
+    listNotifier,
     seedSharedList,
     seedTransaction,
     seedCategory,

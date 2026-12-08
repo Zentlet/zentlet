@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { canUseRequestedList } from '../../../domain/transaction-list/transaction-list-placement.policy';
 import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository';
+import { BudgetMonitorPort } from '../../../domain/transaction/budget-monitor.port';
 import { type RecurrenceFrequency, RecurringSeriesPort } from '../../../domain/transaction/recurring-series.port';
 import type { Transaction } from '../../../domain/transaction/transaction';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
@@ -25,6 +26,7 @@ export class CreateTransactionUseCase {
     private readonly transactionListRepository: TransactionListRepository,
     private readonly categoryOwnership: CategoryOwnershipPort,
     private readonly recurringSeries: RecurringSeriesPort,
+    private readonly budgetMonitor: BudgetMonitorPort,
   ) {}
 
   async execute(input: CreateTransactionInput): Promise<CreateTransactionOutput> {
@@ -67,6 +69,9 @@ export class CreateTransactionUseCase {
 
     const created = await this.save(draft, input.recurrence);
     if (created !== 'id_taken') {
+      if (created.type === 'expense') {
+        this.budgetMonitor.scheduleCheck(input.userId, created.categoryId);
+      }
       return { transaction: created, created: true };
     }
 

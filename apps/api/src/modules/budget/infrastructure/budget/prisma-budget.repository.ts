@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Budget as BudgetRow } from '@repo/database';
 
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import type { Budget, BudgetKind, BudgetPeriodUnit } from '../../domain/budget/budget';
+import type { Budget, BudgetKind, BudgetPeriodUnit, CategoryBudget } from '../../domain/budget/budget';
 import { BudgetRepository } from '../../domain/budget/budget.repository';
 import { isUniqueViolation, uniqueViolationTarget } from '../../../../shared/infrastructure/prisma/db-errors';
 
@@ -74,6 +74,14 @@ export class PrismaBudgetRepository extends BudgetRepository {
   async findAllOwnedOldestFirst(userId: string): Promise<Budget[]> {
     const rows = await this.prisma.budget.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
     return rows.map(toDomain);
+  }
+
+  async findAllOwnedByCategory(userId: string, categoryId: string): Promise<CategoryBudget[]> {
+    const rows = await this.prisma.budget.findMany({
+      where: { userId, categoryId },
+      include: { category: { select: { name: true } } },
+    });
+    return rows.map(({ category, ...row }) => ({ ...toDomain(row), categoryName: category.name }));
   }
 
   async deleteOwned(id: string, userId: string): Promise<'deleted' | 'not_found'> {

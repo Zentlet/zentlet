@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionNotFoundError } from '../../../domain/transaction/transaction.errors';
+import { RecordingBudgetMonitorAdapter } from '../../../infrastructure/budget-monitor/recording-budget-monitor.adapter';
 import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/in-memory-category-ownership.adapter';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
 import { UpdateTransactionUseCase } from './update-transaction.use-case';
@@ -31,7 +32,7 @@ function makeUseCase() {
   const transactionRepository = new InMemoryTransactionRepository();
   const categoryOwnership = new InMemoryCategoryOwnershipAdapter();
   categoryOwnership.seedOwnedCategory(OTHER_CATEGORY_ID, USER_ID);
-  return { useCase: new UpdateTransactionUseCase(transactionRepository, categoryOwnership), transactionRepository };
+  return { useCase: new UpdateTransactionUseCase(transactionRepository, categoryOwnership, new RecordingBudgetMonitorAdapter()), transactionRepository };
 }
 
 describe('UpdateTransactionUseCase', () => {

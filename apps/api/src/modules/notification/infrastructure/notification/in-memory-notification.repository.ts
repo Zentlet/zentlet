@@ -29,6 +29,16 @@ export class InMemoryNotificationRepository extends NotificationRepository {
     return notification;
   }
 
+  async findDedupeKeysStartingWith(userId: string, prefix: string): Promise<string[]> {
+    return [...this.notifications.values()].flatMap((notification) =>
+      notification.userId === userId && notification.dedupeKey?.startsWith(prefix) ? [notification.dedupeKey] : [],
+    );
+  }
+
+  findStored(id: string): Notification | null {
+    return this.notifications.get(id) ?? null;
+  }
+
   async findLatest(userId: string, limit: number): Promise<Notification[]> {
     return [...this.notifications.values()]
       .filter((notification) => notification.userId === userId)

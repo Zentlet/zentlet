@@ -7,10 +7,12 @@ import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { CronSecretGuard } from '../../../../../shared/presentation/http/cron-secret.guard';
 import { buildHttpTestApp, type HttpTestApp } from '../../../../../shared/testing/http-test-app';
 import { MaterializeDueTransactionsUseCase } from '../../../application/use-cases/materialize-due-transactions/materialize-due-transactions.use-case';
+import { BudgetMonitorPort } from '../../../domain/budget-monitor.port';
 import { PrivateListPort } from '../../../domain/private-list.port';
 import type { RecurringTransaction } from '../../../domain/recurring-transaction/recurring-transaction';
 import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
 import { UserTimezonePort } from '../../../domain/user-timezone.port';
+import { RecordingBudgetMonitorAdapter } from '../../../infrastructure/budget-monitor/recording-budget-monitor.adapter';
 import { InMemoryPrivateListAdapter } from '../../../infrastructure/private-list/in-memory-private-list.adapter';
 import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
 import { InMemoryUserTimezoneAdapter } from '../../../infrastructure/user-timezone/in-memory-user-timezone.adapter';
@@ -56,6 +58,7 @@ describe('RecurringCronController', () => {
         { provide: RecurringTransactionRepository, useValue: recurringTransactionRepository },
         { provide: UserTimezonePort, useValue: new InMemoryUserTimezoneAdapter() },
         { provide: PrivateListPort, useValue: new InMemoryPrivateListAdapter() },
+        { provide: BudgetMonitorPort, useValue: new RecordingBudgetMonitorAdapter() },
         { provide: Logger, useClass: FakeLogger },
       ],
     });

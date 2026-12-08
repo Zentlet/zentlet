@@ -104,6 +104,30 @@ describe('TransactionListInviteTokenController', () => {
       expect((await testApp.world.members.find(team.id, JOINER))?.role).toBe('editor');
     });
 
+    it('tells the list owner that the caller joined, with the list and member names', async () => {
+      const team = seedTeamList();
+      testApp.world.seedProfile(JOINER, 'Julia');
+      testApp.world.seedInvite({ listId: team.id, token: TOKEN, role: 'viewer' });
+      const agent = await testApp.signedInAs(JOINER);
+
+      await agent.post(`/api/list-invite/${TOKEN}`).expect(200);
+
+      expect(testApp.world.listNotifier.memberJoinedNotices).toEqual([
+        { ownerId: OWNER, notice: { listId: team.id, listName: 'Team', memberName: 'Julia' } },
+      ]);
+    });
+
+    it('tells the owner nothing when the caller was already a member or the invite is refused', async () => {
+      const team = seedTeamList('USD');
+      testApp.world.seedInvite({ listId: team.id, token: TOKEN, role: 'editor' });
+
+      await (await testApp.signedInAs(EDITOR)).post(`/api/list-invite/${TOKEN}`).expect(200);
+      await (await testApp.signedInAs(JOINER)).post(`/api/list-invite/${TOKEN}`).expect(409);
+      await (await testApp.signedInAs(JOINER)).post('/api/list-invite/unknown-token-00001').expect(410);
+
+      expect(testApp.world.listNotifier.memberJoinedNotices).toEqual([]);
+    });
+
     it('answers 200 { joined: false } for someone who is already a member', async () => {
       const team = seedTeamList();
       testApp.world.seedInvite({ listId: team.id, token: TOKEN });

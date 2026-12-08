@@ -6,6 +6,8 @@ export abstract class TransactionListMemberRepository {
 
   abstract findAll(listId: string): Promise<TransactionListMember[]>;
 
+  abstract findName(userId: string): Promise<string>;
+
   abstract create(listId: string, userId: string, role: TransactionListRole): Promise<void>;
 
   /** Applies only if `actingOwnerId` still holds ownership at write time — the caller's earlier read can be stale under a race. */

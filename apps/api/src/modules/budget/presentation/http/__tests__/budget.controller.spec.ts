@@ -10,6 +10,7 @@ import { ReplaceBudgetAlertsUseCase } from '../../../application/use-cases/repla
 import { SetBudgetLimitUseCase } from '../../../application/use-cases/set-budget-limit/set-budget-limit.use-case';
 import { BudgetRepository } from '../../../domain/budget/budget.repository';
 import { BudgetAlertRepository } from '../../../domain/budget-alert/budget-alert.repository';
+import { BudgetMonitor } from '../../../domain/budget-monitor';
 import { BudgetLimitRepository } from '../../../domain/budget-limit/budget-limit.repository';
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { ListPlacementPort } from '../../../domain/list-placement.port';
@@ -18,6 +19,7 @@ import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-li
 import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
 import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/in-memory-category-ownership.adapter';
 import { InMemoryListPlacementAdapter } from '../../../infrastructure/in-memory-list-placement.adapter';
+import { RecordingBudgetMonitor } from '../../../infrastructure/recording-budget-monitor';
 import { BudgetController } from '../budget.controller';
 
 const OWNER_ID = 'user-1';
@@ -47,12 +49,14 @@ describe('BudgetController', () => {
   let testApp: HttpTestApp;
   let categoryOwnership: InMemoryCategoryOwnershipAdapter;
   let listPlacement: InMemoryListPlacementAdapter;
+  let budgetMonitor: RecordingBudgetMonitor;
   let owner: Agent;
   let stranger: Agent;
 
   beforeEach(async () => {
     categoryOwnership = new InMemoryCategoryOwnershipAdapter();
     listPlacement = new InMemoryListPlacementAdapter();
+    budgetMonitor = new RecordingBudgetMonitor();
     categoryOwnership.seedOwnedCategory(CATEGORY_ID, OWNER_ID);
     listPlacement.seedAcceptedList(LIST_ID, OWNER_ID);
     listPlacement.seedAcceptedList(OTHER_LIST_ID, OWNER_ID);
@@ -71,6 +75,7 @@ describe('BudgetController', () => {
         { provide: BudgetAlertRepository, useValue: new InMemoryBudgetAlertRepository() },
         { provide: CategoryOwnershipPort, useValue: categoryOwnership },
         { provide: ListPlacementPort, useValue: listPlacement },
+        { provide: BudgetMonitor, useValue: budgetMonitor },
       ],
     });
     owner = await testApp.signedInAs(OWNER_ID);
@@ -115,6 +120,12 @@ describe('BudgetController', () => {
   describe('POST /api/budget', () => {
     it('rejects a request without a session with 401', async () => {
       await anonymous().post('/api/budget').send(budgetBody()).expect(401);
+    });
+
+    it('schedules no budget check on create, like apps/web', async () => {
+      await owner.post('/api/budget').send(budgetBody()).expect(201);
+
+      expect(budgetMonitor.scheduledChecks).toEqual([]);
     });
 
     it('creates the budget with 201 and answers 200 with the same budget on a retry', async () => {
@@ -250,6 +261,19 @@ describe('BudgetController', () => {
       ]);
     });
 
+    it('schedules a budget check for the budget category after replacing the alerts', async () => {
+      await owner.put(`/api/budget/${BUDGET_ID}/alerts`).send({ alerts: [{ kind: 'percent', value: 50 }] }).expect(200);
+
+      expect(budgetMonitor.scheduledChecks).toEqual([{ userId: OWNER_ID, categoryId: CATEGORY_ID }]);
+    });
+
+    it('schedules no check when the alerts are rejected', async () => {
+      await owner.put(`/api/budget/${BUDGET_ID}/alerts`).send({ alerts: [{ kind: 'amount', value: 600 }] }).expect(422);
+      await stranger.put(`/api/budget/${BUDGET_ID}/alerts`).send({ alerts: [{ kind: 'percent', value: 50 }] }).expect(404);
+
+      expect(budgetMonitor.scheduledChecks).toEqual([]);
+    });
+
     it('answers 422 with the first issue when a percent alert is out of range', async () => {
       const response = await owner
         .put(`/api/budget/${BUDGET_ID}/alerts`)
@@ -303,6 +327,19 @@ describe('BudgetController', () => {
           { effectiveFrom: '2026-10-01', amount: 800 },
         ],
       });
+    });
+
+    it('schedules a budget check for the budget category after setting the limit', async () => {
+      await owner.put(`/api/budget/${BUDGET_ID}/limits/2026-10-01`).send({ amount: 800 }).expect(200);
+
+      expect(budgetMonitor.scheduledChecks).toEqual([{ userId: OWNER_ID, categoryId: CATEGORY_ID }]);
+    });
+
+    it('schedules no check when the limit is rejected', async () => {
+      await owner.put(`/api/budget/${BUDGET_ID}/limits/2026-10-15`).send({ amount: 800 }).expect(422);
+      await stranger.put(`/api/budget/${BUDGET_ID}/limits/2026-10-01`).send({ amount: 800 }).expect(404);
+
+      expect(budgetMonitor.scheduledChecks).toEqual([]);
     });
 
     it('answers 422 "Invalid period start" for a malformed date before looking at the body', async () => {

@@ -1,23 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Logger } from '../../../../../shared/infrastructure/logger/logger';
-import type { SummarizeTransactionsUseCase } from '../../../../transaction/application/use-cases/summarize-transactions/summarize-transactions.use-case';
+import { SummarizeTransactionsUseCase } from '../../../../transaction/application/use-cases/summarize-transactions/summarize-transactions.use-case';
+import type { Transaction } from '../../../../transaction/domain/transaction/transaction';
+import { InMemoryTransactionRepository } from '../../../../transaction/infrastructure/transaction/in-memory-transaction.repository';
 import type { Budget } from '../../../domain/budget/budget';
-import type { BudgetNotification, BudgetNotifier } from '../../../domain/budget-notifier';
-import { BudgetNotFoundError } from '../../../domain/budget.errors';
+import { InMemoryAccountPreferencesAdapter } from '../../../infrastructure/in-memory-account-preferences.adapter';
+import { InMemoryBudgetNotifier } from '../../../infrastructure/in-memory-budget-notifier';
 import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository';
 import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
 import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
 import { CheckBudgetUseCase } from './check-budget.use-case';
 
 const USER_ID = 'user-1';
+const CATEGORY_ID = 'food';
+const LIST_ID = 'list-1';
 const NOW = new Date('2026-10-01T03:00:00.000Z');
 
 const budget: Budget = {
   id: 'b1',
   userId: USER_ID,
-  categoryId: 'food',
-  listId: 'list-1',
+  categoryId: CATEGORY_ID,
+  listId: LIST_ID,
   kind: 'recurring',
   periodUnit: 'month',
   periodCount: 1,
@@ -26,92 +29,185 @@ const budget: Budget = {
   updatedAt: new Date('2026-09-01'),
 };
 
-async function setup(overrides: Partial<Budget> = {}, spent = 0, notifyImpl?: () => Promise<void>) {
-  const budgetRepository = new InMemoryBudgetRepository();
-  const budgetLimitRepository = new InMemoryBudgetLimitRepository();
-  const budgetAlertRepository = new InMemoryBudgetAlertRepository();
-  const executeSpy = vi.fn().mockResolvedValue({ total: spent });
-  const notifySpy = notifyImpl ? vi.fn(notifyImpl) : vi.fn();
-  const loggerErrorSpy = vi.fn();
-  const summarize = { execute: executeSpy } as unknown as SummarizeTransactionsUseCase;
-  const notifier = { notify: notifySpy } as unknown as BudgetNotifier;
-  const logger = { error: loggerErrorSpy } as unknown as Logger;
+function expense(amount: number, transactionDate: string, overrides: Partial<Transaction> = {}): Transaction {
+  return {
+    id: crypto.randomUUID(),
+    userId: USER_ID,
+    type: 'expense',
+    amount,
+    categoryId: CATEGORY_ID,
+    description: null,
+    reference: null,
+    transactionDate: new Date(transactionDate),
+    recurringTransactionId: null,
+    listId: LIST_ID,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  };
+}
 
-  const stored = { ...budget, ...overrides };
-  await budgetRepository.create(stored);
-  await budgetLimitRepository.append({ budgetId: stored.id, effectiveFrom: new Date('2026-09-01'), amount: 1000 });
-  await budgetAlertRepository.replaceAllForBudget(stored.id, [{ kind: 'percent', value: 80 }]);
+async function setup() {
+  const budgets = new InMemoryBudgetRepository();
+  const limits = new InMemoryBudgetLimitRepository();
+  const alerts = new InMemoryBudgetAlertRepository();
+  const transactions = new InMemoryTransactionRepository();
+  const preferences = new InMemoryAccountPreferencesAdapter();
+  const notifier = new InMemoryBudgetNotifier();
 
-  const useCase = new CheckBudgetUseCase(budgetRepository, budgetLimitRepository, budgetAlertRepository, summarize, notifier, logger);
-  return { useCase, executeSpy, notifySpy, loggerErrorSpy };
+  await budgets.create(budget);
+  budgets.seedCategoryName(CATEGORY_ID, 'Comida');
+  await limits.append({ budgetId: budget.id, effectiveFrom: new Date('2026-09-01'), amount: 1000 });
+  await alerts.replaceAllForBudget(budget.id, [{ kind: 'percent', value: 80 }]);
+
+  const useCase = new CheckBudgetUseCase(
+    budgets,
+    limits,
+    alerts,
+    new SummarizeTransactionsUseCase(transactions),
+    preferences,
+    notifier,
+  );
+  const spend = async (...entries: Transaction[]) => {
+    for (const entry of entries) {
+      await transactions.create(entry);
+    }
+  };
+  return { useCase, budgets, limits, alerts, preferences, notifier, spend };
 }
 
 describe('CheckBudgetUseCase', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ now: NOW });
+    vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
   });
 
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it('notifies the reached alert for the active period', async () => {
-    const { useCase, executeSpy, notifySpy } = await setup({}, 850);
+  it("stores the reached alert for the period of the user's local day", async () => {
+    const { useCase, preferences, notifier, spend } = await setup();
+    preferences.seed(USER_ID, { currency: 'USD', timezone: 'America/Lima' });
+    await spend(expense(850, '2026-09-20'));
 
-    const result = await useCase.execute({ userId: USER_ID, budgetId: 'b1' });
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
 
-    expect(result).toEqual({ checked: true, spent: 850, limit: 1000, notified: true });
-    expect(executeSpy).toHaveBeenCalledWith({
-      userId: USER_ID,
-      type: 'expense',
-      categoryId: 'food',
-      listId: 'list-1',
-      from: new Date('2026-10-01T00:00:00.000Z'),
-      to: new Date(new Date('2026-11-01T00:00:00.000Z').getTime() - 1),
-    });
-    expect(notifySpy).toHaveBeenCalledWith({
-      userId: USER_ID,
-      budgetId: 'b1',
-      categoryId: 'food',
-      periodFrom: '2026-10-01',
-      spent: 850,
-      limit: 1000,
-      notice: { kind: 'alert', alertId: expect.any(String), threshold: 800 },
-    } satisfies BudgetNotification);
+    expect(notifier.stored).toEqual([
+      {
+        type: 'budget.alert',
+        userId: USER_ID,
+        dedupeKey: expect.stringMatching(/^budget:b1:2026-09-01:alert:/),
+        data: {
+          budgetId: 'b1',
+          categoryName: 'Comida',
+          currency: 'USD',
+          spent: 850,
+          limit: 1000,
+          periodFrom: '2026-09-01',
+        },
+      },
+    ]);
   });
 
-  it('does not notify when nothing is crossed', async () => {
-    const { useCase, notifySpy } = await setup({}, 400);
+  it('measures the period of the local day, not the UTC day', async () => {
+    const { useCase, preferences, notifier, spend } = await setup();
+    preferences.seed(USER_ID, { currency: 'PEN', timezone: 'UTC' });
+    await spend(expense(850, '2026-09-20'));
 
-    const result = await useCase.execute({ userId: USER_ID, budgetId: 'b1' });
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
 
-    expect(result).toEqual({ checked: true, spent: 400, limit: 1000, notified: false });
-    expect(notifySpy).not.toHaveBeenCalled();
+    expect(notifier.stored).toEqual([]);
   });
 
-  it('reports notified: false and logs instead of throwing when the notifier fails', async () => {
-    const { useCase, loggerErrorSpy } = await setup({}, 850, async () => {
-      throw new Error('dispatch unavailable');
-    });
+  it('stores the alert only once when the check runs again in the same period', async () => {
+    const { useCase, notifier, spend } = await setup();
+    await spend(expense(850, '2026-09-20'));
 
-    const result = await useCase.execute({ userId: USER_ID, budgetId: 'b1' });
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
+    await spend(expense(50, '2026-09-21'));
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
 
-    expect(result).toEqual({ checked: true, spent: 850, limit: 1000, notified: false });
-    expect(loggerErrorSpy).toHaveBeenCalledWith(expect.objectContaining({ budgetId: 'b1' }), 'budget.notify_failed');
+    expect(notifier.stored).toHaveLength(1);
   });
 
-  it('does not check before the budget has started', async () => {
-    const { useCase, executeSpy } = await setup({ startDate: new Date('2026-11-01') });
+  it('stores exceeded once the spend passes the limit, after the alert, and nothing more in that period', async () => {
+    const { useCase, notifier, spend } = await setup();
+    await spend(expense(850, '2026-09-20'));
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
 
-    const result = await useCase.execute({ userId: USER_ID, budgetId: 'b1' });
+    await spend(expense(200, '2026-09-22'));
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
+    await spend(expense(10, '2026-09-23'));
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
 
-    expect(result).toEqual({ checked: false });
-    expect(executeSpy).not.toHaveBeenCalled();
+    expect(notifier.stored.map((notice) => notice.type)).toEqual(['budget.alert', 'budget.exceeded']);
+    expect(notifier.stored[1]).toMatchObject({ dedupeKey: 'budget:b1:2026-09-01:exceeded', data: { spent: 1050, limit: 1000 } });
   });
 
-  it('throws when the budget does not exist or is not owned by this user', async () => {
-    const { useCase } = await setup();
+  it('stores nothing below every threshold', async () => {
+    const { useCase, notifier, spend } = await setup();
+    await spend(expense(400, '2026-09-20'));
 
-    await expect(useCase.execute({ userId: 'user-2', budgetId: 'b1' })).rejects.toThrow(BudgetNotFoundError);
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
+
+    expect(notifier.stored).toEqual([]);
+  });
+
+  it('counts only expenses of that category, list and period', async () => {
+    const { useCase, notifier, spend } = await setup();
+    await spend(
+      expense(700, '2026-09-20'),
+      expense(500, '2026-08-31'),
+      expense(500, '2026-09-20', { type: 'income' }),
+      expense(500, '2026-09-20', { categoryId: 'transport' }),
+      expense(500, '2026-09-20', { listId: 'list-2' }),
+      expense(500, '2026-10-01'),
+    );
+
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
+
+    expect(notifier.stored).toEqual([]);
+  });
+
+  it('stores nothing without a budget for the category', async () => {
+    const { useCase, notifier, spend } = await setup();
+    await spend(expense(5000, '2026-09-20', { categoryId: 'transport' }));
+
+    await useCase.execute({ userId: USER_ID, categoryId: 'transport' });
+
+    expect(notifier.stored).toEqual([]);
+  });
+
+  it('stores nothing before the budget has started', async () => {
+    const { useCase, budgets, notifier, spend } = await setup();
+    await budgets.deleteOwned(budget.id, USER_ID);
+    await budgets.create({ ...budget, startDate: new Date('2026-11-01') });
+    await spend(expense(5000, '2026-09-20'));
+
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
+
+    expect(notifier.stored).toEqual([]);
+  });
+
+  it('checks every list budget of the category', async () => {
+    const { useCase, budgets, limits, notifier, spend } = await setup();
+    await budgets.create({ ...budget, id: 'b2', listId: 'list-2' });
+    await limits.append({ budgetId: 'b2', effectiveFrom: new Date('2026-09-01'), amount: 100 });
+    await spend(expense(150, '2026-09-20', { listId: 'list-2' }));
+
+    await useCase.execute({ userId: USER_ID, categoryId: CATEGORY_ID });
+
+    expect(notifier.stored).toEqual([
+      expect.objectContaining({ type: 'budget.exceeded', dedupeKey: 'budget:b2:2026-09-01:exceeded' }),
+    ]);
+  });
+
+  it("does not check another user's budget for the same category", async () => {
+    const { useCase, notifier, spend } = await setup();
+    await spend(expense(5000, '2026-09-20', { userId: 'user-2' }));
+
+    await useCase.execute({ userId: 'user-2', categoryId: CATEGORY_ID });
+
+    expect(notifier.stored).toEqual([]);
   });
 });

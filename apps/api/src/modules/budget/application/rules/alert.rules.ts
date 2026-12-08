@@ -4,7 +4,16 @@ export type AlertRule = { kind: BudgetAlertKind; value: number };
 
 export type RankedAlert = AlertRule & { id: string };
 
-export type CrossedAlert = { kind: 'exceeded' } | { kind: 'alert'; alertId: string; threshold: number };
+export type DueBudgetNotice = { type: 'budget.alert' | 'budget.exceeded'; dedupeKey: string };
+
+export type BudgetNoticeState = {
+  budgetId: string;
+  periodFrom: string;
+  spent: number;
+  limit: number;
+  alerts: RankedAlert[];
+  sentKeys: string[];
+};
 
 const PERCENT = 100;
 
@@ -16,32 +25,49 @@ export function alertThreshold({ kind, value }: AlertRule, limit: number): numbe
   return kind === 'percent' ? (limit * value) / PERCENT : value;
 }
 
-/** An `amount` alert at or above the limit (or a `percent` alert that scales past it) can never fire; it's treated as inactive rather than as an always-crossed alert. */
 export function isAlertBelowLimit(alert: AlertRule, limit: number): boolean {
   return alertThreshold(alert, limit) < limit;
 }
 
-/**
- * Pure decision: which notice, if any, is due right now for this spend vs.
- * this limit and these alerts. Deliberately has no dedupe/already-sent
- * input (unlike the apps/web original's `dueBudgetNotice`): apps/api has no
- * notification-delivery store yet, so the caller may re-notify on repeated
- * calls — an accepted limitation, not something to work around with ad-hoc
- * storage. Only the single highest reached alert fires, same as the source.
- */
-export function crossedAlert(spent: number, limit: number, alerts: RankedAlert[]): CrossedAlert | null {
-  if (spent > limit) {
-    return { kind: 'exceeded' };
-  }
+export function noticeKeyPrefix(budgetId: string, periodFrom: string): string {
+  return `budget:${budgetId}:${periodFrom}:`;
+}
 
-  const reached = alerts
+function exceededKey(budgetId: string, periodFrom: string): string {
+  return `${noticeKeyPrefix(budgetId, periodFrom)}exceeded`;
+}
+
+function alertKey(budgetId: string, periodFrom: string, alertId: string): string {
+  return `${noticeKeyPrefix(budgetId, periodFrom)}alert:${alertId}`;
+}
+
+function highestSentThreshold({ budgetId, periodFrom, limit, alerts, sentKeys }: BudgetNoticeState): number {
+  const sent = alerts.filter((alert) => sentKeys.includes(alertKey(budgetId, periodFrom, alert.id)));
+  return Math.max(-Infinity, ...sent.map((alert) => alertThreshold(alert, limit)));
+}
+
+function highestReachedAlert({ spent, limit, alerts }: BudgetNoticeState): RankedAlert | null {
+  return alerts
     .filter((alert) => isAlertBelowLimit(alert, limit) && alertThreshold(alert, limit) <= spent)
     .reduce<RankedAlert | null>(
       (top, alert) => (!top || alertThreshold(alert, limit) > alertThreshold(top, limit) ? alert : top),
       null,
     );
-  if (!reached) {
+}
+
+export function dueBudgetNotice(state: BudgetNoticeState): DueBudgetNotice | null {
+  const { budgetId, periodFrom, spent, limit, sentKeys } = state;
+  const exceeded = exceededKey(budgetId, periodFrom);
+  if (sentKeys.includes(exceeded)) {
     return null;
   }
-  return { kind: 'alert', alertId: reached.id, threshold: alertThreshold(reached, limit) };
+  if (spent > limit) {
+    return { type: 'budget.exceeded', dedupeKey: exceeded };
+  }
+
+  const reached = highestReachedAlert(state);
+  if (!reached || alertThreshold(reached, limit) <= highestSentThreshold(state)) {
+    return null;
+  }
+  return { type: 'budget.alert', dedupeKey: alertKey(budgetId, periodFrom, reached.id) };
 }
