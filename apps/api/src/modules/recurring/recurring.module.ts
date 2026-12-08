@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 
 import { TransactionModule } from '../transaction/index';
 import { UserPreferenceModule } from '../user-preference/user-preference.module';
@@ -18,7 +18,7 @@ import { RecurringCronController } from './presentation/http/recurring-cron.cont
 import { RecurringTransactionController } from './presentation/http/recurring-transaction.controller';
 
 @Module({
-  imports: [TransactionModule, UserPreferenceModule],
+  imports: [forwardRef(() => TransactionModule), UserPreferenceModule],
   controllers: [RecurringTransactionController, RecurringCronController],
   providers: [
     StartRecurringSeriesUseCase,

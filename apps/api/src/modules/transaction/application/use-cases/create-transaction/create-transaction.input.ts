@@ -1,3 +1,4 @@
+import type { RecurrenceFrequency } from '../../../domain/transaction/recurring-series.port';
 import type { TransactionType } from '../../../domain/transaction/transaction';
 
 export type CreateTransactionInput = {
@@ -10,4 +11,5 @@ export type CreateTransactionInput = {
   reference?: string | null;
   transactionDate: Date;
   listId?: string;
+  recurrence?: RecurrenceFrequency;
 };

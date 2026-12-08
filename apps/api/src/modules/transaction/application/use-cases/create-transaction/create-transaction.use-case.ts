@@ -3,11 +3,20 @@ import { Injectable } from '@nestjs/common';
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { canUseRequestedList } from '../../../domain/transaction-list/transaction-list-placement.policy';
 import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository';
+import { type RecurrenceFrequency, RecurringSeriesPort } from '../../../domain/transaction/recurring-series.port';
 import type { Transaction } from '../../../domain/transaction/transaction';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
 import { CategoryNotOwnedError, InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction/transaction.errors';
 import type { CreateTransactionInput } from './create-transaction.input';
 import type { CreateTransactionOutput } from './create-transaction.output';
+
+function requestedListId(input: CreateTransactionInput): string | null {
+  const isRecurringSeries = Boolean(input.recurrence);
+  if (isRecurringSeries) {
+    return null;
+  }
+  return input.listId ?? null;
+}
 
 @Injectable()
 export class CreateTransactionUseCase {
@@ -15,6 +24,7 @@ export class CreateTransactionUseCase {
     private readonly transactionRepository: TransactionRepository,
     private readonly transactionListRepository: TransactionListRepository,
     private readonly categoryOwnership: CategoryOwnershipPort,
+    private readonly recurringSeries: RecurringSeriesPort,
   ) {}
 
   async execute(input: CreateTransactionInput): Promise<CreateTransactionOutput> {
@@ -37,7 +47,7 @@ export class CreateTransactionUseCase {
       throw new CategoryNotOwnedError(input.categoryId);
     }
 
-    const listId = await this.resolveTargetListId(input.userId, input.listId ?? null);
+    const listId = await this.resolveTargetListId(input.userId, requestedListId(input));
 
     const now = new Date();
     const draft: Transaction = {
@@ -55,12 +65,19 @@ export class CreateTransactionUseCase {
       updatedAt: now,
     };
 
-    const created = await this.transactionRepository.create(draft);
+    const created = await this.save(draft, input.recurrence);
     if (created !== 'id_taken') {
       return { transaction: created, created: true };
     }
 
     return this.recoverFromLostIdRace(draft.id, input.userId);
+  }
+
+  private save(draft: Transaction, recurrence: RecurrenceFrequency | undefined): Promise<Transaction | 'id_taken'> {
+    if (recurrence) {
+      return this.recurringSeries.start(draft, recurrence);
+    }
+    return this.transactionRepository.create(draft);
   }
 
   private async recoverFromLostIdRace(id: string, userId: string): Promise<CreateTransactionOutput> {

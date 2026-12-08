@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpException, HttpStatus, Param, Patch, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, Res } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import type { Response } from 'express';
 
@@ -26,7 +26,6 @@ import {
 import { rethrowAsTransactionHttpError } from './transaction-http-errors';
 import { type TransactionPageResponse, type TransactionResponse, toTransactionResponse } from './transaction.response';
 
-const RECURRING_TRANSACTIONS_UNAVAILABLE = 'Recurring transactions are not available yet';
 
 function optionalIsoDate(isoDate: string | undefined): Date | undefined {
   return isoDate ? fromIsoDate(isoDate) : undefined;
@@ -113,10 +112,6 @@ export class TransactionController {
     @Body(new UnprocessableEntitySchemaPipe(createTransactionSchema, 'Invalid body')) body: CreateTransactionBody,
     @Res({ passthrough: true }) response: Response,
   ): Promise<TransactionResponse> {
-    if (body.recurrence) {
-      throw new HttpException({ message: RECURRING_TRANSACTIONS_UNAVAILABLE }, HttpStatus.NOT_IMPLEMENTED);
-    }
-
     const result = await this.createTransaction
       .execute({
         id: body.id,
@@ -128,6 +123,7 @@ export class TransactionController {
         reference: body.reference ?? null,
         transactionDate: fromIsoDate(body.transactionDate),
         listId: body.listId ?? undefined,
+        recurrence: body.recurrence,
       })
       .catch(rethrowAsTransactionHttpError);
     response.status(result.created ? HttpStatus.CREATED : HttpStatus.OK);

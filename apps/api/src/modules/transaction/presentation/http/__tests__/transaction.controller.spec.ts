@@ -265,14 +265,15 @@ describe('TransactionController', () => {
       expect(response.body.listId).toBe(sharedList.id);
     });
 
-    it('answers 501 instead of silently dropping a requested recurrence', async () => {
+    it('starts a recurring series when a recurrence is requested', async () => {
       const agent = await testApp.signedInAs(OWNER);
       const body = createBody({ recurrence: 'MONTHLY' });
 
-      const response = await agent.post('/api/transaction').send(body).expect(501);
+      const response = await agent.post('/api/transaction').send(body).expect(201);
 
-      expect(response.body).toEqual({ message: 'Recurring transactions are not available yet' });
-      expect(await testApp.world.transactions.findById(body.id)).toBeNull();
+      expect(response.body.id).toBe(body.id);
+      expect(response.body.recurringTransactionId).toEqual(expect.any(String));
+      expect(testApp.world.recurringSeries.startedSeries).toEqual([{ firstTransactionId: body.id, frequency: 'MONTHLY' }]);
     });
   });
 

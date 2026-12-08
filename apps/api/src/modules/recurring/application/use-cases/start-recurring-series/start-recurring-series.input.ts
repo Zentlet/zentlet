@@ -13,4 +13,6 @@ export type StartRecurringSeriesInput = {
   frequency: RecurrenceFrequency;
   anchorDate: Date;
   listId: string;
+  firstTransactionId?: string;
+  reference?: string | null;
 };

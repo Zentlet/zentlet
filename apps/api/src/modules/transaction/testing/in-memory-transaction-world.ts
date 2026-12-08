@@ -9,6 +9,7 @@ import { hashInviteToken } from '../domain/transaction-list-invite/invite-token'
 import { InMemoryAccountCurrencyAdapter } from '../infrastructure/account-currency/in-memory-account-currency.adapter';
 import { InMemoryCategoryOwnershipAdapter } from '../infrastructure/in-memory-category-ownership.adapter';
 import { InMemoryTransactionStore } from '../infrastructure/in-memory-transaction.store';
+import { InMemoryRecurringSeriesAdapter } from '../infrastructure/recurring-series/in-memory-recurring-series.adapter';
 import { InMemoryTransactionListInviteRepository } from '../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository';
 import { InMemoryTransactionListMemberRepository } from '../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
 import { InMemoryTransactionListRepository } from '../infrastructure/transaction-list/in-memory-transaction-list.repository';
@@ -66,6 +67,7 @@ export function buildInMemoryTransactionWorld() {
   const accountCurrency = new InMemoryAccountCurrencyAdapter(store);
   const categoryOwnership = new InMemoryCategoryOwnershipAdapter();
   const inviteMailer = new RecordingTransactionListInviteMailer();
+  const recurringSeries = new InMemoryRecurringSeriesAdapter(transactions);
 
   const seedSharedList = (input: SeedSharedListInput): TransactionList => {
     const list: TransactionList = {
@@ -144,6 +146,7 @@ export function buildInMemoryTransactionWorld() {
     accountCurrency,
     categoryOwnership,
     inviteMailer,
+    recurringSeries,
     seedSharedList,
     seedTransaction,
     seedCategory,

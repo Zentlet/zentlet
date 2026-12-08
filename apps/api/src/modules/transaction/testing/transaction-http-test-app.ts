@@ -28,6 +28,7 @@ import { TransactionListInviteMailer } from '../domain/transaction-list-invite/t
 import { TransactionListInviteRepository } from '../domain/transaction-list-invite/transaction-list-invite.repository';
 import { TransactionListMemberRepository } from '../domain/transaction-list-member/transaction-list-member.repository';
 import { TransactionListRepository } from '../domain/transaction-list/transaction-list.repository';
+import { RecurringSeriesPort } from '../domain/transaction/recurring-series.port';
 import { TransactionRepository } from '../domain/transaction/transaction.repository';
 import { TransactionListEntryController } from '../presentation/http/transaction-list-entry.controller';
 import { TransactionListInviteTokenController } from '../presentation/http/transaction-list-invite-token.controller';
@@ -80,6 +81,7 @@ export async function buildTransactionHttpTestApp(): Promise<TransactionHttpTest
       { provide: AccountCurrencyPort, useValue: world.accountCurrency },
       { provide: CategoryOwnershipPort, useValue: world.categoryOwnership },
       { provide: TransactionListInviteMailer, useValue: world.inviteMailer },
+      { provide: RecurringSeriesPort, useValue: world.recurringSeries },
       { provide: RateLimitService, useValue: new CountingRateLimitService() },
     ],
   });

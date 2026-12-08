@@ -54,6 +54,15 @@ describe('StartRecurringSeriesUseCase', () => {
     expect(result.transactionId).toBeTruthy();
   });
 
+  it('records the first occurrence under the id the caller chose', async () => {
+    const { useCase } = setup;
+    const firstTransactionId = crypto.randomUUID();
+
+    const result = await useCase.execute(baseInput({ firstTransactionId, reference: 'Gym' }));
+
+    expect(result.transactionId).toBe(firstTransactionId);
+  });
+
   it('never backfills past periods for a backdated anchor: the first due date is strictly after today', async () => {
     const { useCase } = setup;
     const todayUtc = new Date(new Date().toISOString().slice(0, 10));

@@ -55,6 +55,7 @@ export class PrismaRecurringTransactionRepository extends RecurringTransactionRe
           type: draft.type,
           amount: draft.amount,
           description: draft.description,
+          reference: draft.firstTransaction.reference,
           categoryId: draft.categoryId,
           transactionDate: draft.anchorDate,
           recurringTransactionId: draft.id,

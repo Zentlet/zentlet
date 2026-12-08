@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InvalidTransactionAmountError, TransactionIdTakenError } from '../../../domain/transaction/transaction.errors';
 import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/in-memory-category-ownership.adapter';
+import { InMemoryRecurringSeriesAdapter } from '../../../infrastructure/recurring-series/in-memory-recurring-series.adapter';
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
 import { InMemoryTransactionRepository } from '../../../infrastructure/transaction/in-memory-transaction.repository';
 import { CreateTransactionUseCase } from './create-transaction.use-case';
@@ -16,10 +17,13 @@ function makeUseCase(ownsCategory = true) {
     categoryOwnership.seedOwnedCategory(CATEGORY_ID, USER_ID);
   }
 
+  const recurringSeries = new InMemoryRecurringSeriesAdapter(transactionRepository);
+
   return {
-    useCase: new CreateTransactionUseCase(transactionRepository, transactionListRepository, categoryOwnership),
+    useCase: new CreateTransactionUseCase(transactionRepository, transactionListRepository, categoryOwnership, recurringSeries),
     transactionRepository,
     transactionListRepository,
+    recurringSeries,
   };
 }
 
@@ -107,5 +111,30 @@ describe('CreateTransactionUseCase', () => {
     ]);
 
     expect(first.transaction.listId).toBe(second.transaction.listId);
+  });
+
+  describe('with a recurrence', () => {
+    it('starts a series whose first occurrence keeps the client id and lands in the private list', async () => {
+      const { useCase, transactionListRepository, recurringSeries } = setup;
+      const id = crypto.randomUUID();
+
+      const result = await useCase.execute(baseInput({ id, recurrence: 'MONTHLY', listId: crypto.randomUUID() }));
+
+      const privateList = await transactionListRepository.findPrivateList(USER_ID);
+      expect(result.created).toBe(true);
+      expect(result.transaction.id).toBe(id);
+      expect(result.transaction.recurringTransactionId).not.toBeNull();
+      expect(result.transaction.listId).toBe(privateList?.id);
+      expect(recurringSeries.startedSeries).toEqual([{ firstTransactionId: id, frequency: 'MONTHLY' }]);
+    });
+
+    it('starts no series for a one-off transaction', async () => {
+      const { useCase, recurringSeries } = setup;
+
+      const result = await useCase.execute(baseInput());
+
+      expect(result.transaction.recurringTransactionId).toBeNull();
+      expect(recurringSeries.startedSeries).toEqual([]);
+    });
   });
 });

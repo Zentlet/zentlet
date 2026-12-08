@@ -45,8 +45,9 @@ export class StartRecurringSeriesUseCase {
       createdAt: now,
       updatedAt: now,
       firstTransaction: {
-        id: crypto.randomUUID(),
+        id: input.firstTransactionId ?? crypto.randomUUID(),
         listId: input.listId,
+        reference: input.reference ?? null,
       },
     });
   }

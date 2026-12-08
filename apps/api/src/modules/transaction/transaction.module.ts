@@ -1,5 +1,6 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 
+import { RecurringModule } from '../recurring/recurring.module';
 import { AssignTransactionListEntriesUseCase } from './application/use-cases/assign-transaction-list-entries/assign-transaction-list-entries.use-case';
 import { DeleteTransactionListUseCase } from './application/use-cases/delete-transaction-list/delete-transaction-list.use-case';
 import { EmailTransactionListInviteUseCase } from './application/use-cases/email-transaction-list-invite/email-transaction-list-invite.use-case';
@@ -33,6 +34,7 @@ import { TransactionListInviteMailer } from './domain/transaction-list-invite/tr
 import { TransactionListInviteRepository } from './domain/transaction-list-invite/transaction-list-invite.repository';
 import { TransactionListMemberRepository } from './domain/transaction-list-member/transaction-list-member.repository';
 import { TransactionListRepository } from './domain/transaction-list/transaction-list.repository';
+import { RecurringSeriesPort } from './domain/transaction/recurring-series.port';
 import { TransactionRepository } from './domain/transaction/transaction.repository';
 import { PrismaAccountCurrencyAdapter } from './infrastructure/account-currency/prisma-account-currency.adapter';
 import { PrismaCategoryOwnershipAdapter } from './infrastructure/prisma-category-ownership.adapter';
@@ -40,6 +42,7 @@ import { EmailTransactionListInviteMailer } from './infrastructure/transaction-l
 import { PrismaTransactionListInviteRepository } from './infrastructure/transaction-list-invite/prisma-transaction-list-invite.repository';
 import { PrismaTransactionListMemberRepository } from './infrastructure/transaction-list-member/prisma-transaction-list-member.repository';
 import { PrismaTransactionListRepository } from './infrastructure/transaction-list/prisma-transaction-list.repository';
+import { RecurringModuleSeriesAdapter } from './infrastructure/recurring-series/recurring-module-series.adapter';
 import { PrismaTransactionRepository } from './infrastructure/transaction/prisma-transaction.repository';
 import { TransactionListEntryController } from './presentation/http/transaction-list-entry.controller';
 import { TransactionListInviteTokenController } from './presentation/http/transaction-list-invite-token.controller';
@@ -49,6 +52,7 @@ import { TransactionListController } from './presentation/http/transaction-list.
 import { TransactionController } from './presentation/http/transaction.controller';
 
 @Module({
+  imports: [forwardRef(() => RecurringModule)],
   controllers: [
     TransactionController,
     TransactionListController,
@@ -92,6 +96,7 @@ import { TransactionController } from './presentation/http/transaction.controlle
     { provide: CategoryOwnershipPort, useClass: PrismaCategoryOwnershipAdapter },
     { provide: AccountCurrencyPort, useClass: PrismaAccountCurrencyAdapter },
     { provide: TransactionListInviteMailer, useClass: EmailTransactionListInviteMailer },
+    { provide: RecurringSeriesPort, useClass: RecurringModuleSeriesAdapter },
   ],
   exports: [
     CreateTransactionUseCase,

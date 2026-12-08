@@ -42,6 +42,7 @@ export type StartSeriesDraft = {
   firstTransaction: {
     id: string;
     listId: string;
+    reference: string | null;
   };
 };
 
