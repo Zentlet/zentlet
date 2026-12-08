@@ -11,15 +11,8 @@ const MONTHS_PER_STEP: Record<MonthlyFrequency, number> = {
   ANNUAL: 12,
 };
 
-/** Occurrences generated per `materialize-due-transactions` run, matching the real app's catch-up cap. */
 export const MAX_OCCURRENCES_PER_RUN = 60;
 
-/**
- * Adds `months` to `anchor`'s month, clamping the day to the last day of the
- * resulting month. Every occurrence is computed from the original anchor
- * (never chained from the previous occurrence), so a 31st-anchor clamped to
- * Feb 28/29 correctly jumps back to the 31st in March.
- */
 function addMonthsKeepingDay(anchor: Date, months: number): Date {
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth() + months;
@@ -74,7 +67,16 @@ export function dueDatesThrough(schedule: DueSchedule, today: Date, limit: numbe
   return { dates, nextDueDate: due };
 }
 
-/** Normalizes any `Date` to UTC midnight, matching the precision of `@db.Date` columns. */
 export function toUtcDateOnly(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+}
+
+export function calendarDateIn(timeZone: string, at: Date): Date {
+  const isoDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(at);
+  return new Date(isoDate);
 }

@@ -16,14 +16,6 @@ export type RecurringTransaction = {
   updatedAt: Date;
 };
 
-/**
- * A due template plus the `listId` every one of its generated occurrences
- * must carry. `listId` is never a column on `recurring_transaction` itself,
- * so it is read back from the template's first generated `Transaction` row
- * (which `startSeries` always creates atomically alongside the template).
- */
-export type DueRecurringTransaction = RecurringTransaction & { listId: string };
-
 export type OccurrenceDraft = {
   userId: string;
   type: RecurringTransactionType;

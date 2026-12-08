@@ -2,8 +2,9 @@ import { Injectable } from '@nestjs/common';
 
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
 import { RecurringTransactionRepository } from '../../../domain/recurring-transaction/recurring-transaction.repository';
+import { calendarDateIn, nextOccurrenceAfter, toUtcDateOnly } from '../../../domain/recurring-transaction/schedule';
 import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
-import { nextOccurrenceAfter, toUtcDateOnly } from '../../../domain/recurring-transaction/schedule';
+import { UserTimezonePort } from '../../../domain/user-timezone.port';
 import type { StartRecurringSeriesInput } from './start-recurring-series.input';
 import type { StartRecurringSeriesOutput } from './start-recurring-series.output';
 
@@ -12,6 +13,7 @@ export class StartRecurringSeriesUseCase {
   constructor(
     private readonly recurringTransactionRepository: RecurringTransactionRepository,
     private readonly categoryOwnership: CategoryOwnershipPort,
+    private readonly userTimezone: UserTimezonePort,
   ) {}
 
   async execute(input: StartRecurringSeriesInput): Promise<StartRecurringSeriesOutput> {
@@ -24,14 +26,12 @@ export class StartRecurringSeriesUseCase {
       throw new CategoryNotOwnedError(input.categoryId);
     }
 
-    const anchorDate = toUtcDateOnly(input.anchorDate);
-    const today = toUtcDateOnly(new Date());
-    // A backdated anchor never backfills past periods: the first due date is
-    // always the next occurrence strictly after both the anchor and today.
-    const searchFrom = anchorDate.getTime() > today.getTime() ? anchorDate : today;
-    const nextDueDate = nextOccurrenceAfter(anchorDate, input.frequency, searchFrom);
-
     const now = new Date();
+    const anchorDate = toUtcDateOnly(input.anchorDate);
+    const userToday = calendarDateIn(await this.userTimezone.timezoneOf(input.userId), now);
+    const searchFromLaterOfAnchorAndToday = anchorDate.getTime() > userToday.getTime() ? anchorDate : userToday;
+    const nextDueDate = nextOccurrenceAfter(anchorDate, input.frequency, searchFromLaterOfAnchorAndToday);
+
     return this.recurringTransactionRepository.startSeries({
       id: input.id ?? crypto.randomUUID(),
       userId: input.userId,

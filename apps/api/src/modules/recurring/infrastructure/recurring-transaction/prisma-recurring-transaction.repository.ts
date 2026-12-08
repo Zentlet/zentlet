@@ -3,7 +3,6 @@ import type { RecurringTransaction as RecurringTransactionRow } from '@repo/data
 
 import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
 import type {
-  DueRecurringTransaction,
   OccurrenceDraft,
   RecurringTransaction,
   StartSeriesDraft,
@@ -73,27 +72,14 @@ export class PrismaRecurringTransactionRepository extends RecurringTransactionRe
     };
   }
 
-  async findDueBy(date: Date): Promise<DueRecurringTransaction[]> {
-    const rows = await this.prisma.recurringTransaction.findMany({
-      where: { nextDueDate: { lte: date } },
-      include: {
-        transactions: { orderBy: { transactionDate: 'asc' }, take: 1, select: { listId: true } },
-      },
-    });
+  async findOwned(id: string, userId: string): Promise<RecurringTransaction | null> {
+    const row = await this.prisma.recurringTransaction.findFirst({ where: { id, userId } });
+    return row ? toDomain(row) : null;
+  }
 
-    // Invariant: `startSeries` always creates the first `Transaction` row in
-    // the same DB transaction as the template, so every template has one. A
-    // template without any transaction cannot resolve a `listId` and is
-    // skipped defensively rather than materializing into an unknown list.
-    const due: DueRecurringTransaction[] = [];
-    for (const row of rows) {
-      const listId = row.transactions[0]?.listId;
-      if (!listId) {
-        continue;
-      }
-      due.push({ ...toDomain(row), listId });
-    }
-    return due;
+  async findDueBy(date: Date): Promise<RecurringTransaction[]> {
+    const rows = await this.prisma.recurringTransaction.findMany({ where: { nextDueDate: { lte: date } } });
+    return rows.map(toDomain);
   }
 
   async recordOccurrences(id: string, occurrences: OccurrenceDraft[], previousNextDueDate: Date, nextDueDate: Date): Promise<number> {

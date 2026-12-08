@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CategoryNotOwnedError, InvalidRecurringAmountError } from '../../../domain/recurring.errors';
 import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/category-ownership/in-memory-category-ownership.adapter';
 import { InMemoryRecurringTransactionRepository } from '../../../infrastructure/recurring-transaction/in-memory-recurring-transaction.repository';
+import { InMemoryUserTimezoneAdapter } from '../../../infrastructure/user-timezone/in-memory-user-timezone.adapter';
 import { StartRecurringSeriesUseCase } from './start-recurring-series.use-case';
 
 const USER_ID = 'user-1';
@@ -15,9 +16,11 @@ function makeUseCase(ownedCategoryIds: Set<string> = new Set([CATEGORY_ID])) {
   for (const categoryId of ownedCategoryIds) {
     categoryOwnership.seedOwnedCategory(categoryId, USER_ID);
   }
+  const userTimezone = new InMemoryUserTimezoneAdapter();
   return {
-    useCase: new StartRecurringSeriesUseCase(recurringTransactionRepository, categoryOwnership),
+    useCase: new StartRecurringSeriesUseCase(recurringTransactionRepository, categoryOwnership, userTimezone),
     recurringTransactionRepository,
+    userTimezone,
   };
 }
 
@@ -72,16 +75,40 @@ describe('StartRecurringSeriesUseCase', () => {
     );
   });
 
-  it('persists the first transaction with the caller-resolved listId so later occurrences can reuse it', async () => {
+  it('persists the first transaction in the caller-resolved list', async () => {
     const { useCase, recurringTransactionRepository } = setup;
-    const farInThePast = new Date('2020-01-31T00:00:00.000Z');
 
-    const result = await useCase.execute(baseInput({ anchorDate: farInThePast }));
-    const farFuture = new Date(result.recurringTransaction.nextDueDate.getTime() + 1);
-    const due = await recurringTransactionRepository.findDueBy(farFuture);
+    const result = await useCase.execute(baseInput());
 
-    expect(due).toHaveLength(1);
-    expect(due[0]?.listId).toBe(LIST_ID);
+    expect(recurringTransactionRepository.occurrenceListIds(result.recurringTransaction.id)).toEqual([LIST_ID]);
+  });
+
+  describe("with today taken from the user's own timezone", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('skips the occurrence that is already today for the user even though it is still tomorrow in UTC', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-10-05T20:00:00.000Z'));
+      const { useCase, userTimezone } = setup;
+      userTimezone.seedTimezone(USER_ID, 'Pacific/Kiritimati');
+
+      const result = await useCase.execute(baseInput({ anchorDate: new Date('2026-09-06T00:00:00.000Z') }));
+
+      expect(result.recurringTransaction.nextDueDate.toISOString().slice(0, 10)).toBe('2026-11-06');
+    });
+
+    it('keeps the occurrence that is still tomorrow for the user even though it is already today in UTC', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-10-06T03:00:00.000Z'));
+      const { useCase, userTimezone } = setup;
+      userTimezone.seedTimezone(USER_ID, 'America/Lima');
+
+      const result = await useCase.execute(baseInput({ anchorDate: new Date('2026-09-06T00:00:00.000Z') }));
+
+      expect(result.recurringTransaction.nextDueDate.toISOString().slice(0, 10)).toBe('2026-10-06');
+    });
   });
 
   it('rejects a non-positive amount', async () => {
