@@ -6,6 +6,12 @@ export type WhatsappMessengerConfig = {
   graphVersion: string;
 };
 
+export type WhatsappConfig = WhatsappMessengerConfig & {
+  appSecret: string;
+  verifyToken: string;
+  businessPhone: string;
+};
+
 const DEFAULT_GRAPH_VERSION = 'v23.0';
 
 export function readWhatsappMessengerConfig(config: ConfigService): WhatsappMessengerConfig | null {
@@ -20,4 +26,16 @@ export function readWhatsappMessengerConfig(config: ConfigService): WhatsappMess
     phoneNumberId,
     graphVersion: config.get<string>('WHATSAPP_GRAPH_VERSION')?.trim() || DEFAULT_GRAPH_VERSION,
   };
+}
+
+export function readWhatsappConfig(config: ConfigService): WhatsappConfig | null {
+  const messengerConfig = readWhatsappMessengerConfig(config);
+  const appSecret = config.get<string>('WHATSAPP_APP_SECRET')?.trim();
+  const verifyToken = config.get<string>('WHATSAPP_VERIFY_TOKEN')?.trim();
+  const businessPhoneDigits = config.get<string>('WHATSAPP_BUSINESS_PHONE')?.replace(/\D/g, '');
+  if (!messengerConfig || !appSecret || !verifyToken || !businessPhoneDigits) {
+    return null;
+  }
+
+  return { ...messengerConfig, appSecret, verifyToken, businessPhone: businessPhoneDigits };
 }

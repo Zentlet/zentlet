@@ -22,3 +22,11 @@ export function normalizeLinkCode(code: string): string {
 export function hashLinkCode(code: string): string {
   return createHash('sha256').update(normalizeLinkCode(code)).digest('hex');
 }
+
+export function linkCommandText(code: string): string {
+  return `vincular ${formatLinkCode(code)}`;
+}
+
+export function chatUrl(businessPhone: string, text: string): string {
+  return `https://wa.me/${businessPhone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+}

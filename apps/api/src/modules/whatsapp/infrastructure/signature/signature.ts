@@ -2,16 +2,25 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const SIGNATURE_PREFIX = 'sha256=';
 
-// Meta's webhook signing scheme: HMAC-SHA256 of the exact raw request body
-// with the app secret, sent as `X-Hub-Signature-256: sha256=<hex>`.
-export function verifyWebhookSignature(rawBody: string, signatureHeader: string | null, appSecret: string): boolean {
+export function verifyWebhookSignature(rawBody: Buffer | string, signatureHeader: string | null, appSecret: string): boolean {
   if (!signatureHeader?.startsWith(SIGNATURE_PREFIX) || !appSecret) {
     return false;
   }
 
-  const expectedHex = createHmac('sha256', appSecret).update(rawBody, 'utf8').digest('hex');
-  const expected = Buffer.from(`${SIGNATURE_PREFIX}${expectedHex}`);
-  const given = Buffer.from(signatureHeader);
+  const expectedHex = createHmac('sha256', appSecret).update(rawBody).digest('hex');
+  return constantTimeEquals(`${SIGNATURE_PREFIX}${expectedHex}`, signatureHeader);
+}
 
-  return given.length === expected.length && timingSafeEqual(given, expected);
+export function matchesVerifyToken(givenToken: string | null, verifyToken: string): boolean {
+  if (givenToken === null || !verifyToken) {
+    return false;
+  }
+
+  return constantTimeEquals(verifyToken, givenToken);
+}
+
+function constantTimeEquals(expected: string, given: string): boolean {
+  const expectedBytes = Buffer.from(expected);
+  const givenBytes = Buffer.from(given);
+  return givenBytes.length === expectedBytes.length && timingSafeEqual(givenBytes, expectedBytes);
 }

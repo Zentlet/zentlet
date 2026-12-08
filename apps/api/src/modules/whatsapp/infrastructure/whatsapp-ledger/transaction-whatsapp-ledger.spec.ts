@@ -12,6 +12,7 @@ const CATEGORY: Category = {
   icon: 'cart',
   color: '#000',
   description: null,
+  aiSuggestions: null,
   createdAt: new Date(),
   updatedAt: new Date(),
 };
