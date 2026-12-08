@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { UserFeature as UserFeatureRow } from '@repo/database';
 
-import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
-import type { UserFeature } from '../../domain/user-feature/user-feature';
-import { UserFeatureRepository } from '../../domain/user-feature/user-feature.repository';
 import { isForeignKeyViolation } from '../../../../shared/infrastructure/prisma/db-errors';
+import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
+import type { UserFeature, UserFeatureOverrides } from '../../domain/user-feature/user-feature';
+import { UserFeatureRepository } from '../../domain/user-feature/user-feature.repository';
 
 function toUserFeature(row: UserFeatureRow): UserFeature {
   return {
@@ -27,6 +27,14 @@ export class PrismaUserFeatureRepository extends UserFeatureRepository {
       where: { userId_featureId: { userId, featureId: slug } },
     });
     return row ? toUserFeature(row) : null;
+  }
+
+  async findOverrides(userId: string): Promise<UserFeatureOverrides> {
+    const rows = await this.prisma.userFeature.findMany({
+      where: { userId },
+      select: { featureId: true, enabled: true },
+    });
+    return Object.fromEntries(rows.map((row) => [row.featureId, row.enabled]));
   }
 
   async assign(userId: string, slug: string, enabled: boolean, actor: string): Promise<UserFeature | 'flag_not_found'> {

@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
 import { FakeLogger } from '../../../../../shared/infrastructure/logger/fake-logger';
+import { FakeKeyValueStore } from '../../../infrastructure/fake-key-value-store';
 import { InMemoryUserFeatureRepository } from '../../../infrastructure/user-feature/in-memory-user-feature.repository';
+import { userOverridesKey } from '../../feature-flag-cache.keys';
 import { AssignUserFeatureOverrideUseCase } from './assign-user-feature-override.use-case';
 
 describe('AssignUserFeatureOverrideUseCase', () => {
@@ -28,5 +30,16 @@ describe('AssignUserFeatureOverrideUseCase', () => {
       override: expect.objectContaining({ userId: 'u1', featureId: 'new-home', enabled: true, assignedBy: 'admin' }),
     });
     expect(await userFeatureRepository.findOverride('u1', 'new-home')).toMatchObject({ enabled: true });
+  });
+
+  it("forgets the user's cached override list so the enabled flags reflect the new override", async () => {
+    userFeatureRepository.seedFlag('new-home');
+    const store = new FakeKeyValueStore();
+    await store.set(userOverridesKey('u1'), '{}', 30);
+    const cachingUseCase = new AssignUserFeatureOverrideUseCase(userFeatureRepository, new KvService(store, new FakeLogger()));
+
+    await cachingUseCase.execute({ userId: 'u1', slug: 'new-home', enabled: true, actor: 'admin' });
+
+    expect(await store.get(userOverridesKey('u1'))).toBeNull();
   });
 });

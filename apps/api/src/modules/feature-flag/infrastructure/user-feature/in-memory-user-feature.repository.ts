@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import type { UserFeature } from '../../domain/user-feature/user-feature';
+import type { UserFeature, UserFeatureOverrides } from '../../domain/user-feature/user-feature';
 import { UserFeatureRepository } from '../../domain/user-feature/user-feature.repository';
 
 @Injectable()
@@ -18,6 +18,11 @@ export class InMemoryUserFeatureRepository extends UserFeatureRepository {
 
   async findOverride(userId: string, slug: string): Promise<UserFeature | null> {
     return this.overrides.get(this.key(userId, slug)) ?? null;
+  }
+
+  async findOverrides(userId: string): Promise<UserFeatureOverrides> {
+    const ownOverrides = [...this.overrides.values()].filter((override) => override.userId === userId);
+    return Object.fromEntries(ownOverrides.map((override) => [override.featureId, override.enabled]));
   }
 
   async assign(userId: string, slug: string, enabled: boolean, actor: string): Promise<UserFeature | 'flag_not_found'> {

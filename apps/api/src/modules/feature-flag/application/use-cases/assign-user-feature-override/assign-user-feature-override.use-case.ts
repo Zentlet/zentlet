@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
 import { fail } from '../../../domain/feature-flag.errors';
 import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository';
-import { userOverrideKey } from '../../feature-flag-cache.keys';
+import { userOverrideKey, userOverridesKey } from '../../feature-flag-cache.keys';
 import type { AssignUserFeatureOverrideInput } from './assign-user-feature-override.input';
 import type { AssignUserFeatureOverrideOutput } from './assign-user-feature-override.output';
 
@@ -20,7 +20,7 @@ export class AssignUserFeatureOverrideUseCase {
       return fail('flag_not_found');
     }
 
-    await this.kv.withStore((store) => store.delete(userOverrideKey(userId, slug)));
+    await this.kv.withStore((store) => store.delete(userOverrideKey(userId, slug), userOverridesKey(userId)));
     return { override: assigned };
   }
 }

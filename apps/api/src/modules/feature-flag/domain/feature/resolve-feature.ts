@@ -1,3 +1,4 @@
+import type { UserFeatureOverrides } from '../user-feature/user-feature';
 import type { FlagDefinition } from './feature';
 
 const BUCKETS = 100;
@@ -6,10 +7,6 @@ const FNV_PRIME = 0x01000193;
 
 const USAGE_THROTTLE_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Deterministic per-user bucket (0-99) for a flag, ported from the FNV-1a hash
- * the Next.js app uses so a given user keeps the same bucket across both apps.
- */
 export function rolloutBucket(slug: string, userId: string): number {
   let hash = FNV_OFFSET;
   for (const char of `${slug}:${userId}`) {
@@ -31,6 +28,17 @@ export function resolveFeatureFlag(definition: FlagDefinition, userId: string, o
     return override;
   }
   return rolloutBucket(definition.slug, userId) < definition.rollout;
+}
+
+export function enabledFeatureSlugs(
+  definitions: FlagDefinition[],
+  userId: string,
+  overrides: UserFeatureOverrides,
+): string[] {
+  return definitions
+    .filter((definition) => resolveFeatureFlag(definition, userId, overrides[definition.slug] ?? null))
+    .map(({ slug }) => slug)
+    .sort();
 }
 
 export const isValidRollout = (value: number): boolean => Number.isInteger(value) && value >= 0 && value <= BUCKETS;

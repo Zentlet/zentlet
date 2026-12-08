@@ -1,25 +1,20 @@
 import { Injectable } from '@nestjs/common';
 
-import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { KvService } from '../../../../../shared/infrastructure/kv/kv.service';
+import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import type { FlagDefinition } from '../../../domain/feature/feature';
 import { FeatureRepository } from '../../../domain/feature/feature.repository';
 import { resolveFeatureFlag, usageCutoff } from '../../../domain/feature/resolve-feature';
 import { UserFeatureRepository } from '../../../domain/user-feature/user-feature.repository';
-import {
-  DEFINITIONS_KEY,
-  DEFINITIONS_TTL_SECONDS,
-  USAGE_MARK_TTL_SECONDS,
-  USER_OVERRIDE_TTL_SECONDS,
-  usageMarkKey,
-  userOverrideKey,
-} from '../../feature-flag-cache.keys';
+import { USAGE_MARK_TTL_SECONDS, USER_OVERRIDE_TTL_SECONDS, usageMarkKey, userOverrideKey } from '../../feature-flag-cache.keys';
+import { FeatureFlagDefinitions } from '../../feature-flag-definitions';
 import type { ResolveFeatureFlagInput } from './resolve-feature-flag.input';
 import type { ResolveFeatureFlagOutput } from './resolve-feature-flag.output';
 
 @Injectable()
 export class ResolveFeatureFlagUseCase {
   constructor(
+    private readonly featureFlagDefinitions: FeatureFlagDefinitions,
     private readonly featureRepository: FeatureRepository,
     private readonly userFeatureRepository: UserFeatureRepository,
     private readonly kv: KvService,
@@ -40,17 +35,8 @@ export class ResolveFeatureFlagUseCase {
   }
 
   private async definitions(): Promise<FlagDefinition[]> {
-    const cached = await this.kv.withStore((store) => store.get(DEFINITIONS_KEY));
-    if (cached !== null) {
-      return JSON.parse(cached) as FlagDefinition[];
-    }
-
     try {
-      const definitions = (await this.featureRepository.findAll()).map(
-        ({ slug, enabled, rollout }): FlagDefinition => ({ slug, enabled, rollout }),
-      );
-      await this.kv.withStore((store) => store.set(DEFINITIONS_KEY, JSON.stringify(definitions), DEFINITIONS_TTL_SECONDS));
-      return definitions;
+      return await this.featureFlagDefinitions.load();
     } catch (error) {
       this.logger.warn({ err: error }, 'feature_flag.definitions_lookup_failed');
       return [];

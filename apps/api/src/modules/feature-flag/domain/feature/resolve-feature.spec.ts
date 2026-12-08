@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FlagDefinition } from './feature';
-import { isValidRollout, resolveFeatureFlag, rolloutBucket, usageCutoff } from './resolve-feature';
+import { enabledFeatureSlugs, isValidRollout, resolveFeatureFlag, rolloutBucket, usageCutoff } from './resolve-feature';
 
 const definition = (slug: string, enabled: boolean, rollout = 100): FlagDefinition => ({ slug, enabled, rollout });
 
@@ -42,7 +42,26 @@ describe('resolveFeatureFlag', () => {
   });
 });
 
+describe('enabledFeatureSlugs', () => {
+  it('lists only the slugs on for the user, sorted, ignoring overrides of flags that do not exist', () => {
+    const definitions = [
+      definition('zeta', true, 100),
+      definition('alpha', true, 0),
+      definition('killed', false, 100),
+      definition('revoked', true, 100),
+    ];
+    const overrides = { alpha: true, killed: true, revoked: false, unknown: true };
+
+    expect(enabledFeatureSlugs(definitions, 'u', overrides)).toEqual(['alpha', 'zeta']);
+  });
+});
+
 describe('rolloutBucket', () => {
+  it('matches the buckets apps/web computes, so a user keeps the same rollout across both apps', () => {
+    expect(rolloutBucket('new-home', 'user-1')).toBe(6);
+    expect(rolloutBucket('insights', 'user-1')).toBe(67);
+  });
+
   it('is stable for the same slug and user, and stays within 0-99', () => {
     expect(rolloutBucket('new-home', 'user-1')).toBe(rolloutBucket('new-home', 'user-1'));
     expect(users.every((userId) => rolloutBucket('x', userId) >= 0 && rolloutBucket('x', userId) < 100)).toBe(true);
