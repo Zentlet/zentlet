@@ -9,6 +9,7 @@ import { withAppleOrigin } from './modules/auth/apple-trusted-origin';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
+    rawBody: true,
   });
   app.useSecurityHeaders();
   const config = app.get(appConfig.KEY);
