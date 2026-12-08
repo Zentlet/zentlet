@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { CreateTransactionUseCase } from '../../../transaction/index';
+import { CreateTransactionUseCase } from '../../../transaction/application/use-cases/create-transaction/create-transaction.use-case';
 import type { CreateTransactionInput } from '../../../transaction/application/use-cases/create-transaction/create-transaction.input';
 import type { CreateTransactionOutput } from '../../../transaction/application/use-cases/create-transaction/create-transaction.output';
+import { buildInMemoryTransactionWorld } from '../../../transaction/testing/in-memory-transaction-world';
 import { TransactionInboxLedger } from './transaction-inbox-ledger';
 
 const draft = {
@@ -63,6 +64,38 @@ describe('TransactionInboxLedger', () => {
       reference: '576278',
       recurringTransactionId: null,
       listId: 'private-list-1',
+    });
+  });
+
+  describe('with the real transaction creation', () => {
+    function buildRealLedger() {
+      const world = buildInMemoryTransactionWorld();
+      world.seedCategory({ id: 'food', ownerId: 'user-1' });
+      const createTransaction = new CreateTransactionUseCase(
+        world.transactions,
+        world.lists,
+        world.categoryOwnership,
+        world.recurringSeries,
+        world.budgetMonitor,
+      );
+      return { ledger: new TransactionInboxLedger(createTransaction), world };
+    }
+
+    it('schedules a budget check for the category of an accepted expense, like apps/web', async () => {
+      const { ledger, world } = buildRealLedger();
+
+      await ledger.record('inbox-item-1', draft);
+
+      expect(world.budgetMonitor.scheduledChecks).toEqual([{ userId: 'user-1', categoryId: 'food' }]);
+    });
+
+    it('schedules no budget check for an accepted income or for a retried accept', async () => {
+      const { ledger, world } = buildRealLedger();
+      await ledger.record('inbox-item-1', { ...draft, type: 'income' });
+
+      await ledger.record('inbox-item-1', { ...draft, type: 'income' });
+
+      expect(world.budgetMonitor.scheduledChecks).toEqual([]);
     });
   });
 });
