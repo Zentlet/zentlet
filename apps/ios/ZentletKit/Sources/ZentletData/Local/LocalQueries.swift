@@ -89,8 +89,18 @@ extension ModelContext {
 
 // MARK: - Mapping to domain
 
+/// Local accounts keep UUIDs in SwiftData; the domain sees them as the opaque `UserID` the API also uses.
+extension UUID {
+    var userID: UserID { uuidString.lowercased() }
+
+    init(userID: UserID) throws {
+        guard let uuid = UUID(uuidString: userID) else { throw AppError.notFound }
+        self = uuid
+    }
+}
+
 extension UserEntity {
-    var domain: User { User(id: id, name: name, email: email, onboardingCompletedAt: onboardingCompletedAt, createdAt: createdAt) }
+    var domain: User { User(id: id.userID, name: name, email: email, onboardingCompletedAt: onboardingCompletedAt, createdAt: createdAt) }
 }
 
 extension PreferenceEntity {
@@ -112,7 +122,7 @@ extension TransactionEntity {
         Transaction(
             id: id, type: TransactionType(rawValue: type) ?? .expense, amount: amount, description: details,
             reference: reference, categoryId: categoryId, transactionDate: CalendarDay(key: dayKey)!, listId: listId,
-            userId: userId, recurringTransactionId: recurringTransactionId
+            userId: userId.userID, recurringTransactionId: recurringTransactionId
         )
     }
 }

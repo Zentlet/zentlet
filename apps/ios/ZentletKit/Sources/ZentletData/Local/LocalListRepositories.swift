@@ -39,7 +39,7 @@ public struct LocalListRepository: ListRepository {
             let members = try context.members(of: id).map { member -> ListMember in
                 let user = try context.user(member.userId)
                 return ListMember(
-                    userId: member.userId, name: user?.name ?? "", email: user?.email ?? "",
+                    userId: member.userId.userID, name: user?.name ?? "", email: user?.email ?? "",
                     role: ListRole(rawValue: member.role) ?? .viewer, joinedAt: member.joinedAt
                 )
             }
@@ -186,11 +186,12 @@ public struct LocalListMemberRepository: ListMemberRepository {
         self.clock = clock
     }
 
-    public func updateRole(listId: UUID, userId targetId: UUID, role: InviteRole) async throws {
+    public func updateRole(listId: UUID, userId target: UserID, role: InviteRole) async throws {
         let userId = try session.requireUserId()
+        let targetId = UUID(uuidString: target)
         try await store.perform { context in
             _ = try LocalListRepository.managedList(listId, userId: userId, context: context)
-            guard let member = try context.membership(listId: listId, userId: targetId) else {
+            guard let targetId, let member = try context.membership(listId: listId, userId: targetId) else {
                 throw AppError.validation(ErrorCode.memberNotFound)
             }
             guard member.role != ListRole.owner.rawValue else { throw AppError.forbidden }
@@ -200,8 +201,9 @@ public struct LocalListMemberRepository: ListMemberRepository {
 
     /// The owner removes others; anyone else may only remove themself. The owner can't leave.
     /// The removed person's transactions in the list go back to their private list.
-    public func remove(listId: UUID, userId targetId: UUID) async throws {
+    public func remove(listId: UUID, userId target: UserID) async throws {
         let userId = try session.requireUserId()
+        let targetId = UUID(uuidString: target)
         let now = clock()
         try await store.perform { context in
             let (list, role) = try context.listForMember(listId, userId: userId)
@@ -209,7 +211,7 @@ public struct LocalListMemberRepository: ListMemberRepository {
             let isSelf = targetId == userId
             if isSelf, role == .owner { throw AppError.conflict(ErrorCode.ownerCannotLeave) }
             guard isSelf || ListPolicy.canManage(role) else { throw AppError.forbidden }
-            guard let member = try context.membership(listId: listId, userId: targetId) else {
+            guard let targetId, let member = try context.membership(listId: listId, userId: targetId) else {
                 throw AppError.validation(ErrorCode.memberNotFound)
             }
             try context.returnTransactionsToPrivateList(userId: targetId, from: listId, now: now)

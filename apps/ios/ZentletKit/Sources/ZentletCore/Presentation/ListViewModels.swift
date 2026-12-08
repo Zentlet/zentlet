@@ -78,12 +78,12 @@ public final class ListDetailViewModel {
     public var errorMessage: String?
 
     public let listId: UUID
-    public let currentUserId: UUID
+    public let currentUserId: UserID
     private var entriesCursor: String?
     private let dependencies: AppDependencies
     private static let entriesPage = 50
 
-    public init(listId: UUID, currentUserId: UUID, dependencies: AppDependencies) {
+    public init(listId: UUID, currentUserId: UserID, dependencies: AppDependencies) {
         self.listId = listId
         self.currentUserId = currentUserId
         self.dependencies = dependencies
@@ -118,7 +118,7 @@ public final class ListDetailViewModel {
         return ListPolicy.canRemoveEntry(role: role, isAuthor: entry.userId == currentUserId)
     }
 
-    public func memberName(_ userId: UUID) -> String {
+    public func memberName(_ userId: UserID) -> String {
         detail?.members.first { $0.userId == userId }?.name ?? String(localized: "Former member")
     }
 

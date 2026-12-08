@@ -107,7 +107,7 @@ struct ListPolicyTests {
     @Test func successorIsEarliestEditorThenEarliestViewer() {
         let base = Date(timeIntervalSince1970: 0)
         func member(_ role: ListRole, _ offset: TimeInterval) -> ListMember {
-            ListMember(userId: UUID(), name: "", email: "", role: role, joinedAt: base.addingTimeInterval(offset))
+            ListMember(userId: UUID().uuidString, name: "", email: "", role: role, joinedAt: base.addingTimeInterval(offset))
         }
         let owner = member(.owner, 0)
         let earlyViewer = member(.viewer, 1)

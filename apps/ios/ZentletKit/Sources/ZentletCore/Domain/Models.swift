@@ -1,13 +1,16 @@
 import Foundation
 
+/// The server owns user ids and promises no format (accounts created by the web are not UUIDs), so they stay opaque text.
+public typealias UserID = String
+
 public struct User: Identifiable, Hashable, Sendable {
-    public let id: UUID
+    public let id: UserID
     public var name: String
     public var email: String
     public var onboardingCompletedAt: Date?
     public let createdAt: Date
 
-    public init(id: UUID, name: String, email: String, onboardingCompletedAt: Date? = nil, createdAt: Date) {
+    public init(id: UserID, name: String, email: String, onboardingCompletedAt: Date? = nil, createdAt: Date) {
         self.id = id
         self.name = name
         self.email = email
@@ -70,13 +73,13 @@ public struct Transaction: Identifiable, Hashable, Sendable {
     public var transactionDate: CalendarDay
     public let listId: UUID
     /// The author. Only the author can edit or delete it.
-    public let userId: UUID
+    public let userId: UserID
     /// Set when the movement was created by a recurring series.
     public let recurringTransactionId: UUID?
 
     public init(
         id: UUID, type: TransactionType, amount: Decimal, description: String?, reference: String?,
-        categoryId: UUID, transactionDate: CalendarDay, listId: UUID, userId: UUID, recurringTransactionId: UUID? = nil
+        categoryId: UUID, transactionDate: CalendarDay, listId: UUID, userId: UserID, recurringTransactionId: UUID? = nil
     ) {
         self.id = id
         self.type = type
@@ -164,13 +167,13 @@ public struct ListMembership: Identifiable, Hashable, Sendable {
 }
 
 public struct ListMember: Identifiable, Hashable, Sendable {
-    public let userId: UUID
+    public let userId: UserID
     public let name: String
     public let email: String
     public let role: ListRole
     public let joinedAt: Date
 
-    public init(userId: UUID, name: String, email: String, role: ListRole, joinedAt: Date) {
+    public init(userId: UserID, name: String, email: String, role: ListRole, joinedAt: Date) {
         self.userId = userId
         self.name = name
         self.email = email
@@ -178,7 +181,7 @@ public struct ListMember: Identifiable, Hashable, Sendable {
         self.joinedAt = joinedAt
     }
 
-    public var id: UUID { userId }
+    public var id: UserID { userId }
 }
 
 public struct MemberTotals: Hashable, Sendable {
@@ -196,9 +199,9 @@ public struct MemberTotals: Hashable, Sendable {
 public struct ListBreakdown: Hashable, Sendable {
     public var totals: TypeTotals
     public var byCategory: [UUID: TypeTotals]
-    public var byMember: [UUID: MemberTotals]
+    public var byMember: [UserID: MemberTotals]
 
-    public init(totals: TypeTotals = TypeTotals(), byCategory: [UUID: TypeTotals] = [:], byMember: [UUID: MemberTotals] = [:]) {
+    public init(totals: TypeTotals = TypeTotals(), byCategory: [UUID: TypeTotals] = [:], byMember: [UserID: MemberTotals] = [:]) {
         self.totals = totals
         self.byCategory = byCategory
         self.byMember = byMember

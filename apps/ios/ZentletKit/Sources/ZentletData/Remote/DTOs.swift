@@ -5,7 +5,7 @@ import ZentletCore
 /// Mappers to domain live next to each DTO so the remote repositories stay thin.
 
 struct UserDTO: Decodable {
-    let id: UUID
+    let id: UserID
     let name: String
     let email: String
     let createdAt: Date
@@ -117,7 +117,7 @@ struct TransactionDTO: Decodable {
     let recurringTransactionId: UUID?
 
     /// The feed only returns the caller's own transactions, so the author is the caller.
-    func domain(author: UUID, fallbackListId: UUID?) -> Transaction {
+    func domain(author: UserID, fallbackListId: UUID?) -> Transaction {
         Transaction(
             id: id, type: type, amount: Money.rounded(amount), description: description.isEmpty ? nil : description,
             reference: reference, categoryId: categoryId, transactionDate: transactionDate,
@@ -211,7 +211,7 @@ struct ListDetailDTO: Decodable {
     }
 
     struct MemberDTO: Decodable {
-        let userId: UUID
+        let userId: UserID
         let name: String
         let role: ListRole
         let expense: Decimal
@@ -273,7 +273,7 @@ struct ListEntryDTO: Decodable {
     let type: TransactionType
     let categoryId: UUID
     let transactionDate: CalendarDay
-    let authorId: UUID
+    let authorId: UserID
 
     func domain(listId: UUID) -> Transaction {
         Transaction(

@@ -39,7 +39,7 @@ public struct LocalAuthRepository: AuthRepository {
             ) else { throw AppError.validation(ErrorCode.invalidCredentials) }
             return match.domain
         }
-        try session.start(userId: user.id)
+        try session.start(userId: try UUID(userID: user.id))
         return user
     }
 
@@ -72,7 +72,7 @@ public struct LocalAuthRepository: AuthRepository {
             _ = try context.ensurePrivateList(for: user.id, now: now)
             return user.domain
         }
-        try session.start(userId: user.id)
+        try session.start(userId: try UUID(userID: user.id))
         return user
     }
 
@@ -121,7 +121,7 @@ public struct LocalAuthRepository: AuthRepository {
             let candidates = try members.map { member -> ListMember in
                 let user = try context.user(member.userId)
                 return ListMember(
-                    userId: member.userId, name: user?.name ?? "", email: user?.email ?? "",
+                    userId: member.userId.userID, name: user?.name ?? "", email: user?.email ?? "",
                     role: ListRole(rawValue: member.role) ?? .viewer, joinedAt: member.joinedAt
                 )
             }
@@ -129,12 +129,13 @@ public struct LocalAuthRepository: AuthRepository {
                 try context.deleteListCascade(list)
                 continue
             }
-            list.ownerId = successor.userId
-            members.first { $0.userId == successor.userId }?.role = ListRole.owner.rawValue
+            let successorId = try UUID(userID: successor.userId)
+            list.ownerId = successorId
+            members.first { $0.userId == successorId }?.role = ListRole.owner.rawValue
             if let leaving = members.first(where: { $0.userId == userId }) { context.delete(leaving) }
             try context.notify(
-                userId: successor.userId, content: .listOwned(listId: list.id, listName: list.name),
-                dedupeKey: "list:\(list.id.uuidString.lowercased()):owned:\(successor.userId.uuidString.lowercased())", now: now
+                userId: successorId, content: .listOwned(listId: list.id, listName: list.name),
+                dedupeKey: "list:\(list.id.uuidString.lowercased()):owned:\(successor.userId)", now: now
             )
         }
     }

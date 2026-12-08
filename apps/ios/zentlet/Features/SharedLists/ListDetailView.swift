@@ -3,7 +3,7 @@ import ZentletCore
 
 struct ListDetailView: View {
     let listId: UUID
-    let currentUserId: UUID
+    let currentUserId: UserID
 
     var body: some View {
         WithDependencies { dependencies in

@@ -2,7 +2,7 @@ import SwiftUI
 import ZentletCore
 
 struct ListsView: View {
-    let currentUserId: UUID
+    let currentUserId: UserID
 
     var body: some View {
         WithDependencies { dependencies in
@@ -15,9 +15,9 @@ private struct ListsScreen: View {
     @State private var model: ListsViewModel
     @State private var isCreating = false
     @State private var isJoining = false
-    let currentUserId: UUID
+    let currentUserId: UserID
 
-    init(model: ListsViewModel, currentUserId: UUID) {
+    init(model: ListsViewModel, currentUserId: UserID) {
         _model = State(initialValue: model)
         self.currentUserId = currentUserId
     }

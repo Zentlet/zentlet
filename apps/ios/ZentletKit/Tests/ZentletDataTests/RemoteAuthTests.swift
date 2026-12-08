@@ -37,9 +37,9 @@ final class ScriptedTransport: HTTPTransport, @unchecked Sendable {
     }
 }
 
-private let userId = UUID()
+private let userId = "aB3xK9mQ2pL7vR4tN8wY1zC6dF0gH5jS"
 private let me = """
-{"user":{"id":"\(userId.uuidString.lowercased())","name":"Ana","email":"ana@example.com","createdAt":"2026-12-01T10:00:00.000Z"},\
+{"user":{"id":"\(userId)","name":"Ana","email":"ana@example.com","createdAt":"2026-12-01T10:00:00.000Z"},\
 "session":{"expiresAt":"2026-12-08T10:15:00.000Z"},"hasPassword":true,"onboardingCompletedAt":"2026-12-02T10:00:00.000Z"}
 """
 

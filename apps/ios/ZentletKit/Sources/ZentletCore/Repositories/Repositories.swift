@@ -101,9 +101,9 @@ public protocol ListEntryRepository: Sendable {
 }
 
 public protocol ListMemberRepository: Sendable {
-    func updateRole(listId: UUID, userId: UUID, role: InviteRole) async throws
+    func updateRole(listId: UUID, userId: UserID, role: InviteRole) async throws
     /// The owner removes someone, or a member removes themself (leave).
-    func remove(listId: UUID, userId: UUID) async throws
+    func remove(listId: UUID, userId: UserID) async throws
 }
 
 public protocol ListInviteRepository: Sendable {

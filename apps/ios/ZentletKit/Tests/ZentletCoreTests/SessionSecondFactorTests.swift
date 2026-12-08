@@ -4,7 +4,7 @@ import Testing
 
 /// An account with an authenticator app: sign-in is refused until the right code comes with it.
 private final class AuthenticatorAccount: AuthRepository, @unchecked Sendable {
-    let user = User(id: UUID(), name: "Ana", email: "ana@example.com", createdAt: .now)
+    let user = User(id: "aB3xK9mQ2pL7vR4tN8wY1zC6dF0gH5jS", name: "Ana", email: "ana@example.com", createdAt: .now)
     let validCode = "123456"
     private(set) var codesSent: [String?] = []
 

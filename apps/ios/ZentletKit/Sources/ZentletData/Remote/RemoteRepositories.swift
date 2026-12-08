@@ -3,11 +3,11 @@ import ZentletCore
 
 /// Remembers the signed-in user's id: several responses (the feed) omit the author because it is the caller.
 actor RemoteSession {
-    private var userId: UUID?
+    private var userId: UserID?
 
-    func set(_ id: UUID?) { userId = id }
+    func set(_ id: UserID?) { userId = id }
 
-    func requireUserId() throws -> UUID {
+    func requireUserId() throws -> UserID {
         guard let userId else { throw AppError.unauthorized }
         return userId
     }
@@ -261,11 +261,11 @@ public struct RemoteListEntryRepository: ListEntryRepository {
 public struct RemoteListMemberRepository: ListMemberRepository {
     let client: APIClient
 
-    public func updateRole(listId: UUID, userId: UUID, role: InviteRole) async throws {
+    public func updateRole(listId: UUID, userId: UserID, role: InviteRole) async throws {
         try await client.send(try .send(.patch, "/api/list/\(listId)/members/\(userId)", body: RoleBodyDTO(role: role)))
     }
 
-    public func remove(listId: UUID, userId: UUID) async throws {
+    public func remove(listId: UUID, userId: UserID) async throws {
         try await client.send(.delete("/api/list/\(listId)/members/\(userId)"))
     }
 }
