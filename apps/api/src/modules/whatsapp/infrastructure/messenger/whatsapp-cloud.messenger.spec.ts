@@ -102,3 +102,102 @@ describe('WhatsappCloudMessenger.downloadMedia', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+const sentPayload = (callIndex = 0) => {
+  const [url, init] = fetchMock.mock.calls[callIndex] as [string, RequestInit];
+  return { url, init, body: JSON.parse(init.body as string) as Record<string, unknown> };
+};
+
+describe('WhatsappCloudMessenger.send', () => {
+  it('sends a text reply clipped to 4096 characters without link previews', async () => {
+    fetchMock.mockResolvedValueOnce(json({}));
+    const { messenger } = buildMessenger();
+
+    await messenger.send('51987654321', { kind: 'text', text: 'x'.repeat(5000) });
+
+    const { url, init, body } = sentPayload();
+    expect(url).toBe('https://graph.facebook.com/v23.0/123/messages');
+    expect(init.headers).toMatchObject({ Authorization: `Bearer ${ACCESS_TOKEN}`, 'Content-Type': 'application/json' });
+    expect(body).toEqual({
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to: '51987654321',
+      type: 'text',
+      text: { body: `${'x'.repeat(4095)}…`, preview_url: false },
+    });
+  });
+
+  it('sends reply buttons exactly as apps/web does', async () => {
+    fetchMock.mockResolvedValueOnce(json({}));
+    const { messenger } = buildMessenger();
+
+    await messenger.send('51987654321', {
+      kind: 'buttons',
+      text: '✅ Gasto de S/ 25.00 · Comida · hoy',
+      buttons: [{ id: 'undo:id-1', title: 'Deshacer este movimiento ahora' }],
+    });
+
+    expect(sentPayload().body).toEqual({
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to: '51987654321',
+      type: 'interactive',
+      interactive: {
+        type: 'button',
+        body: { text: '✅ Gasto de S/ 25.00 · Comida · hoy' },
+        action: { buttons: [{ type: 'reply', reply: { id: 'undo:id-1', title: 'Deshacer este movim…' } }] },
+      },
+    });
+  });
+
+  it('sends a category list exactly as apps/web does', async () => {
+    fetchMock.mockResolvedValueOnce(json({}));
+    const { messenger } = buildMessenger();
+    const rows = [{ id: 'cat:food', title: 'Comida' }];
+
+    await messenger.send('51987654321', { kind: 'list', text: '¿En qué categoría?', button: 'Ver categorías', rows });
+
+    expect(sentPayload().body).toEqual({
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to: '51987654321',
+      type: 'interactive',
+      interactive: {
+        type: 'list',
+        body: { text: '¿En qué categoría?' },
+        action: { button: 'Ver categorías', sections: [{ rows }] },
+      },
+    });
+  });
+
+  it('throws when Meta rejects the message', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('bad request', { status: 400 }));
+    const { messenger } = buildMessenger();
+
+    await expect(messenger.send('51987654321', { kind: 'text', text: 'hola' })).rejects.toThrow('WhatsApp send failed with 400');
+  });
+});
+
+describe('WhatsappCloudMessenger.markRead', () => {
+  it('marks the message as read and shows the typing indicator', async () => {
+    fetchMock.mockResolvedValueOnce(json({}));
+    const { messenger } = buildMessenger();
+
+    await messenger.markRead('wamid.1');
+
+    expect(sentPayload().body).toEqual({
+      messaging_product: 'whatsapp',
+      status: 'read',
+      message_id: 'wamid.1',
+      typing_indicator: { type: 'text' },
+    });
+  });
+
+  it('only logs a warning when marking as read fails', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+    const { messenger, warn } = buildMessenger();
+
+    await expect(messenger.markRead('wamid.1')).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({ err: expect.any(TypeError) }), 'whatsapp.mark_read_failed');
+  });
+});

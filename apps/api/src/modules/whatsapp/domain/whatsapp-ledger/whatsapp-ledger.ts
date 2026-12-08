@@ -1,3 +1,4 @@
+import type { ChatProfile } from '../chat-profile';
 import type { MovementType } from '../whatsapp-link/whatsapp-link';
 
 export type WhatsappCategory = {
@@ -5,17 +6,35 @@ export type WhatsappCategory = {
   name: string;
 };
 
-export type RecordableMovement = {
+export type ReadyMovement = {
   type: MovementType;
   amount: number;
   categoryId: string;
   description: string;
+  date: string;
+};
+
+export type SummaryPeriod = {
+  from: string;
+  to: string;
+};
+
+export type CategoryTotals = {
+  expense: number;
+  income: number;
+};
+
+export type LedgerSummary = {
+  count: number;
+  expenseTotal: number;
+  incomeTotal: number;
+  byCategory: Record<string, CategoryTotals>;
 };
 
 export abstract class WhatsappLedger {
-  abstract categories(userId: string): Promise<WhatsappCategory[]>;
-  // Returns false when the movement could not be recorded (e.g. rejected by
-  // the ledger), leaving the draft pending instead of silently dropping it.
-  abstract record(userId: string, movementId: string, movement: RecordableMovement): Promise<boolean>;
-  abstract remove(userId: string, movementIds: string[]): Promise<number>;
+  abstract profile(userId: string): Promise<ChatProfile>;
+  abstract categoriesMostUsedFirst(userId: string): Promise<WhatsappCategory[]>;
+  abstract recordReturningFalseWhenRejected(userId: string, movementId: string, movement: ReadyMovement): Promise<boolean>;
+  abstract removeReturningCount(userId: string, movementIds: string[]): Promise<number>;
+  abstract summarize(userId: string, period: SummaryPeriod): Promise<LedgerSummary>;
 }

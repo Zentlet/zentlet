@@ -81,7 +81,7 @@ describe('WhatsappConnectionController', () => {
 
     it('describes a linked user with the phone and the ISO link date', async () => {
       testApp = await buildConnectionTestApp(CONFIGURED_WHATSAPP);
-      await testApp.links.link(USER_ID, LINKED_PHONE);
+      await testApp.links.linkReplacingPrevious(USER_ID, LINKED_PHONE);
       const linkedAt = (await testApp.links.findByUserId(USER_ID))?.createdAt.toISOString();
       const agent = await testApp.signedInAs(USER_ID);
 
@@ -112,7 +112,7 @@ describe('WhatsappConnectionController', () => {
       expect(body.code).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
       expect(body.url).toBe(`https://wa.me/51999888777?text=${encodeURIComponent(`vincular ${body.code}`)}`);
       expect(new Date(body.expiresAt).toISOString()).toBe(body.expiresAt);
-      expect(await testApp.linkCodes.consume(hashLinkCode(body.code), new Date())).toBe(USER_ID);
+      expect(await testApp.linkCodes.deleteReturningUnexpiredOwner(hashLinkCode(body.code), new Date())).toBe(USER_ID);
     });
 
     it('answers 404 when WhatsApp is not available', async () => {
@@ -128,7 +128,7 @@ describe('WhatsappConnectionController', () => {
   describe('DELETE api/whatsapp/connection', () => {
     it('unlinks the user and answers with the resulting connection', async () => {
       testApp = await buildConnectionTestApp(CONFIGURED_WHATSAPP);
-      await testApp.links.link(USER_ID, LINKED_PHONE);
+      await testApp.links.linkReplacingPrevious(USER_ID, LINKED_PHONE);
       const agent = await testApp.signedInAs(USER_ID);
 
       const response = await agent.delete(CONNECTION_PATH).expect(200);

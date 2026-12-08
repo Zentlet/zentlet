@@ -13,7 +13,7 @@ describe('GetWhatsappConnectionUseCase', () => {
 
   it('describes the linked phone and when it was linked', async () => {
     const links = new InMemoryWhatsappLinkRepository();
-    await links.link('user-1', '51987654321');
+    await links.linkReplacingPrevious('user-1', '51987654321');
     const linkedAt = (await links.findByUserId('user-1'))?.createdAt;
     const useCase = new GetWhatsappConnectionUseCase(links, new FakeWhatsappChannel('51999888777'));
 

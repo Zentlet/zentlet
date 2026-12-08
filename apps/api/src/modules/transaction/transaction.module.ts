@@ -107,6 +107,7 @@ import { TransactionController } from './presentation/http/transaction.controlle
     { provide: TransactionListNotifier, useClass: NotificationTransactionListNotifier },
   ],
   exports: [
+    SummarizeTransactionsByCategoryUseCase,
     CreateTransactionUseCase,
     UpdateTransactionUseCase,
     DeleteTransactionUseCase,

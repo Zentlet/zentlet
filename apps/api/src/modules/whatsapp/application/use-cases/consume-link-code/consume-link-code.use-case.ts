@@ -15,12 +15,12 @@ export class ConsumeLinkCodeUseCase {
   ) {}
 
   async execute({ code, phone }: ConsumeLinkCodeInput, now = new Date()): Promise<ConsumeLinkCodeOutput> {
-    const userId = await this.linkCodes.consume(hashLinkCode(code), now);
+    const userId = await this.linkCodes.deleteReturningUnexpiredOwner(hashLinkCode(code), now);
     if (!userId) {
       return { status: 'invalid_or_expired' };
     }
 
-    await this.links.link(userId, phone);
+    await this.links.linkReplacingPrevious(userId, phone);
     return { status: 'linked', userId };
   }
 }

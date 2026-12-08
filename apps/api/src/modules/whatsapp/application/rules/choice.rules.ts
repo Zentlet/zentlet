@@ -7,6 +7,12 @@ export type Choice =
   | { kind: 'undo'; movementIds: string[] }
   | { kind: 'cancel' };
 
+export const categoryChoiceId = (categoryId: string): string => `${CATEGORY_CHOICE_PREFIX}${categoryId}`;
+
+export const undoChoiceId = (movementIds: string[]): string => `${UNDO_CHOICE_PREFIX}${movementIds.join(',')}`;
+
+export const cancelChoiceId = (): string => CANCEL_CHOICE;
+
 export function parseChoice(choiceId: string): Choice | null {
   if (choiceId === CANCEL_CHOICE) {
     return { kind: 'cancel' };

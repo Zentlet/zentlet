@@ -10,7 +10,7 @@ export class PrismaWhatsappMessageRepository extends WhatsappMessageRepository {
     super();
   }
 
-  async markSeen(id: string): Promise<boolean> {
+  async markSeenIfFirstDelivery(id: string): Promise<boolean> {
     try {
       await this.prisma.whatsappMessage.create({ data: { id } });
       return true;

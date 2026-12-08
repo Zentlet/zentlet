@@ -8,7 +8,7 @@ type StoredCode = { userId: string; expiresAt: Date };
 export class InMemoryWhatsappLinkCodeRepository extends WhatsappLinkCodeRepository {
   private readonly byCodeHash = new Map<string, StoredCode>();
 
-  async save(userId: string, codeHash: string, expiresAt: Date): Promise<void> {
+  async saveReplacingUserCode(userId: string, codeHash: string, expiresAt: Date): Promise<void> {
     for (const [hash, code] of this.byCodeHash) {
       if (code.userId === userId) {
         this.byCodeHash.delete(hash);
@@ -17,7 +17,7 @@ export class InMemoryWhatsappLinkCodeRepository extends WhatsappLinkCodeReposito
     this.byCodeHash.set(codeHash, { userId, expiresAt });
   }
 
-  async consume(codeHash: string, now: Date): Promise<string | null> {
+  async deleteReturningUnexpiredOwner(codeHash: string, now: Date): Promise<string | null> {
     const code = this.byCodeHash.get(codeHash);
     this.byCodeHash.delete(codeHash);
     if (!code) {

@@ -5,10 +5,13 @@ import { z } from 'zod';
 
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
 import { WhatsappMessenger, type WhatsappMedia } from '../../domain/whatsapp-messenger';
+import type { WhatsappReply } from '../../domain/whatsapp-reply';
 import { readWhatsappMessengerConfig, type WhatsappMessengerConfig } from './whatsapp.config';
 
 const GRAPH_URL = 'https://graph.facebook.com';
 const MAX_TEXT_LENGTH = 4096;
+const MAX_INTERACTIVE_BODY_LENGTH = 1024;
+const MAX_BUTTON_TITLE_LENGTH = 20;
 const MAX_MEDIA_BYTES = 5_000_000;
 const SECURE_URL_PREFIX = 'https://';
 
@@ -25,6 +28,41 @@ type MediaLocation = {
 
 const hasUsableMediaSize = (byteLength: number) => byteLength > 0 && byteLength <= MAX_MEDIA_BYTES;
 
+const clipWithEllipsis = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
+function messageBody(reply: WhatsappReply): Record<string, unknown> {
+  switch (reply.kind) {
+    case 'text':
+      return { type: 'text', text: { body: clipWithEllipsis(reply.text, MAX_TEXT_LENGTH), preview_url: false } };
+    case 'buttons':
+      return {
+        type: 'interactive',
+        interactive: {
+          type: 'button',
+          body: { text: clipWithEllipsis(reply.text, MAX_INTERACTIVE_BODY_LENGTH) },
+          action: {
+            buttons: reply.buttons.map((button) => ({
+              type: 'reply',
+              reply: { id: button.id, title: clipWithEllipsis(button.title, MAX_BUTTON_TITLE_LENGTH) },
+            })),
+          },
+        },
+      };
+    case 'list':
+      return {
+        type: 'interactive',
+        interactive: {
+          type: 'list',
+          body: { text: clipWithEllipsis(reply.text, MAX_INTERACTIVE_BODY_LENGTH) },
+          action: {
+            button: clipWithEllipsis(reply.button, MAX_BUTTON_TITLE_LENGTH),
+            sections: [{ rows: reply.rows }],
+          },
+        },
+      };
+  }
+}
+
 @Injectable()
 export class WhatsappCloudMessenger extends WhatsappMessenger {
   private readonly config: WhatsappMessengerConfig | null;
@@ -40,34 +78,39 @@ export class WhatsappCloudMessenger extends WhatsappMessenger {
     this.resilience = resilience.preset('whatsapp');
   }
 
-  async send(phone: string, text: string): Promise<void> {
+  async send(phone: string, reply: WhatsappReply): Promise<void> {
     const config = this.config;
     if (!config) {
-      this.logger.warn({ phone }, 'whatsapp.messenger_not_configured');
+      this.logger.warn({}, 'whatsapp.messenger_not_configured');
       return;
     }
 
     await this.resilience.execute(
       async ({ signal }) => {
-        const response = await fetch(`${GRAPH_URL}/${config.graphVersion}/${config.phoneNumberId}/messages`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${config.accessToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messaging_product: 'whatsapp',
-            recipient_type: 'individual',
-            to: phone,
-            type: 'text',
-            text: { body: text.slice(0, MAX_TEXT_LENGTH), preview_url: false },
-          }),
-          signal,
-        });
-
+        const response = await this.postMessage(config, { recipient_type: 'individual', to: phone, ...messageBody(reply) }, signal);
         if (!response.ok) {
           throw new Error(`WhatsApp send failed with ${response.status}: ${await response.text()}`);
         }
       },
       { source: 'WhatsappCloudMessenger.send' },
     );
+  }
+
+  async markRead(messageId: string): Promise<void> {
+    const config = this.config;
+    if (!config) {
+      return;
+    }
+
+    try {
+      await this.resilience.execute(
+        ({ signal }) =>
+          this.postMessage(config, { status: 'read', message_id: messageId, typing_indicator: { type: 'text' } }, signal),
+        { source: 'WhatsappCloudMessenger.markRead' },
+      );
+    } catch (error) {
+      this.logger.warn({ err: error }, 'whatsapp.mark_read_failed');
+    }
   }
 
   async downloadMedia(mediaId: string): Promise<WhatsappMedia | null> {
@@ -94,6 +137,15 @@ export class WhatsappCloudMessenger extends WhatsappMessenger {
       this.logger.warn({ err: error }, 'whatsapp.media_download_failed');
       return null;
     }
+  }
+
+  private postMessage(config: WhatsappMessengerConfig, payload: Record<string, unknown>, signal: AbortSignal): Promise<Response> {
+    return fetch(`${GRAPH_URL}/${config.graphVersion}/${config.phoneNumberId}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${config.accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messaging_product: 'whatsapp', ...payload }),
+      signal,
+    });
   }
 
   private async fetchMediaLocation(

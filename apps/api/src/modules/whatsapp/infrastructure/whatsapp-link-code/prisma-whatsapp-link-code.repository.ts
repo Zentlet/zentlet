@@ -9,14 +9,14 @@ export class PrismaWhatsappLinkCodeRepository extends WhatsappLinkCodeRepository
     super();
   }
 
-  async save(userId: string, codeHash: string, expiresAt: Date): Promise<void> {
+  async saveReplacingUserCode(userId: string, codeHash: string, expiresAt: Date): Promise<void> {
     await this.prisma.$transaction([
       this.prisma.whatsappLinkCode.deleteMany({ where: { userId } }),
       this.prisma.whatsappLinkCode.create({ data: { userId, codeHash, expiresAt } }),
     ]);
   }
 
-  async consume(codeHash: string, now: Date): Promise<string | null> {
+  async deleteReturningUnexpiredOwner(codeHash: string, now: Date): Promise<string | null> {
     const code = await this.prisma.whatsappLinkCode.findUnique({ where: { codeHash } });
     if (!code) {
       return null;

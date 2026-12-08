@@ -5,7 +5,7 @@ import { UnlinkWhatsappUseCase } from './unlink-whatsapp.use-case';
 describe('UnlinkWhatsappUseCase', () => {
   it('removes an existing link', async () => {
     const links = new InMemoryWhatsappLinkRepository();
-    await links.link('user-1', '51987654321');
+    await links.linkReplacingPrevious('user-1', '51987654321');
     const useCase = new UnlinkWhatsappUseCase(links);
 
     expect(await useCase.execute({ userId: 'user-1' })).toEqual({ status: 'unlinked' });

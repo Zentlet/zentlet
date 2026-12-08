@@ -16,7 +16,7 @@ function setup() {
 describe('ConsumeLinkCodeUseCase', () => {
   it('links the phone to the code owner when the code is valid', async () => {
     const { linkCodes, links, useCase } = setup();
-    await linkCodes.save('user-1', hashLinkCode('ABCDEFGH'), new Date(NOW.getTime() + LINK_CODE_TTL_MS));
+    await linkCodes.saveReplacingUserCode('user-1', hashLinkCode('ABCDEFGH'), new Date(NOW.getTime() + LINK_CODE_TTL_MS));
 
     const result = await useCase.execute({ code: 'ABCDEFGH', phone: '51987654321' }, NOW);
 
@@ -32,15 +32,15 @@ describe('ConsumeLinkCodeUseCase', () => {
   it('rejects an expired code and still consumes it', async () => {
     const { linkCodes, useCase } = setup();
     const codeHash = hashLinkCode('ABCDEFGH');
-    await linkCodes.save('user-1', codeHash, new Date(NOW.getTime() - 1));
+    await linkCodes.saveReplacingUserCode('user-1', codeHash, new Date(NOW.getTime() - 1));
 
     expect(await useCase.execute({ code: 'ABCDEFGH', phone: '51987654321' }, NOW)).toEqual({ status: 'invalid_or_expired' });
-    expect(await linkCodes.consume(codeHash, NOW)).toBeNull();
+    expect(await linkCodes.deleteReturningUnexpiredOwner(codeHash, NOW)).toBeNull();
   });
 
   it('rejects a code that was already consumed once', async () => {
     const { linkCodes, useCase } = setup();
-    await linkCodes.save('user-1', hashLinkCode('ABCDEFGH'), new Date(NOW.getTime() + LINK_CODE_TTL_MS));
+    await linkCodes.saveReplacingUserCode('user-1', hashLinkCode('ABCDEFGH'), new Date(NOW.getTime() + LINK_CODE_TTL_MS));
 
     await useCase.execute({ code: 'ABCDEFGH', phone: '51987654321' }, NOW);
     expect(await useCase.execute({ code: 'ABCDEFGH', phone: '51987654322' }, NOW)).toEqual({ status: 'invalid_or_expired' });
@@ -48,8 +48,8 @@ describe('ConsumeLinkCodeUseCase', () => {
 
   it('moves the phone from whoever held it to the new code owner', async () => {
     const { linkCodes, links, useCase } = setup();
-    await links.link('old-user', '51987654321');
-    await linkCodes.save('new-user', hashLinkCode('ABCDEFGH'), new Date(NOW.getTime() + LINK_CODE_TTL_MS));
+    await links.linkReplacingPrevious('old-user', '51987654321');
+    await linkCodes.saveReplacingUserCode('new-user', hashLinkCode('ABCDEFGH'), new Date(NOW.getTime() + LINK_CODE_TTL_MS));
 
     await useCase.execute({ code: 'ABCDEFGH', phone: '51987654321' }, NOW);
 

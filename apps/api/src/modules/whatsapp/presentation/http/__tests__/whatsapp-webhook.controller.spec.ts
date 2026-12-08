@@ -74,7 +74,7 @@ async function buildWebhookTestApp(
   globalThrottleLimitPerMinute?: number,
 ): Promise<WebhookTestApp> {
   const handledMessages = vi.fn<(input: HandleIncomingMessageInput) => Promise<HandleIncomingMessageOutcome>>();
-  handledMessages.mockResolvedValue('recorded');
+  handledMessages.mockResolvedValue('handled');
   const backgroundRunner = new DeferredBackgroundRunner();
   const testApp = await buildHttpTestApp({
     globalThrottleLimitPerMinute,

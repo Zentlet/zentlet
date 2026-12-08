@@ -15,7 +15,7 @@ export class InMemoryWhatsappLinkRepository extends WhatsappLinkRepository {
     return [...this.byUserId.values()].find((link) => link.phone === phone) ?? null;
   }
 
-  async link(userId: string, phone: string): Promise<void> {
+  async linkReplacingPrevious(userId: string, phone: string): Promise<void> {
     for (const [existingUserId, link] of this.byUserId) {
       if (link.phone === phone && existingUserId !== userId) {
         this.byUserId.delete(existingUserId);
@@ -28,7 +28,7 @@ export class InMemoryWhatsappLinkRepository extends WhatsappLinkRepository {
     return this.byUserId.delete(userId);
   }
 
-  async saveConversation(userId: string, conversation: Conversation): Promise<void> {
+  async saveConversation(userId: string, conversation: Conversation, _expiresAt?: Date): Promise<void> {
     const link = this.byUserId.get(userId);
     if (!link) {
       return;

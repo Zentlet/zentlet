@@ -1,12 +1,34 @@
-const LINK_COMMAND = /^(?:link|vincular|conectar|connect)\s+([a-z0-9-]{4,20})$/i;
+import { normalizeText } from '../entry-parsing/text-folding';
 
-const UNLINK_WORDS = new Set(['unlink', 'disconnect', 'desvincular', 'desconectar']);
+export type Command =
+  | { kind: 'link'; code: string }
+  | { kind: 'unlink' }
+  | { kind: 'cancel' }
+  | { kind: 'undo' }
+  | { kind: 'help' };
 
-export function parseLinkCommand(text: string): string | null {
-  const match = LINK_COMMAND.exec(text.trim());
-  return match ? match[1] : null;
-}
+type KeywordCommandKind = Exclude<Command['kind'], 'link'>;
 
-export function isUnlinkCommand(text: string): boolean {
-  return UNLINK_WORDS.has(text.trim().toLowerCase());
+const LINK_COMMAND = /^(?:vincular|conectar|link|connect)\s+([a-z0-9-]{4,20})$/;
+const IGNORED_PUNCTUATION = /[!.¡¿]/g;
+
+const KEYWORDS: Record<KeywordCommandKind, string[]> = {
+  unlink: ['desvincular', 'desconectar', 'unlink', 'disconnect'],
+  cancel: ['cancelar', 'cancela', 'olvidalo', 'cancel', 'nevermind'],
+  undo: ['deshacer', 'deshaz', 'borra eso', 'borralo', 'undo'],
+  help: ['ayuda', 'help', 'menu', '?'],
+};
+
+export function parseCommand(text: string): Command | null {
+  const clean = normalizeText(text).replace(IGNORED_PUNCTUATION, '').trim();
+  const link = LINK_COMMAND.exec(clean);
+  if (link) {
+    return { kind: 'link', code: link[1] };
+  }
+  for (const [kind, words] of Object.entries(KEYWORDS) as [KeywordCommandKind, string[]][]) {
+    if (words.includes(clean)) {
+      return { kind };
+    }
+  }
+  return null;
 }

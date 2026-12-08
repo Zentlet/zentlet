@@ -26,7 +26,7 @@ describe('GenerateLinkCodeUseCase', () => {
     expect(linkCode.expiresAt).toEqual(new Date(now.getTime() + LINK_CODE_TTL_MS));
 
     const rawCode = normalizeLinkCode(linkCode.code);
-    const userId = await linkCodes.consume(hashLinkCode(rawCode), now);
+    const userId = await linkCodes.deleteReturningUnexpiredOwner(hashLinkCode(rawCode), now);
     expect(userId).toBe('user-1');
   });
 
@@ -47,7 +47,7 @@ describe('GenerateLinkCodeUseCase', () => {
     await useCase.execute({ userId: 'user-1' }, now);
 
     const firstHash = hashLinkCode(normalizeLinkCode(first.code));
-    expect(await linkCodes.consume(firstHash, now)).toBeNull();
+    expect(await linkCodes.deleteReturningUnexpiredOwner(firstHash, now)).toBeNull();
   });
 
   it('reports WhatsApp as not available without a business phone', async () => {

@@ -1,10 +1,11 @@
 export type MovementType = 'expense' | 'income';
 
-export type PendingMovement = {
+export type MovementDraft = {
   type: MovementType | null;
   amount: number | null;
   categoryId: string | null;
   description: string | null;
+  date: string | null;
 };
 
 export type ConversationTurn = {
@@ -13,8 +14,8 @@ export type ConversationTurn = {
 };
 
 export type Conversation = {
-  pending: PendingMovement | null;
-  lastRecordedId: string | null;
+  drafts: MovementDraft[];
+  lastRecorded: string[];
   history: ConversationTurn[];
 };
 
@@ -27,11 +28,12 @@ export type WhatsappLink = {
 
 export const CONVERSATION_TTL_MS = 30 * 60_000;
 
-export const emptyConversation = (): Conversation => ({ pending: null, lastRecordedId: null, history: [] });
+export const emptyConversation = (): Conversation => ({ drafts: [], lastRecorded: [], history: [] });
 
-export const emptyPendingMovement = (): PendingMovement => ({
+export const emptyMovementDraft = (): MovementDraft => ({
   type: null,
   amount: null,
   categoryId: null,
   description: null,
+  date: null,
 });

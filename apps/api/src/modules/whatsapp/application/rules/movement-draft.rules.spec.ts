@@ -1,46 +1,73 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPendingMovement } from '../../domain/whatsapp-link/whatsapp-link';
-import { defaultMovementType, mergeMovement, missingField, parseAmount } from './movement-draft.rules';
 
-describe('parseAmount', () => {
-  it('extracts a leading or embedded amount', () => {
-    expect(parseAmount('25')).toBe(25);
-    expect(parseAmount('gasté 25.50 en el taxi')).toBe(25.5);
-    expect(parseAmount('18,30')).toBe(18.3);
+import { emptyMovementDraft } from '../../domain/whatsapp-link/whatsapp-link';
+import {
+  mergeKeepingOriginalDescription,
+  missingField,
+  sanitizeMovement,
+  sanitizeMovements,
+  splitReady,
+  toReadyMovement,
+} from './movement-draft.rules';
+
+const categories = [
+  { id: 'food', name: 'Comida' },
+  { id: 'transport', name: 'Transporte' },
+];
+
+describe('sanitizeMovement', () => {
+  it('drops invalid amounts, categories and dates', () => {
+    expect(
+      sanitizeMovement({ type: 'expense', amount: -3, categoryId: 'inventada', description: '  ', date: '2026-02-31' }, categories),
+    ).toEqual({ ...emptyMovementDraft(), type: 'expense' });
   });
 
-  it('returns null when there is no usable amount', () => {
-    expect(parseAmount('hola qué tal')).toBeNull();
-    expect(parseAmount('-5')).toBeNull();
-    expect(parseAmount('0')).toBeNull();
+  it('rounds to cents and keeps what is valid', () => {
+    expect(
+      sanitizeMovement({ type: 'income', amount: 10.456, categoryId: 'food', description: ' Venta ', date: '2026-10-14' }, categories),
+    ).toEqual({ type: 'income', amount: 10.46, categoryId: 'food', description: 'Venta', date: '2026-10-14' });
+  });
+
+  it('rejects amounts over the maximum', () => {
+    expect(sanitizeMovement({ ...emptyMovementDraft(), amount: 10_000_000_000 }, categories).amount).toBeNull();
   });
 });
 
-describe('mergeMovement', () => {
-  it('fills missing fields from the patch without overwriting what is already known', () => {
-    const base = { ...emptyPendingMovement(), description: 'Taxi' };
-    const patch = { ...emptyPendingMovement(), amount: 18, description: 'ignored' };
+describe('sanitizeMovements', () => {
+  it('keeps at most 5 drafts and drops those with neither amount nor description', () => {
+    const drafts = Array.from({ length: 7 }, (_, index) => ({ ...emptyMovementDraft(), amount: index === 0 ? null : index }));
+    expect(sanitizeMovements(drafts, categories).map((draft) => draft.amount)).toEqual([1, 2, 3, 4]);
+  });
+});
 
-    expect(mergeMovement(base, patch)).toEqual({
-      type: null,
+describe('drafts', () => {
+  const draft = { ...emptyMovementDraft(), description: 'Taxi' };
+
+  it('asks for the amount first and then the category', () => {
+    expect(missingField(draft)).toBe('amount');
+    expect(missingField({ ...draft, amount: 18 })).toBe('category');
+    expect(missingField({ ...draft, amount: 18, categoryId: 'transport' })).toBeNull();
+  });
+
+  it('an answer completes the draft without losing the original description', () => {
+    expect(mergeKeepingOriginalDescription(draft, { ...emptyMovementDraft(), amount: 18, description: 'otra' })).toMatchObject({
       amount: 18,
-      categoryId: null,
       description: 'Taxi',
     });
   });
-});
 
-describe('missingField', () => {
-  it('reports amount before category, and nothing once both are set', () => {
-    expect(missingField(emptyPendingMovement())).toBe('amount');
-    expect(missingField({ ...emptyPendingMovement(), amount: 10 })).toBe('category');
-    expect(missingField({ ...emptyPendingMovement(), amount: 10, categoryId: 'food' })).toBeNull();
+  it('splits the complete drafts from the pending ones', () => {
+    const ready = { ...draft, amount: 18, categoryId: 'transport' };
+    expect(splitReady([draft, ready])).toEqual({ ready: [ready], pending: [draft] });
   });
-});
 
-describe('defaultMovementType', () => {
-  it('defaults to expense when the type is unknown', () => {
-    expect(defaultMovementType(null)).toBe('expense');
-    expect(defaultMovementType('income')).toBe('income');
+  it('fills type, date and description by default', () => {
+    expect(toReadyMovement({ ...emptyMovementDraft(), amount: 5, categoryId: 'food' }, '2026-10-15', categories)).toEqual({
+      type: 'expense',
+      amount: 5,
+      categoryId: 'food',
+      description: 'Comida',
+      date: '2026-10-15',
+    });
   });
 });

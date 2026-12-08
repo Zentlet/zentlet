@@ -36,7 +36,7 @@ export class GenerateLinkCodeUseCase {
     const code = generateLinkCode();
     const expiresAt = new Date(now.getTime() + LINK_CODE_TTL_MS);
 
-    await this.linkCodes.save(userId, hashLinkCode(code), expiresAt);
+    await this.linkCodes.saveReplacingUserCode(userId, hashLinkCode(code), expiresAt);
 
     return {
       status: 'created',

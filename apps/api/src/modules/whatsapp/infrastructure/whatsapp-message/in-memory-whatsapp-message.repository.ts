@@ -6,7 +6,7 @@ import { WhatsappMessageRepository } from '../../domain/whatsapp-message/whatsap
 export class InMemoryWhatsappMessageRepository extends WhatsappMessageRepository {
   private readonly seen = new Set<string>();
 
-  async markSeen(id: string): Promise<boolean> {
+  async markSeenIfFirstDelivery(id: string): Promise<boolean> {
     if (this.seen.has(id)) {
       return false;
     }

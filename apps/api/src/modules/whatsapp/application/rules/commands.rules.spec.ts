@@ -1,26 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { isUnlinkCommand, parseLinkCommand } from './commands.rules';
 
-describe('parseLinkCommand', () => {
-  it('extracts the code from a link command in any supported language', () => {
-    expect(parseLinkCommand('link ABCD-EFGH')).toBe('ABCD-EFGH');
-    expect(parseLinkCommand('vincular ABCD-EFGH')).toBe('ABCD-EFGH');
-    expect(parseLinkCommand('CONECTAR abcd-efgh')).toBe('abcd-efgh');
+import { parseCommand } from './commands.rules';
+
+describe('parseCommand', () => {
+  it('recognizes the link code with or without dash and in any case', () => {
+    expect(parseCommand('vincular K7P2-9QXM')).toEqual({ kind: 'link', code: 'k7p2-9qxm' });
+    expect(parseCommand('  Link k7p29qxm ')).toEqual({ kind: 'link', code: 'k7p29qxm' });
   });
 
-  it('returns null for anything else', () => {
-    expect(parseLinkCommand('lunch 25')).toBeNull();
-    expect(parseLinkCommand('link')).toBeNull();
-  });
-});
-
-describe('isUnlinkCommand', () => {
-  it('recognizes an unlink keyword regardless of case', () => {
-    expect(isUnlinkCommand('unlink')).toBe(true);
-    expect(isUnlinkCommand('Desvincular')).toBe(true);
+  it('recognizes single-word commands in Spanish and English, ignoring accents and punctuation', () => {
+    expect(parseCommand('Desvincular')).toEqual({ kind: 'unlink' });
+    expect(parseCommand('¡Cancelar!')).toEqual({ kind: 'cancel' });
+    expect(parseCommand('Olvídalo')).toEqual({ kind: 'cancel' });
+    expect(parseCommand('undo')).toEqual({ kind: 'undo' });
+    expect(parseCommand('borra eso')).toEqual({ kind: 'undo' });
+    expect(parseCommand('ayuda')).toEqual({ kind: 'help' });
+    expect(parseCommand('¿?')).toEqual({ kind: 'help' });
   });
 
-  it('rejects anything else', () => {
-    expect(isUnlinkCommand('lunch 25')).toBe(false);
+  it('a normal message is not a command even when it contains the word', () => {
+    expect(parseCommand('cancelar la suscripción de netflix 45')).toBeNull();
+    expect(parseCommand('almuerzo 25')).toBeNull();
+    expect(parseCommand('vincular')).toBeNull();
   });
 });

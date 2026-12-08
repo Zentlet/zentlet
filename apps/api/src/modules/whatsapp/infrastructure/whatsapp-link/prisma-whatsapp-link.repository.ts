@@ -22,7 +22,7 @@ export class PrismaWhatsappLinkRepository extends WhatsappLinkRepository {
     return row ? toWhatsappLink(row) : null;
   }
 
-  async link(userId: string, phone: string): Promise<void> {
+  async linkReplacingPrevious(userId: string, phone: string): Promise<void> {
     await this.prisma.$transaction([
       this.prisma.whatsappLink.deleteMany({ where: { phone, userId: { not: userId } } }),
       this.prisma.whatsappLink.upsert({

@@ -1,139 +1,182 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { Logger } from '../../../../shared/infrastructure/logger/logger';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service';
+import type { ListCategoriesUseCase } from '../../../category/index';
 import type { Category } from '../../../category/domain/category';
-import type { CreateTransactionInput } from '../../../transaction/application/use-cases/create-transaction/create-transaction.input';
-import type { CreateTransactionOutput } from '../../../transaction/application/use-cases/create-transaction/create-transaction.output';
-import { TransactionNotFoundError } from '../../../transaction/domain/transaction/transaction.errors';
-import { TransactionWhatsappLedger } from './transaction-whatsapp-ledger';
+import type { DeleteTransactionUseCase } from '../../../transaction/application/use-cases/delete-transaction/delete-transaction.use-case';
+import type { SummarizeTransactionsByCategoryUseCase } from '../../../transaction/application/use-cases/summarize-transactions-by-category/summarize-transactions-by-category.use-case';
+import { CategoryNotOwnedError, TransactionNotFoundError } from '../../../transaction/domain/transaction/transaction.errors';
+import type { CreateTransactionUseCase } from '../../../transaction/index';
+import { GetUserPreferenceUseCase } from '../../../user-preference/application/use-cases/get-user-preference/get-user-preference.use-case';
+import { InMemoryUserPreferenceRepository } from '../../../user-preference/infrastructure/in-memory-user-preference.repository';
+import { InMemoryUserRepository } from '../../../user/infrastructure/in-memory-user.repository';
+import { TransactionWhatsappLedger, WhatsappUserNotFoundError } from './transaction-whatsapp-ledger';
 
-const CATEGORY: Category = {
-  id: 'cat-1',
-  userId: 'user-1',
-  name: 'Groceries',
-  icon: 'cart',
-  color: '#000',
-  description: null,
-  aiSuggestions: null,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-};
+const USER_ID = 'user-1';
 
-function buildFakeDeps() {
-  // Simulates the real CreateTransactionUseCase's idempotent-by-id behavior:
-  // the same id is only ever stored once, regardless of how many times
-  // record() is called with it.
-  const store = new Map<string, CreateTransactionOutput['transaction']>();
-  const execute = vi.fn(async (input: CreateTransactionInput): Promise<CreateTransactionOutput> => {
-    const existing = input.id ? store.get(input.id) : undefined;
-    if (existing) return { transaction: existing, created: false };
-
-    const transaction: CreateTransactionOutput['transaction'] = {
-      id: input.id ?? 'generated-id',
-      userId: input.userId,
-      type: input.type,
-      amount: input.amount,
-      categoryId: input.categoryId,
-      description: input.description ?? null,
-      reference: null,
-      transactionDate: input.transactionDate,
-      recurringTransactionId: null,
-      listId: 'list-1',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    store.set(transaction.id, transaction);
-    return { transaction, created: true };
-  });
-
-  const listCategories = { execute: vi.fn(async () => [CATEGORY]) } as unknown as {
-    execute: (input: { userId: string }) => Promise<Category[]>;
+function category(id: string, name: string): Category {
+  return {
+    id,
+    userId: USER_ID,
+    name,
+    icon: 'tag',
+    color: '#000',
+    description: null,
+    aiSuggestions: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
   };
-  const createTransaction = { execute } as unknown as { execute: typeof execute };
-  const logError = vi.fn();
-  const logger: Logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: logError };
-
-  const ownedTransactionIds = new Set(['tx-1', 'tx-2']);
-  const deleteTransaction = {
-    execute: vi.fn(async (input: { id: string; userId: string }) => {
-      if (input.userId !== 'user-1' || !ownedTransactionIds.delete(input.id)) {
-        throw new TransactionNotFoundError(input.id);
-      }
-    }),
-  };
-
-  return { store, execute, listCategories, createTransaction, deleteTransaction, logger, logError };
 }
 
-describe('TransactionWhatsappLedger', () => {
-  it('lists categories scoped to the given user via ListCategoriesUseCase', async () => {
-    const { listCategories, createTransaction, deleteTransaction, logger } = buildFakeDeps();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const ledger = new TransactionWhatsappLedger(listCategories as any, createTransaction as any, logger, deleteTransaction as any);
+async function buildLedger() {
+  const users = new InMemoryUserRepository();
+  await users.create({
+    id: USER_ID,
+    email: 'ana@example.com',
+    name: 'Ana María Pérez',
+    emailVerified: true,
+    image: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+  const preferences = new InMemoryUserPreferenceRepository();
+  const listCategories = {
+    execute: vi.fn(async () => [category('newest', 'Ocio'), category('food', 'Comida'), category('transport', 'Transporte')]),
+  };
+  const createTransaction = { execute: vi.fn(async () => ({ created: true })) };
+  const deleteTransaction = { execute: vi.fn(async (_input: { id: string; userId: string }) => undefined) };
+  const summarizeTransactionsByCategory = {
+    execute: vi.fn(async () => ({
+      count: 2,
+      expenseTotal: 30,
+      incomeTotal: 0,
+      byCategory: { food: { expense: 30, income: 0 } },
+      presentIds: [],
+    })),
+  };
+  const groupBy = vi.fn(async () => [
+    { categoryId: 'transport', _count: { _all: 5 } },
+    { categoryId: 'food', _count: { _all: 2 } },
+  ]);
+  const prisma = { transaction: { groupBy } } as unknown as PrismaService;
 
-    const categories = await ledger.categories('user-1');
+  const ledger = new TransactionWhatsappLedger(
+    users,
+    new GetUserPreferenceUseCase(preferences),
+    listCategories as unknown as ListCategoriesUseCase,
+    createTransaction as unknown as CreateTransactionUseCase,
+    deleteTransaction as unknown as DeleteTransactionUseCase,
+    summarizeTransactionsByCategory as unknown as SummarizeTransactionsByCategoryUseCase,
+    prisma,
+  );
+  return { ledger, preferences, createTransaction, deleteTransaction, summarizeTransactionsByCategory, groupBy };
+}
 
-    expect(categories).toEqual([{ id: 'cat-1', name: 'Groceries' }]);
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('TransactionWhatsappLedger.profile', () => {
+  it('uses the first name, Spanish, soles and the Lima date when the user has no preferences', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-16T03:00:00.000Z'));
+    const { ledger } = await buildLedger();
+
+    expect(await ledger.profile(USER_ID)).toEqual({ name: 'Ana', language: 'es', currencySymbol: 'S/', today: '2026-10-15' });
   });
 
-  it('recording the same movementId twice never creates a second transaction', async () => {
-    const { store, execute, listCategories, createTransaction, deleteTransaction, logger } = buildFakeDeps();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const ledger = new TransactionWhatsappLedger(listCategories as any, createTransaction as any, logger, deleteTransaction as any);
-    const movement = { type: 'expense' as const, amount: 1500, categoryId: 'cat-1', description: 'Coffee' };
+  it('reads the language, currency symbol and local date from the user preferences', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-16T03:00:00.000Z'));
+    const { ledger, preferences } = await buildLedger();
+    await preferences.upsert(USER_ID, { language: 'en', currency: 'EUR', timezone: 'Europe/Madrid' });
 
-    const first = await ledger.record('user-1', 'movement-1', movement);
-    const second = await ledger.record('user-1', 'movement-1', movement);
-
-    expect(first).toBe(true);
-    expect(second).toBe(true);
-    expect(store.size).toBe(1);
-    expect(execute).toHaveBeenCalledTimes(2);
-    expect(execute.mock.calls[0][0].id).toBe('movement-1');
-    expect(execute.mock.calls[1][0].id).toBe('movement-1');
+    expect(await ledger.profile(USER_ID)).toEqual({ name: 'Ana', language: 'en', currencySymbol: '€', today: '2026-10-16' });
   });
 
-  it('returns false and logs instead of throwing when the transaction use-case rejects the call', async () => {
-    const { listCategories, deleteTransaction, logger, logError } = buildFakeDeps();
-    const createTransaction = { execute: vi.fn().mockRejectedValue(new Error('category not owned')) };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const ledger = new TransactionWhatsappLedger(listCategories as any, createTransaction as any, logger, deleteTransaction as any);
+  it('fails when the linked user no longer exists', async () => {
+    const { ledger } = await buildLedger();
 
-    const result = await ledger.record('user-1', 'movement-1', {
+    await expect(ledger.profile('ghost')).rejects.toBeInstanceOf(WhatsappUserNotFoundError);
+  });
+});
+
+describe('TransactionWhatsappLedger.categoriesMostUsedFirst', () => {
+  it('orders the categories by how often they were used in the last 90 days', async () => {
+    const { ledger, groupBy } = await buildLedger();
+
+    expect((await ledger.categoriesMostUsedFirst(USER_ID)).map(({ id }) => id)).toEqual(['transport', 'food', 'newest']);
+    expect(groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({ by: ['categoryId'], where: { userId: USER_ID, transactionDate: { gte: expect.any(Date) } } }),
+    );
+  });
+});
+
+describe('TransactionWhatsappLedger.recordReturningFalseWhenRejected', () => {
+  const movement = { type: 'expense' as const, amount: 15, categoryId: 'food', description: 'Café', date: '2026-10-14' };
+
+  it('creates the transaction with the movement id and the movement date', async () => {
+    const { ledger, createTransaction } = await buildLedger();
+
+    expect(await ledger.recordReturningFalseWhenRejected(USER_ID, 'movement-1', movement)).toBe(true);
+    expect(createTransaction.execute).toHaveBeenCalledWith({
+      id: 'movement-1',
+      userId: USER_ID,
       type: 'expense',
-      amount: 1500,
-      categoryId: 'cat-1',
-      description: 'Coffee',
+      amount: 15,
+      categoryId: 'food',
+      description: 'Café',
+      transactionDate: new Date('2026-10-14T00:00:00.000Z'),
+    });
+  });
+
+  it('returns false when the transaction is rejected, and rethrows any other failure', async () => {
+    const { ledger, createTransaction } = await buildLedger();
+
+    createTransaction.execute.mockRejectedValueOnce(new CategoryNotOwnedError('food'));
+    expect(await ledger.recordReturningFalseWhenRejected(USER_ID, 'movement-1', movement)).toBe(false);
+
+    createTransaction.execute.mockRejectedValueOnce(new Error('database unavailable'));
+    await expect(ledger.recordReturningFalseWhenRejected(USER_ID, 'movement-1', movement)).rejects.toThrow('database unavailable');
+  });
+});
+
+describe('TransactionWhatsappLedger.removeReturningCount', () => {
+  it('counts the movements deleted and skips those that no longer exist', async () => {
+    const { ledger, deleteTransaction } = await buildLedger();
+    deleteTransaction.execute.mockImplementation(async ({ id }) => {
+      if (id === 'missing') {
+        throw new TransactionNotFoundError(id);
+      }
     });
 
-    expect(result).toBe(false);
-    expect(logError).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 'user-1', movementId: 'movement-1' }),
-      'whatsapp.record_failed',
-    );
+    expect(await ledger.removeReturningCount(USER_ID, ['tx-1', 'missing', 'tx-2'])).toBe(2);
+    expect(deleteTransaction.execute).toHaveBeenCalledWith({ id: 'tx-1', userId: USER_ID });
   });
 
-  it('removes only the movements the user owns and counts how many were deleted', async () => {
-    const { listCategories, createTransaction, deleteTransaction, logger, logError } = buildFakeDeps();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const ledger = new TransactionWhatsappLedger(listCategories as any, createTransaction as any, logger, deleteTransaction as any);
+  it('rethrows a deletion failure that is not a missing movement', async () => {
+    const { ledger, deleteTransaction } = await buildLedger();
+    deleteTransaction.execute.mockRejectedValueOnce(new Error('database unavailable'));
 
-    expect(await ledger.remove('user-1', ['tx-1', 'missing', 'tx-2'])).toBe(2);
-    expect(await ledger.remove('user-1', ['tx-1'])).toBe(0);
-    expect(await ledger.remove('user-2', ['tx-2'])).toBe(0);
-    expect(deleteTransaction.execute).toHaveBeenCalledWith({ id: 'tx-1', userId: 'user-1' });
-    expect(logError).not.toHaveBeenCalled();
+    await expect(ledger.removeReturningCount(USER_ID, ['tx-1'])).rejects.toThrow('database unavailable');
   });
+});
 
-  it('counts a movement that fails to delete for another reason as not removed and logs it instead of throwing', async () => {
-    const { listCategories, createTransaction, logger, logError } = buildFakeDeps();
-    const deleteTransaction = { execute: vi.fn().mockRejectedValue(new Error('database unavailable')) };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const ledger = new TransactionWhatsappLedger(listCategories as any, createTransaction as any, logger, deleteTransaction as any);
+describe('TransactionWhatsappLedger.summarize', () => {
+  it('summarizes the inclusive period by sending the day after as the exclusive end', async () => {
+    const { ledger, summarizeTransactionsByCategory } = await buildLedger();
 
-    expect(await ledger.remove('user-1', ['tx-1'])).toBe(0);
-    expect(logError).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 'user-1', movementId: 'tx-1' }),
-      'whatsapp.remove_failed',
-    );
+    expect(await ledger.summarize(USER_ID, { from: '2026-10-01', to: '2026-10-15' })).toEqual({
+      count: 2,
+      expenseTotal: 30,
+      incomeTotal: 0,
+      byCategory: { food: { expense: 30, income: 0 } },
+    });
+    expect(summarizeTransactionsByCategory.execute).toHaveBeenCalledWith({
+      userId: USER_ID,
+      from: new Date('2026-10-01T00:00:00.000Z'),
+      before: new Date('2026-10-16T00:00:00.000Z'),
+      transactionIdsToCheck: [],
+    });
   });
 });
