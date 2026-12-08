@@ -1,5 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { AiQuota } from './ai-quota';
 import { AiService } from './ai.service';
 import { ObjectGenerator } from './object-generator';
 import { GoogleObjectGenerator } from './google-object-generator';
@@ -20,7 +21,8 @@ const PROVIDERS: Record<string, (config: ConfigService) => ObjectGenerator | nul
       useFactory: (config: ConfigService) => PROVIDERS[config.get('AI_PROVIDER', 'google')]?.(config) ?? null,
     },
     AiService,
+    AiQuota,
   ],
-  exports: [AiService],
+  exports: [AiService, AiQuota],
 })
 export class AiModule {}

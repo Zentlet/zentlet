@@ -171,8 +171,8 @@ describe('WhatsappWebhookController', () => {
       await testApp.backgroundRunner.runPending();
 
       expect(testApp.handledMessages.mock.calls).toEqual([
-        [{ id: 'wamid.1', phone: SENDER_PHONE, text: 'lunch 25' }],
-        [{ id: 'wamid.2', phone: SENDER_PHONE, text: 'taxi 10' }],
+        [{ id: 'wamid.1', phone: SENDER_PHONE, kind: 'text', text: 'lunch 25' }],
+        [{ id: 'wamid.2', phone: SENDER_PHONE, kind: 'text', text: 'taxi 10' }],
       ]);
     });
 
@@ -188,7 +188,7 @@ describe('WhatsappWebhookController', () => {
       expect(signedOverCompactBytes.body).toEqual({ message: 'Unauthorized' });
       await testApp.backgroundRunner.runPending();
       expect(testApp.handledMessages).toHaveBeenCalledTimes(1);
-      expect(testApp.handledMessages).toHaveBeenCalledWith({ id: 'wamid.1', phone: SENDER_PHONE, text: 'café 25' });
+      expect(testApp.handledMessages).toHaveBeenCalledWith({ id: 'wamid.1', phone: SENDER_PHONE, kind: 'text', text: 'café 25' });
     });
 
     it('answers 401 Unauthorized and never reaches the use case without a valid signature', async () => {
@@ -240,16 +240,37 @@ describe('WhatsappWebhookController', () => {
       expect(testApp.backgroundRunner.pendingCount).toBe(0);
     });
 
-    it('counts a non-text message as received but only text messages reach the use case', async () => {
+    it('hands every message type to the use case in arrival order, the way apps/web reads them', async () => {
       testApp = await buildWebhookTestApp(CONFIGURED_WHATSAPP);
-      const audioMessage = { id: 'wamid.audio', from: SENDER_PHONE, type: 'audio', audio: { id: 'media-1' } };
-      const rawBody = JSON.stringify(webhookPayload([audioMessage, textMessage('wamid.2', 'lunch 25')]));
+      const inbound: InboundMessage[] = [
+        textMessage('wamid.text', 'lunch 25'),
+        { id: 'wamid.button', from: SENDER_PHONE, type: 'interactive', interactive: { type: 'button_reply', button_reply: { id: 'undo:tx-1', title: 'Undo' } } },
+        { id: 'wamid.list', from: SENDER_PHONE, type: 'interactive', interactive: { type: 'list_reply', list_reply: { id: 'cat:food', title: 'Food' } } },
+        { id: 'wamid.template', from: SENDER_PHONE, type: 'button', button: { payload: 'cancel', text: 'Cancel' } },
+        { id: 'wamid.audio', from: SENDER_PHONE, type: 'audio', audio: { id: 'media-audio', mime_type: 'audio/ogg; codecs=opus' } },
+        { id: 'wamid.image', from: SENDER_PHONE, type: 'image', image: { id: 'media-image', caption: 'lunch receipt' } },
+        { id: 'wamid.image-no-caption', from: SENDER_PHONE, type: 'image', image: { id: 'media-image-2' } },
+        { id: 'wamid.sticker', from: SENDER_PHONE, type: 'sticker', sticker: { id: 'media-sticker' } },
+        { id: 'wamid.empty-interactive', from: SENDER_PHONE, type: 'interactive', interactive: { type: 'nfm_reply' } },
+      ];
+      const rawBody = JSON.stringify(webhookPayload(inbound));
 
       const response = await postWebhook(testApp, rawBody, sign(rawBody)).expect(200);
+      expect(testApp.handledMessages).not.toHaveBeenCalled();
       await testApp.backgroundRunner.runPending();
 
-      expect(response.body).toEqual({ received: 2 });
-      expect(testApp.handledMessages.mock.calls).toEqual([[{ id: 'wamid.2', phone: SENDER_PHONE, text: 'lunch 25' }]]);
+      expect(response.body).toEqual({ received: 9 });
+      expect(testApp.handledMessages.mock.calls).toEqual([
+        [{ id: 'wamid.text', phone: SENDER_PHONE, kind: 'text', text: 'lunch 25' }],
+        [{ id: 'wamid.button', phone: SENDER_PHONE, kind: 'choice', choiceId: 'undo:tx-1' }],
+        [{ id: 'wamid.list', phone: SENDER_PHONE, kind: 'choice', choiceId: 'cat:food' }],
+        [{ id: 'wamid.template', phone: SENDER_PHONE, kind: 'choice', choiceId: 'cancel' }],
+        [{ id: 'wamid.audio', phone: SENDER_PHONE, kind: 'audio', mediaId: 'media-audio' }],
+        [{ id: 'wamid.image', phone: SENDER_PHONE, kind: 'image', mediaId: 'media-image', caption: 'lunch receipt' }],
+        [{ id: 'wamid.image-no-caption', phone: SENDER_PHONE, kind: 'image', mediaId: 'media-image-2', caption: null }],
+        [{ id: 'wamid.sticker', phone: SENDER_PHONE, kind: 'unsupported' }],
+        [{ id: 'wamid.empty-interactive', phone: SENDER_PHONE, kind: 'unsupported' }],
+      ]);
     });
 
     it('keeps handling the remaining messages when one of them fails', async () => {

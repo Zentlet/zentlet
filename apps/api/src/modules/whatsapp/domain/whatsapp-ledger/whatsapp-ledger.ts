@@ -17,4 +17,5 @@ export abstract class WhatsappLedger {
   // Returns false when the movement could not be recorded (e.g. rejected by
   // the ledger), leaving the draft pending instead of silently dropping it.
   abstract record(userId: string, movementId: string, movement: RecordableMovement): Promise<boolean>;
+  abstract remove(userId: string, movementIds: string[]): Promise<number>;
 }

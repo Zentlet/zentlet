@@ -16,14 +16,24 @@ import { WhatsappMessenger } from '../../../domain/whatsapp-messenger';
 import { WhatsappMessageRepository } from '../../../domain/whatsapp-message/whatsapp-message.repository';
 import { buildInterpretationPrompt } from '../../interpretation/whatsapp-interpretation.prompt';
 import { whatsappInterpretationSchema, type WhatsappInterpretation } from '../../interpretation/whatsapp-interpretation.schema';
+import { WhatsappMediaInterpreter } from '../../interpretation/whatsapp-media-interpreter';
+import { parseChoice } from '../../rules/choice.rules';
 import { isUnlinkCommand, parseLinkCommand } from '../../rules/commands.rules';
 import { matchCategoryByName, resolveCategoryId } from '../../rules/category-resolution.rules';
-import { mergeMovement, missingField, parseAmount, toRecordableMovement } from '../../rules/movement-draft.rules';
+import { mergeMovement, missingField, parseAmount, sanitizeMovement, toRecordableMovement } from '../../rules/movement-draft.rules';
 import { ConsumeLinkCodeUseCase } from '../consume-link-code/consume-link-code.use-case';
-import type { HandleIncomingMessageInput } from './handle-incoming-message.input';
+import type {
+  HandleIncomingMessageInput,
+  IncomingAudioMessage,
+  IncomingChoiceMessage,
+  IncomingImageMessage,
+  IncomingMessageEnvelope,
+  IncomingTextMessage,
+} from './handle-incoming-message.input';
 
 const AI_OPERATION = 'whatsapp.interpret_message';
 const AI_TIMEOUT_MS = 20_000;
+const NO_TEXT_TO_MATCH_CATEGORIES = '';
 
 const REPLIES = {
   notLinked: 'This number is not linked to any account yet. Open the app and generate a linking code.',
@@ -36,6 +46,15 @@ const REPLIES = {
   recorded: (movement: RecordableMovement) => `Got it, ${movement.type} of ${movement.amount} recorded.`,
   recordFailed: "I couldn't record that, please try again.",
   notUnderstood: 'I didn\'t understand that. Please include an amount, like "lunch 25".',
+  unsupported: 'For now I understand text, voice notes and receipt photos.',
+  audioFailed: "I couldn't listen to the audio. Could you type it?",
+  imageFailed: "I couldn't read the image. Could you type the amount and what it was?",
+  notReceipt: "I couldn't find a payment in that image. Could you type the amount and what it was?",
+  busy: "I'm getting a lot of messages. Try again in a minute.",
+  nothingPending: 'Nothing pending. Send me an expense, for example: *lunch 25*',
+  cancelled: "Ok, I didn't log it.",
+  nothingToUndo: "There's nothing recent to undo.",
+  undone: (count: number) => (count === 1 ? '↩️ Done, deleted the entry.' : `↩️ Done, deleted ${count} entries.`),
 } as const;
 
 export type HandleIncomingMessageOutcome =
@@ -48,7 +67,23 @@ export type HandleIncomingMessageOutcome =
   | 'pending'
   | 'chat'
   | 'not_understood'
-  | 'record_failed';
+  | 'record_failed'
+  | 'audio_failed'
+  | 'image_failed'
+  | 'not_receipt'
+  | 'busy'
+  | 'cancelled'
+  | 'nothing_pending'
+  | 'undone'
+  | 'nothing_to_undo'
+  | 'unsupported';
+
+type ConversationState = {
+  conversation: Conversation;
+  hasPendingDraft: boolean;
+  pending: PendingMovement;
+  categories: WhatsappCategory[];
+};
 
 @Injectable()
 export class HandleIncomingMessageUseCase {
@@ -59,6 +94,7 @@ export class HandleIncomingMessageUseCase {
     private readonly messenger: WhatsappMessenger,
     private readonly ai: AiService,
     private readonly consumeLinkCode: ConsumeLinkCodeUseCase,
+    private readonly mediaInterpreter: WhatsappMediaInterpreter,
   ) {}
 
   async execute(input: HandleIncomingMessageInput): Promise<HandleIncomingMessageOutcome> {
@@ -67,7 +103,7 @@ export class HandleIncomingMessageUseCase {
       return 'duplicate';
     }
 
-    const linkCode = parseLinkCommand(input.text);
+    const linkCode = input.kind === 'text' ? parseLinkCommand(input.text) : null;
     if (linkCode) {
       return this.handleLinkCommand(input.phone, linkCode);
     }
@@ -78,13 +114,37 @@ export class HandleIncomingMessageUseCase {
       return 'not_linked';
     }
 
-    if (isUnlinkCommand(input.text)) {
+    if (input.kind === 'text' && isUnlinkCommand(input.text)) {
       await this.links.unlink(link.userId);
       await this.messenger.send(input.phone, REPLIES.unlinked);
       return 'unlinked';
     }
 
-    return this.converse(link, input);
+    return this.respond(link, input);
+  }
+
+  private respond(link: WhatsappLink, input: HandleIncomingMessageInput): Promise<HandleIncomingMessageOutcome> {
+    switch (input.kind) {
+      case 'text':
+        return this.converse(link, input);
+      case 'audio':
+        return this.listenToVoiceNote(link, input);
+      case 'image':
+        return this.readReceipt(link, input);
+      case 'choice':
+        return this.choose(link, input);
+      case 'unsupported':
+        return this.reply(input.phone, REPLIES.unsupported, 'unsupported');
+    }
+  }
+
+  private async reply(
+    phone: string,
+    text: string,
+    outcome: HandleIncomingMessageOutcome,
+  ): Promise<HandleIncomingMessageOutcome> {
+    await this.messenger.send(phone, text);
+    return outcome;
   }
 
   private async handleLinkCommand(phone: string, code: string): Promise<HandleIncomingMessageOutcome> {
@@ -98,40 +158,174 @@ export class HandleIncomingMessageUseCase {
     return 'linked';
   }
 
-  private async converse(link: WhatsappLink, input: HandleIncomingMessageInput): Promise<HandleIncomingMessageOutcome> {
+  private async loadConversationState(link: WhatsappLink): Promise<ConversationState> {
     const conversation = link.conversation ?? emptyConversation();
-    const hasPendingDraft = conversation.pending !== null;
-    const pending = conversation.pending ?? emptyPendingMovement();
     const categories = await this.ledger.categories(link.userId);
+    return {
+      conversation,
+      hasPendingDraft: conversation.pending !== null,
+      pending: conversation.pending ?? emptyPendingMovement(),
+      categories,
+    };
+  }
 
-    const interpreted = await this.interpret(input.text, pending, hasPendingDraft, categories);
+  private async converse(link: WhatsappLink, input: IncomingTextMessage): Promise<HandleIncomingMessageOutcome> {
+    const state = await this.loadConversationState(link);
+
+    const interpreted = await this.interpret(input.text, state.pending, state.hasPendingDraft, state.categories);
     if (interpreted === 'not_understood') {
-      await this.messenger.send(input.phone, REPLIES.notUnderstood);
-      return 'not_understood';
+      return this.reply(input.phone, REPLIES.notUnderstood, 'not_understood');
     }
 
+    return this.actOnInterpretation(link, input, state, interpreted, input.text);
+  }
+
+  private async listenToVoiceNote(link: WhatsappLink, input: IncomingAudioMessage): Promise<HandleIncomingMessageOutcome> {
+    const voiceNote = await this.messenger.downloadMedia(input.mediaId);
+    if (!voiceNote) {
+      return this.reply(input.phone, REPLIES.audioFailed, 'audio_failed');
+    }
+
+    const state = await this.loadConversationState(link);
+    const result = await this.mediaInterpreter.interpretVoiceNote({
+      userId: link.userId,
+      voiceNote,
+      pending: state.pending,
+      categories: state.categories,
+    });
+    if (result.status === 'limited') {
+      return this.reply(input.phone, REPLIES.busy, 'busy');
+    }
+    if (result.status === 'failed') {
+      return this.reply(input.phone, REPLIES.audioFailed, 'audio_failed');
+    }
+
+    return this.actOnInterpretation(link, input, state, result.interpretation, NO_TEXT_TO_MATCH_CATEGORIES);
+  }
+
+  private async readReceipt(link: WhatsappLink, input: IncomingImageMessage): Promise<HandleIncomingMessageOutcome> {
+    const image = await this.messenger.downloadMedia(input.mediaId);
+    if (!image) {
+      return this.reply(input.phone, REPLIES.imageFailed, 'image_failed');
+    }
+
+    const state = await this.loadConversationState(link);
+    const reading = await this.mediaInterpreter.readReceipt({ userId: link.userId, image, categories: state.categories });
+    switch (reading.status) {
+      case 'limited':
+        return this.reply(input.phone, REPLIES.busy, 'busy');
+      case 'failed':
+        return this.reply(input.phone, REPLIES.imageFailed, 'image_failed');
+      case 'not_receipt':
+        return this.reply(input.phone, REPLIES.notReceipt, 'not_receipt');
+      case 'read':
+        break;
+    }
+
+    const movement = sanitizeMovement(reading.movement, state.categories);
+    if (movement.amount === null) {
+      return this.reply(input.phone, REPLIES.notReceipt, 'not_receipt');
+    }
+
+    return this.advance(link, input, state.conversation, movement, state.categories);
+  }
+
+  private async choose(link: WhatsappLink, input: IncomingChoiceMessage): Promise<HandleIncomingMessageOutcome> {
+    const choice = parseChoice(input.choiceId);
+    if (!choice) {
+      return this.reply(input.phone, REPLIES.notUnderstood, 'not_understood');
+    }
+
+    const conversation = link.conversation ?? emptyConversation();
+    switch (choice.kind) {
+      case 'undo':
+        return this.undo(link, input.phone, conversation, choice.movementIds);
+      case 'cancel':
+        return this.cancel(link, input.phone, conversation);
+      case 'category':
+        return this.chooseCategory(link, input, choice.categoryId);
+    }
+  }
+
+  private async chooseCategory(
+    link: WhatsappLink,
+    input: IncomingChoiceMessage,
+    chosenCategoryId: string,
+  ): Promise<HandleIncomingMessageOutcome> {
+    const state = await this.loadConversationState(link);
+    if (!state.hasPendingDraft) {
+      return this.reply(input.phone, REPLIES.nothingPending, 'nothing_pending');
+    }
+
+    const answer = sanitizeMovement({ ...emptyPendingMovement(), categoryId: chosenCategoryId }, state.categories);
+    const merged = mergeMovement(state.pending, answer);
+    return this.advance(link, input, state.conversation, merged, state.categories);
+  }
+
+  private async cancel(link: WhatsappLink, phone: string, conversation: Conversation): Promise<HandleIncomingMessageOutcome> {
+    if (conversation.pending === null) {
+      return this.reply(phone, REPLIES.nothingPending, 'nothing_pending');
+    }
+
+    await this.links.saveConversation(link.userId, { ...conversation, pending: null }, this.conversationExpiry());
+    return this.reply(phone, REPLIES.cancelled, 'cancelled');
+  }
+
+  private async undo(
+    link: WhatsappLink,
+    phone: string,
+    conversation: Conversation,
+    movementIds: string[],
+  ): Promise<HandleIncomingMessageOutcome> {
+    const removedCount = await this.ledger.remove(link.userId, movementIds);
+    if (removedCount === 0) {
+      return this.reply(phone, REPLIES.nothingToUndo, 'nothing_to_undo');
+    }
+
+    const lastRecordedWasUndone = conversation.lastRecordedId !== null && movementIds.includes(conversation.lastRecordedId);
+    if (lastRecordedWasUndone) {
+      await this.links.saveConversation(link.userId, { ...conversation, lastRecordedId: null }, this.conversationExpiry());
+    }
+    return this.reply(phone, REPLIES.undone(removedCount), 'undone');
+  }
+
+  private async actOnInterpretation(
+    link: WhatsappLink,
+    input: IncomingMessageEnvelope,
+    state: ConversationState,
+    interpreted: WhatsappInterpretation,
+    textToMatchCategories: string,
+  ): Promise<HandleIncomingMessageOutcome> {
     if (interpreted.intent === 'chat') {
-      await this.messenger.send(input.phone, interpreted.reply ?? REPLIES.notUnderstood);
-      return 'chat';
+      return this.reply(input.phone, interpreted.reply ?? REPLIES.notUnderstood, 'chat');
     }
 
-    const categoryId = resolveCategoryId(input.text, interpreted.categoryId, categories);
-    const merged = mergeMovement(pending, {
+    const categoryId = resolveCategoryId(textToMatchCategories, interpreted.categoryId, state.categories);
+    const merged = mergeMovement(state.pending, {
       type: interpreted.type,
       amount: interpreted.amount,
       categoryId,
       description: interpreted.description,
     });
 
-    const recordable = toRecordableMovement(merged, categories);
-    if (!recordable) {
-      await this.saveConversation(link.userId, conversation, merged);
-      const missing = missingField(merged);
-      await this.messenger.send(input.phone, missing === 'amount' ? REPLIES.askAmount : this.askCategoryReply(categories));
-      return 'pending';
+    return this.advance(link, input, state.conversation, merged, state.categories);
+  }
+
+  private async advance(
+    link: WhatsappLink,
+    input: IncomingMessageEnvelope,
+    conversation: Conversation,
+    movement: PendingMovement,
+    categories: WhatsappCategory[],
+  ): Promise<HandleIncomingMessageOutcome> {
+    const recordable = toRecordableMovement(movement, categories);
+    if (recordable) {
+      return this.record(link, input, conversation, recordable);
     }
 
-    return this.record(link, input, conversation, recordable);
+    await this.links.saveConversation(link.userId, { ...conversation, pending: movement }, this.conversationExpiry());
+    const missing = missingField(movement);
+    return this.reply(input.phone, missing === 'amount' ? REPLIES.askAmount : this.askCategoryReply(categories), 'pending');
   }
 
   private askCategoryReply(categories: WhatsappCategory[]): string {
@@ -140,7 +334,7 @@ export class HandleIncomingMessageUseCase {
 
   private async record(
     link: WhatsappLink,
-    input: HandleIncomingMessageInput,
+    input: IncomingMessageEnvelope,
     conversation: Conversation,
     recordable: RecordableMovement,
   ): Promise<HandleIncomingMessageOutcome> {
@@ -152,14 +346,13 @@ export class HandleIncomingMessageUseCase {
       lastRecordedId: recorded ? movementId : conversation.lastRecordedId,
       history: conversation.history,
     };
-    await this.links.saveConversation(link.userId, nextConversation, new Date(Date.now() + CONVERSATION_TTL_MS));
+    await this.links.saveConversation(link.userId, nextConversation, this.conversationExpiry());
     await this.messenger.send(input.phone, recorded ? REPLIES.recorded(recordable) : REPLIES.recordFailed);
     return recorded ? 'recorded' : 'record_failed';
   }
 
-  private async saveConversation(userId: string, conversation: Conversation, pending: PendingMovement): Promise<void> {
-    const next: Conversation = { ...conversation, pending };
-    await this.links.saveConversation(userId, next, new Date(Date.now() + CONVERSATION_TTL_MS));
+  private conversationExpiry(): Date {
+    return new Date(Date.now() + CONVERSATION_TTL_MS);
   }
 
   private async interpret(

@@ -17,13 +17,14 @@ import type { Request, Response } from 'express';
 
 import { BackgroundRunner } from '../../../../shared/infrastructure/background/background-runner';
 import { Logger } from '../../../../shared/infrastructure/logger/logger';
+import type { HandleIncomingMessageInput } from '../../application/use-cases/handle-incoming-message/handle-incoming-message.input';
 import { HandleIncomingMessageUseCase } from '../../application/use-cases/handle-incoming-message/handle-incoming-message.use-case';
 import { matchesVerifyToken, verifyWebhookSignature } from '../../infrastructure/signature/signature';
 import {
   ConfiguredWhatsappChannel,
   type WhatsappWebhookCredentials,
 } from '../../infrastructure/whatsapp-channel/configured-whatsapp-channel';
-import { parseReceivedWhatsappMessages, type ReceivedWhatsappMessage } from './received-whatsapp-messages';
+import { parseReceivedWhatsappMessages } from './received-whatsapp-messages';
 import { whatsappNotAvailable } from './whatsapp-http-errors';
 
 const SIGNATURE_HEADER = 'x-hub-signature-256';
@@ -93,18 +94,13 @@ export class WhatsappWebhookController {
     return credentials;
   }
 
-  private async handleInArrivalOrder(messages: ReceivedWhatsappMessage[]): Promise<void> {
+  private async handleInArrivalOrder(messages: HandleIncomingMessageInput[]): Promise<void> {
     for (const message of messages) {
-      if (message.text === null) {
-        this.logger.info({ kind: 'unsupported' }, 'whatsapp.message_ignored');
-        continue;
-      }
-
       try {
-        const outcome = await this.handleIncomingMessage.execute({ id: message.id, phone: message.phone, text: message.text });
-        this.logger.info({ kind: 'text', outcome }, 'whatsapp.message_handled');
+        const outcome = await this.handleIncomingMessage.execute(message);
+        this.logger.info({ kind: message.kind, outcome }, 'whatsapp.message_handled');
       } catch (error) {
-        this.logger.error({ err: error, kind: 'text' }, 'whatsapp.message_failed');
+        this.logger.error({ err: error, kind: message.kind }, 'whatsapp.message_failed');
       }
     }
   }

@@ -2,10 +2,17 @@ import type { WhatsappCategory } from '../../domain/whatsapp-ledger/whatsapp-led
 import type { PendingMovement } from '../../domain/whatsapp-link/whatsapp-link';
 
 export type InterpretationPromptInput = {
-  text: string;
+  text: string | null;
   pending: PendingMovement;
   categories: WhatsappCategory[];
 };
+
+function describeMessage(text: string | null): string {
+  if (text === null) {
+    return "The message is the attached voice note: listen to it and use it as the user's text.";
+  }
+  return `Message: "${text}"`;
+}
 
 export function buildInterpretationPrompt({ text, pending, categories }: InterpretationPromptInput): string {
   const categoryList = categories.map((category) => `${category.id}: ${category.name}`).join('\n') || 'none';
@@ -22,6 +29,6 @@ export function buildInterpretationPrompt({ text, pending, categories }: Interpr
     `The user already has a pending, partially filled transaction: ${pendingSummary}.`,
     'Only choose categoryId from this exact list, or null if none fits. Never invent a category id that is not listed:',
     categoryList,
-    `Message: "${text}"`,
+    describeMessage(text),
   ].join('\n');
 }

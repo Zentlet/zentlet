@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { CategoryModule } from '../category/index';
 import { TransactionModule } from '../transaction/index';
+import { WhatsappMediaInterpreter } from './application/interpretation/whatsapp-media-interpreter';
 import { ConsumeLinkCodeUseCase } from './application/use-cases/consume-link-code/consume-link-code.use-case';
 import { GenerateLinkCodeUseCase } from './application/use-cases/generate-link-code/generate-link-code.use-case';
 import { GetWhatsappConnectionUseCase } from './application/use-cases/get-whatsapp-connection/get-whatsapp-connection.use-case';
@@ -31,6 +32,7 @@ import { WhatsappWebhookController } from './presentation/http/whatsapp-webhook.
     ConsumeLinkCodeUseCase,
     UnlinkWhatsappUseCase,
     HandleIncomingMessageUseCase,
+    WhatsappMediaInterpreter,
     ConfiguredWhatsappChannel,
     { provide: WhatsappChannel, useExisting: ConfiguredWhatsappChannel },
     { provide: WhatsappLinkRepository, useClass: PrismaWhatsappLinkRepository },
