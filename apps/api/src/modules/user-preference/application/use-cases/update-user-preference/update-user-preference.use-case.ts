@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import {
   EmptyPreferenceUpdateError,
   InvalidCurrencyError,
@@ -51,7 +52,6 @@ export class UpdateUserPreferenceUseCase {
       changes.timezone = input.timezone;
     }
 
-    // `extras` has no recognized fields yet; every value collapses to `{}`, mirroring the web app's schema.
     if (input.extras !== undefined) {
       changes.extras = {};
     }

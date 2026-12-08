@@ -8,7 +8,7 @@ export const DEFAULT_LANGUAGE: Language = 'es';
 export const DEFAULT_CURRENCY: Currency = 'PEN';
 export const DEFAULT_TIMEZONE = 'America/Lima';
 
-const TIMEZONE_MAX_LENGTH = 64;
+export const TIMEZONE_MAX_LENGTH = 64;
 
 export type UserPreference = {
   language: Language;
@@ -45,11 +45,6 @@ type StoredUserPreference = {
   extras: unknown;
 };
 
-/**
- * A stored row may hold a value that is no longer supported (a retired locale, a
- * dropped currency, extras from a schema that has since changed shape). Reads fall
- * back to the defaults for that value instead of failing, matching the web app.
- */
 export function sanitizeStoredUserPreference(stored: StoredUserPreference): UserPreference {
   return {
     language: isSupportedLanguage(stored.language) ? stored.language : DEFAULT_LANGUAGE,
