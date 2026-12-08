@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
+
+import type { Category } from '../../../domain/category';
 import { InMemoryCategoryRepository } from '../../../infrastructure/in-memory-category.repository';
-import { CreateCategoryUseCase } from '../create-category/create-category.use-case';
 import { ListCategoriesUseCase } from './list-categories.use-case';
 
+function categoryOf(userId: string, id: string, createdAt: Date): Category {
+  return { id, userId, name: id, icon: '🏠', color: '#CFE3F7', description: null, aiSuggestions: null, createdAt, updatedAt: createdAt };
+}
+
 describe('ListCategoriesUseCase', () => {
-  it('returns only the categories owned by the given user', async () => {
+  it('returns only the categories owned by the given user, newest first', async () => {
     const repository = new InMemoryCategoryRepository();
-    const createCategory = new CreateCategoryUseCase(repository);
-    const listCategories = new ListCategoriesUseCase(repository);
+    const older = categoryOf('user-1', 'rent', new Date('2026-01-01T00:00:00.000Z'));
+    const newer = categoryOf('user-1', 'food', new Date('2026-02-01T00:00:00.000Z'));
+    await repository.create(older);
+    await repository.create(newer);
+    await repository.create(categoryOf('user-2', 'travel', new Date('2026-03-01T00:00:00.000Z')));
 
-    const owned = await createCategory.execute({ userId: 'user-1', name: 'Rent', icon: 'home', color: '#3b82f6' });
-    await createCategory.execute({ userId: 'user-2', name: 'Travel', icon: 'plane', color: '#f97316' });
-
-    expect(await listCategories.execute({ userId: 'user-1' })).toEqual([owned]);
+    expect(await new ListCategoriesUseCase(repository).execute({ userId: 'user-1' })).toEqual([newer, older]);
   });
 });
