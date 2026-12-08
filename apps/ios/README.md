@@ -56,13 +56,12 @@ Money is `Decimal` rounded to cents; days are `CalendarDay` (`YYYY-MM-DD`), rang
 
 The remote repositories follow the current web Route Handlers (`apps/web/src/app/api/**`) field for field. Before switching to `.remote`, the API needs:
 
-1. **Native auth.** Better Auth works on iOS, but only with the `bearer` plugin, which is not enabled today. Without it, sessions are cookie-only. Add `bearer()` to `plugins` in `apps/web/src/lib/auth.ts` (or the equivalent in `apps/api`). `RemoteAuthRepository` reads the token from the `set-auth-token` header, falls back to the body `token`, and sends `Authorization: Bearer`.
-2. **Captcha exemption for native.** Turnstile guards `/sign-up/email` and `/sign-in/email`. A native client can't solve it, so native requests need another abuse control (for example App Attest).
-3. **Legal consent.** Sign-up sends `x-legal-consent: 2026-09-26`. Keep `RemoteAuthRepository.legalVersion` in sync with `LEGAL_VERSION`, or expose the version from the API.
-4. **Error codes.** Errors are `{ message }` with human text. `APIErrorMapping` maps the known messages back to codes. A machine `code` field in error bodies would remove that coupling.
+1. **Native auth (done in `apps/api`).** The app signs in with the token flow of `@nestjs/authentication`: `POST /auth/token` (email and password, plus `secondFactor: { code }` when the account has an authenticator), `POST /auth/token/sign-up`, `POST /auth/apple/token`. Each returns a 15-minute access token and a single-use refresh token. `APIClient` keeps both in one Keychain item, sends `Authorization: Bearer`, renews 30 seconds before expiry and once more on a 401 (one refresh at a time, because a reused refresh token signs every device of that sign-in out), and `RemoteAuthRepository` reads the account from `GET /me`. Sign-out calls `POST /auth/token/revoke`; account deletion is `DELETE /me`. The API needs `JWT_SECRET` (at least 32 characters) and the `refresh_token` tables migrated.
+2. **No captcha for native.** The token routes skip Turnstile and rely on the same per-IP and per-email rate limits as the web routes.
+3. **Legal consent.** Sign-up sends `x-legal-consent: 2026-09-26`. Keep `RemoteAuthRepository.legalVersion` in sync with `LEGAL_VERSION` in `apps/api`, or expose the version from the API.
+4. **Error codes.** Most errors are `{ message }` with human text, which `APIErrorMapping` maps back to codes. The auth routes also send a machine `code` (or `errorCode` from the authentication package), mapped in `APIErrorMapping.authCodes`.
 5. **Base URL.** `AppConfiguration` uses `http://localhost:3001` in Debug and `nil` in Release (remote mode refuses to start without it).
 
-If `apps/api` replaces Better Auth with its own auth, only `RemoteAuthRepository` changes.
 
 ### Contract notes
 

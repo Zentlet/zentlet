@@ -8,15 +8,29 @@ public protocol HTTPTransport: Sendable {
 extension URLSession: HTTPTransport {}
 
 /// Thin URLSession wrapper: base URL, JSON, Bearer token and one error mapping for every endpoint.
+/// Renews the access token shortly before it expires, and once more when the API answers 401.
 public final class APIClient: Sendable {
+    static let refreshPath = "/auth/token/refresh"
+    private static let refreshMargin: TimeInterval = 30
+
     private let configuration: NetworkConfiguration
     private let transport: HTTPTransport
-    private let tokenStore: TokenStore
+    private let clock: @Sendable () -> Date
+    let credentials: SessionCredentials
 
-    public init(configuration: NetworkConfiguration, tokenStore: TokenStore, transport: HTTPTransport = URLSession.shared) {
+    public init(
+        configuration: NetworkConfiguration, tokenStore: TokenStore, transport: HTTPTransport = URLSession.shared,
+        clock: @escaping @Sendable () -> Date = { .now }
+    ) {
         self.configuration = configuration
-        self.tokenStore = tokenStore
+        self.credentials = SessionCredentials(store: tokenStore)
         self.transport = transport
+        self.clock = clock
+    }
+
+    /// Exchanges a sign-in response for stored tokens.
+    func store(_ response: TokenResponseDTO) async throws {
+        try await credentials.save(response.tokens(issuedAt: clock()))
     }
 
     public func send<Response: Decodable>(_ endpoint: Endpoint, as type: Response.Type = Response.self) async throws -> Response {
@@ -52,18 +66,39 @@ public final class APIClient: Sendable {
         try await perform(endpoint)
     }
 
-    /// Body and headers, for endpoints that return the session token in a header (`set-auth-token`).
-    func sendWithHeaders<Response: Decodable>(_ endpoint: Endpoint, as type: Response.Type) async throws -> (Response, HTTPURLResponse) {
-        let (data, response) = try await perform(endpoint)
+    private func perform(_ endpoint: Endpoint) async throws -> (Data, HTTPURLResponse) {
+        guard endpoint.requiresAuthentication, var tokens = try await credentials.current() else {
+            return try await execute(endpoint, accessToken: nil)
+        }
+        if tokens.accessTokenExpiresAt.timeIntervalSince(clock()) < Self.refreshMargin {
+            guard let renewed = try await credentials.renewed(replacing: tokens.accessToken, using: { [self] refreshToken in try await self.refresh(refreshToken) }) else {
+                throw AppError.unauthorized
+            }
+            tokens = renewed
+        }
         do {
-            return (try JSONCoding.decoder.decode(Response.self, from: data), response)
+            return try await execute(endpoint, accessToken: tokens.accessToken)
+        } catch AppError.unauthorized {
+            guard let renewed = try await credentials.renewed(replacing: tokens.accessToken, using: { [self] refreshToken in try await self.refresh(refreshToken) }) else {
+                throw AppError.unauthorized
+            }
+            return try await execute(endpoint, accessToken: renewed.accessToken)
+        }
+    }
+
+    private func refresh(_ refreshToken: String) async throws -> SessionTokens {
+        var endpoint = try Endpoint.send(.post, Self.refreshPath, body: ["refreshToken": refreshToken])
+        endpoint.requiresAuthentication = false
+        let (data, _) = try await execute(endpoint, accessToken: nil)
+        do {
+            return try JSONCoding.decoder.decode(TokenPairDTO.self, from: data).tokens(issuedAt: clock())
         } catch {
             throw AppError.decoding(String(describing: error))
         }
     }
 
-    private func perform(_ endpoint: Endpoint) async throws -> (Data, HTTPURLResponse) {
-        let request = try makeRequest(for: endpoint)
+    private func execute(_ endpoint: Endpoint, accessToken: String?) async throws -> (Data, HTTPURLResponse) {
+        let request = try makeRequest(for: endpoint, accessToken: accessToken)
         let (data, response): (Data, URLResponse)
         do {
             (data, response) = try await transport.data(for: request)
@@ -75,13 +110,13 @@ public final class APIClient: Sendable {
 
         guard let http = response as? HTTPURLResponse else { throw AppError.network("Invalid response") }
         guard (200..<300).contains(http.statusCode) else {
-            let message = (try? JSONCoding.decoder.decode(APIErrorBody.self, from: data))?.message
-            throw APIErrorMapping.error(status: http.statusCode, message: message)
+            let body = try? JSONCoding.decoder.decode(APIErrorBody.self, from: data)
+            throw APIErrorMapping.error(status: http.statusCode, message: body?.message, code: body?.code ?? body?.errorCode)
         }
         return (data, http)
     }
 
-    private func makeRequest(for endpoint: Endpoint) throws -> URLRequest {
+    private func makeRequest(for endpoint: Endpoint, accessToken: String?) throws -> URLRequest {
         var components = URLComponents(url: configuration.baseURL.appending(path: endpoint.path), resolvingAgainstBaseURL: false)
         if !endpoint.query.isEmpty { components?.queryItems = endpoint.query }
         guard let url = components?.url else { throw AppError.network("Invalid URL: \(endpoint.path)") }
@@ -94,8 +129,8 @@ public final class APIClient: Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         for (name, value) in endpoint.headers { request.setValue(value, forHTTPHeaderField: name) }
-        if endpoint.requiresAuthentication, let token = try tokenStore.readToken() {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let accessToken {
+            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         }
         return request
     }
@@ -104,6 +139,7 @@ public final class APIClient: Sendable {
 struct APIErrorBody: Decodable {
     let message: String?
     let code: String?
+    let errorCode: String?
 }
 
 /// The web API answers `{ message }` with a human text, not a code. This table turns the documented
@@ -141,8 +177,20 @@ enum APIErrorMapping {
         "Checkout in progress": ErrorCode.checkoutInProgress,
     ]
 
-    static func error(status: Int, message: String?) -> AppError {
+    /// `code` (our controllers) or `errorCode` (the authentication package) of the auth routes.
+    private static let authCodes: [String: String] = [
+        "INVALID_CREDENTIALS": ErrorCode.invalidCredentials,
+        "EMAIL_NOT_VERIFIED": ErrorCode.emailNotVerified,
+        "LEGAL_CONSENT_REQUIRED": ErrorCode.legalConsentRequired,
+        "INVALID_PASSWORD": ErrorCode.invalidPassword,
+        "SESSION_EXPIRED": ErrorCode.signInAgainRequired,
+        "RATE_LIMITED": ErrorCode.tooManyAttempts,
+        "mfa_required": ErrorCode.mfaRequired,
+    ]
+
+    static func error(status: Int, message: String?, code authCode: String? = nil) -> AppError {
         let code = message.flatMap { codes[$0] }
+        if code == nil, let authCode, let mapped = authCodes[authCode] { return .validation(mapped) }
         switch status {
         case 401: return .unauthorized
         case 403: return .forbidden

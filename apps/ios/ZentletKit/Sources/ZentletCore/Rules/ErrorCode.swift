@@ -13,6 +13,13 @@ public enum ErrorCode {
     public static let memberNotFound = "member_not_found"
     public static let ownerCannotLeave = "owner_cannot_leave"
     public static let invalidCredentials = "invalid_credentials"
+    public static let invalidPassword = "invalid_password"
+    public static let emailNotVerified = "email_not_verified"
+    public static let emailVerificationRequired = "email_verification_required"
+    public static let mfaRequired = "mfa_required"
+    public static let invalidMfaCode = "invalid_mfa_code"
+    public static let signInAgainRequired = "sign_in_again_required"
+    public static let tooManyAttempts = "too_many_attempts"
     public static let emailTaken = "email_taken"
     public static let legalConsentRequired = "LEGAL_CONSENT_REQUIRED"
     public static let nameRequired = "name_required"
@@ -54,6 +61,13 @@ public enum ValidationMessages {
         case ErrorCode.memberNotFound: String(localized: "This person is no longer a member.")
         case ErrorCode.ownerCannotLeave: String(localized: "The owner can't leave the list.")
         case ErrorCode.invalidCredentials: String(localized: "Incorrect email or password.")
+        case ErrorCode.invalidPassword: String(localized: "Incorrect password.")
+        case ErrorCode.emailNotVerified: String(localized: "Verify your email first. We sent you a new link.")
+        case ErrorCode.emailVerificationRequired: String(localized: "Check your email to verify your account, then sign in.")
+        case ErrorCode.mfaRequired: String(localized: "Enter the code from your authenticator app.")
+        case ErrorCode.invalidMfaCode: String(localized: "That code is not valid. Try again.")
+        case ErrorCode.signInAgainRequired: String(localized: "For your security, sign in again and retry.")
+        case ErrorCode.tooManyAttempts: String(localized: "Too many attempts. Wait a minute and try again.")
         case ErrorCode.emailTaken: String(localized: "An account with this email already exists.")
         case ErrorCode.legalConsentRequired: String(localized: "You must accept the terms to create an account.")
         case ErrorCode.nameRequired: String(localized: "Enter a name.")

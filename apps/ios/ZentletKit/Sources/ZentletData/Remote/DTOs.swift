@@ -14,13 +14,52 @@ struct UserDTO: Decodable {
     var domain: User { User(id: id, name: name, email: email, onboardingCompletedAt: onboardingCompletedAt, createdAt: createdAt) }
 }
 
-struct SessionDTO: Decodable {
+/// `GET /me`: the onboarding date travels next to the user, not inside it.
+struct MeDTO: Decodable {
     let user: UserDTO
+    let onboardingCompletedAt: Date?
+
+    var domain: User {
+        User(id: user.id, name: user.name, email: user.email, onboardingCompletedAt: onboardingCompletedAt, createdAt: user.createdAt)
+    }
 }
 
-struct AuthResponseDTO: Decodable {
-    let token: String?
-    let user: UserDTO
+/// `POST /auth/token/refresh`. `expiresIn` is the access token's lifetime in seconds.
+struct TokenPairDTO: Decodable {
+    let accessToken: String
+    let refreshToken: String
+    let expiresIn: Int
+
+    func tokens(issuedAt now: Date) -> SessionTokens {
+        SessionTokens(accessToken: accessToken, refreshToken: refreshToken, accessTokenExpiresAt: now.addingTimeInterval(TimeInterval(expiresIn)))
+    }
+}
+
+/// `POST /auth/token`, `/auth/token/sign-up` and `/auth/apple/token` add the user, which `GET /me` returns complete.
+typealias TokenResponseDTO = TokenPairDTO
+
+/// `POST /auth/token/sign-up`: tokens, or `{ emailVerificationRequired: true }` until the email is verified.
+enum SignUpResponseDTO: Decodable {
+    case signedIn(TokenPairDTO)
+    case emailVerificationRequired
+
+    private enum CodingKeys: String, CodingKey {
+        case emailVerificationRequired
+    }
+
+    init(from decoder: Decoder) throws {
+        if let tokens = try? TokenPairDTO(from: decoder) {
+            self = .signedIn(tokens)
+            return
+        }
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        guard try container.decode(Bool.self, forKey: .emailVerificationRequired) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .emailVerificationRequired, in: container, debugDescription: "Sign-up returned neither tokens nor a verification request"
+            )
+        }
+        self = .emailVerificationRequired
+    }
 }
 
 struct PreferenceDTO: Codable {

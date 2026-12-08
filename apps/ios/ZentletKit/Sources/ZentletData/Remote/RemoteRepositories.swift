@@ -13,53 +13,64 @@ actor RemoteSession {
     }
 }
 
-/// Better Auth at `/api/auth`. Requires the server to enable the `bearer` plugin (not configured yet) and to
-/// exempt native clients from the Turnstile captcha. Replace this type if the API moves to its own auth.
+/// `apps/api` token sign-in for native clients: a short-lived access token and a single-use refresh token
+/// (`/auth/token/*`). `APIClient` stores and renews them; the account itself is always read from `GET /me`.
 public struct RemoteAuthRepository: AuthRepository {
-    /// Must match `LEGAL_VERSION` on the server (`apps/web/src/features/legal/config.ts`).
+    /// Must match `LEGAL_VERSION` on the server (`apps/api/src/modules/auth/domain/consent/legal-consent.ts`).
     public static let legalConsentHeader = "x-legal-consent"
     public static let legalVersion = "2026-09-26"
 
     let client: APIClient
-    let tokens: TokenStore
     let session: RemoteSession
 
     public func currentUser() async throws -> User? {
-        guard try tokens.readToken() != nil else { return nil }
+        guard try await client.credentials.current() != nil else { return nil }
         do {
-            let response = try await client.send(.get("/api/auth/get-session"), as: SessionDTO?.self)
-            await session.set(response?.user.id)
-            if response == nil { try tokens.deleteToken() }
-            return response?.user.domain
+            let me = try await client.send(.get("/me"), as: MeDTO.self)
+            await session.set(me.user.id)
+            return me.domain
         } catch AppError.unauthorized {
-            try tokens.deleteToken()
+            try await client.credentials.clear()
+            await session.set(nil)
             return nil
         }
     }
 
     public func signIn(email: String, password: String) async throws -> User {
-        var endpoint = try Endpoint.send(.post, "/api/auth/sign-in/email", body: ["email": email, "password": password])
+        try await signIn(email: email, password: password, secondFactorCode: nil)
+    }
+
+    public func signIn(email: String, password: String, secondFactorCode: String?) async throws -> User {
+        let body = TokenSignInBody(email: email, password: password, secondFactor: secondFactorCode.map { .init(code: $0) })
+        var endpoint = try Endpoint.send(.post, "/auth/token", body: body)
         endpoint.requiresAuthentication = false
         do {
-            return try await authenticate(endpoint)
-        } catch AppError.unauthorized {
-            throw AppError.validation(ErrorCode.invalidCredentials)
+            return try await start(with: try await client.send(endpoint, as: TokenResponseDTO.self))
+        } catch AppError.validation(ErrorCode.mfaRequired, _) where secondFactorCode != nil {
+            throw AppError.validation(ErrorCode.invalidMfaCode)
         }
     }
 
     public func signUp(_ draft: SignUpDraft) async throws -> User {
         let draft = try draft.validated()
         var endpoint = try Endpoint.send(
-            .post, "/api/auth/sign-up/email", body: ["name": draft.name, "email": draft.email, "password": draft.password]
+            .post, "/auth/token/sign-up", body: ["name": draft.name, "email": draft.email, "password": draft.password]
         )
         endpoint.requiresAuthentication = false
         endpoint.headers[Self.legalConsentHeader] = Self.legalVersion
-        return try await authenticate(endpoint)
+        switch try await client.send(endpoint, as: SignUpResponseDTO.self) {
+        case .signedIn(let tokens): return try await start(with: tokens)
+        case .emailVerificationRequired: throw AppError.validation(ErrorCode.emailVerificationRequired)
+        }
     }
 
     public func signOut() async throws {
-        try? await client.send(.post("/api/auth/sign-out"))
-        try tokens.deleteToken()
+        if let tokens = try? await client.credentials.current() {
+            var endpoint = try Endpoint.send(.post, "/auth/token/revoke", body: ["refreshToken": tokens.refreshToken])
+            endpoint.requiresAuthentication = false
+            try? await client.send(endpoint)
+        }
+        try await client.credentials.clear()
         await session.set(nil)
     }
 
@@ -68,19 +79,26 @@ public struct RemoteAuthRepository: AuthRepository {
     }
 
     public func deleteAccount(password: String) async throws {
-        try await client.send(try .send(.post, "/api/auth/delete-user", body: ["password": password]))
-        try tokens.deleteToken()
+        try await client.send(try .send(.delete, "/me", body: ["password": password]))
+        try await client.credentials.clear()
         await session.set(nil)
     }
 
-    /// The bearer plugin returns the session token in `set-auth-token`; the body `token` is the fallback.
-    private func authenticate(_ endpoint: Endpoint) async throws -> User {
-        let (response, http) = try await client.sendWithHeaders(endpoint, as: AuthResponseDTO.self)
-        guard let token = http.value(forHTTPHeaderField: "set-auth-token") ?? response.token else { throw AppError.unauthorized }
-        try tokens.saveToken(token)
-        await session.set(response.user.id)
-        return response.user.domain
+    private func start(with tokens: TokenResponseDTO) async throws -> User {
+        try await client.store(tokens)
+        guard let user = try await currentUser() else { throw AppError.unauthorized }
+        return user
     }
+}
+
+private struct TokenSignInBody: Encodable {
+    struct SecondFactor: Encodable {
+        let code: String
+    }
+
+    let email: String
+    let password: String
+    let secondFactor: SecondFactor?
 }
 
 public struct RemotePreferenceRepository: PreferenceRepository {

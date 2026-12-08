@@ -639,6 +639,17 @@
         }
       }
     },
+    "Check your email to verify your account, then sign in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa tu correo para verificar tu cuenta y luego inicia sesión."
+          }
+        }
+      }
+    },
     "Choose": {
       "extractionState": "manual",
       "localizations": {
@@ -1222,6 +1233,17 @@
         }
       }
     },
+    "Enter the code from your authenticator app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa el código de tu app de autenticación."
+          }
+        }
+      }
+    },
     "Every 3 months": {
       "extractionState": "manual",
       "localizations": {
@@ -1372,6 +1394,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filtrar"
+          }
+        }
+      }
+    },
+    "For your security, sign in again and retry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por tu seguridad, vuelve a iniciar sesión e inténtalo de nuevo."
           }
         }
       }
@@ -1548,6 +1581,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Correo o contraseña incorrectos."
+          }
+        }
+      }
+    },
+    "Incorrect password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraseña incorrecta."
           }
         }
       }
@@ -2751,6 +2795,17 @@
         }
       }
     },
+    "That code is not valid. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese código no es válido. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "That doesn't look like a receipt.": {
       "extractionState": "manual",
       "localizations": {
@@ -3015,6 +3070,17 @@
         }
       }
     },
+    "Too many attempts. Wait a minute and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "Too many scans. Try again in a minute.": {
       "extractionState": "manual",
       "localizations": {
@@ -3198,6 +3264,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Código de verificación"
+          }
+        }
+      }
+    },
+    "Verify your email first. We sent you a new link.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero verifica tu correo. Te enviamos un nuevo enlace."
           }
         }
       }

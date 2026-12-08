@@ -28,11 +28,10 @@ public enum DependencyContainer {
     }
 
     static func remote(network: NetworkConfiguration, clock: @escaping @Sendable () -> Date) -> AppDependencies {
-        let tokens = KeychainTokenStore(account: "api-session-token")
-        let client = APIClient(configuration: network, tokenStore: tokens)
+        let client = APIClient(configuration: network, tokenStore: KeychainTokenStore(account: "api-session-tokens"), clock: clock)
         let session = RemoteSession()
         return AppDependencies(
-            auth: RemoteAuthRepository(client: client, tokens: tokens, session: session),
+            auth: RemoteAuthRepository(client: client, session: session),
             preferences: RemotePreferenceRepository(client: client),
             categories: RemoteCategoryRepository(client: client),
             transactions: RemoteTransactionRepository(client: client, session: session),
