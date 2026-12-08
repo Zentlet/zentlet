@@ -87,6 +87,7 @@ model InboxTransaction {
   createdAt  DateTime @default(now())
 
   @@unique([userId, externalId])
+  @@unique([userId, reference, amount])
   @@index([userId, status])
   @@map("inbox_transaction")
 }
