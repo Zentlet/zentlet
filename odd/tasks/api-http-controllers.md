@@ -28,7 +28,7 @@ Context: readiness audit (2026-12-07) found every apps/api module except auth ha
 | T7 | S1,S3,S4,S6 | inbox: `api/inbox/**`, `api/cron/gmail-watch`. Risk: item 2 (OAuth callback, Gmail push, inbound email webhook) | delegated writer (parallel unit) | done — 126 tests; accept now records the real transaction through an `InboxLedger` port bound to `CreateTransactionUseCase` (idempotent by inbox item id); pending independent verification (T9) | (this commit) |
 | T7b | S1 | webhook body limits: apps/web accepts 4 MB on inbound email and 1 MB on the WhatsApp webhook; Express default is 100 KB | inline (parent, main.ts) | done — `registerJsonBodyParsers`: path-filtered `useBodyParser('json')` for the two webhooks, then the 100 KB default (Nest skips its own once a `jsonParser` exists); raw bytes kept; 4 tests; no new dependency | (this commit) |
 | T8a | S1,S3,S4,S6 | recurring: `api/recurring-transaction/[id]` (GET, DELETE), `api/cron/recurring` | delegated writer (parallel unit) | in progress | — |
-| T8b | S1,S3,S4,S6 | feedback: `api/feedback` (POST) | delegated writer (parallel unit) | in progress | — |
+| T8b | S1,S3,S4,S6 | feedback: `api/feedback` (POST) | delegated writer (parallel unit) | done — 18 tests; per-user 10/hour limit ported (shares the `rate:feedback:<userId>` key with apps/web) | (this commit) |
 | T8c | S1,S3,S4,S6 | user-preference: `api/account/preferences` (GET, PATCH) | delegated writer (parallel unit) | in progress | — |
 | T8d | S1,S3,S4,S6 | feature-flag: `api/account/features` (GET) | delegated writer (parallel unit) | in progress | — |
 | T8e | S1,S3,S4,S6 | account: `api/account/onboarding` (POST), `api/account/export` (GET) | delegated writer (parallel unit) | in progress | — |
