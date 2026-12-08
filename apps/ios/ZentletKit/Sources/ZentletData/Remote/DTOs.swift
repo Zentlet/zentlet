@@ -626,6 +626,14 @@ struct InboxAcceptBodyDTO: Encodable {
     let transactionDate: CalendarDay
 }
 
+struct GmailConnectTicketDTO: Decodable {
+    let ticket: String
+}
+
+struct GmailConnectCompletionDTO: Decodable {
+    let result: String
+}
+
 // MARK: - WhatsApp
 
 struct WhatsAppConnectionDTO: Decodable {

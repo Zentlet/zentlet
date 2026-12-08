@@ -449,9 +449,20 @@ public struct RemoteInboxRepository: InboxRepository {
         try await client.send(.post("/api/inbox/connection"), as: InboxConnectionDTO.self).domain
     }
 
-    /// Opened in an authentication browser session; the server answers with a redirect to `/admin?gmail=<result>`.
+    /// The browser sheet has no API session, so the app first asks for a short-lived ticket with its own token.
+    /// The server ends with a redirect to `zentlet://gmail?grant=<grant>`, or `?gmail=<result>` when it stopped early.
     public func gmailConnectURL() async throws -> URL {
-        configuration.baseURL.appending(path: "/api/inbox/gmail/connect")
+        let ticket = try await client.send(.post("/api/inbox/gmail/connect-ticket"), as: GmailConnectTicketDTO.self).ticket
+        return configuration.baseURL
+            .appending(path: "/api/inbox/gmail/connect")
+            .appending(queryItems: [URLQueryItem(name: "ticket", value: ticket)])
+    }
+
+    public func completeGmailConnect(grant: String) async throws -> GmailConnectResult {
+        let response = try await client.send(
+            try .send(.post, "/api/inbox/gmail/connect-complete", body: ["grant": grant]), as: GmailConnectCompletionDTO.self
+        )
+        return GmailConnectResult(rawValue: response.result) ?? .error
     }
 
     public func disconnectGmail() async throws -> InboxConnection {

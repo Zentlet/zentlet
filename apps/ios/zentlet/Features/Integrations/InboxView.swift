@@ -212,12 +212,12 @@ struct InboxSettingsView: View {
         .errorAlert($model.errorMessage)
     }
 
-    /// Runs the server's Gmail authorization in a browser sheet and reads `?gmail=` from the return URL.
+    /// Runs the server's Gmail authorization in a browser sheet and reads `?gmail=` from the `zentlet://gmail` return URL.
     private func connectGmail() async {
-        guard let url = await model.gmailConnectURL(), let host = url.host() else { return }
+        guard let url = await model.gmailConnectURL() else { return }
         do {
             let callback = try await webAuthenticationSession.authenticate(
-                using: url, callback: .https(host: host, path: "/admin"), preferredBrowserSession: .shared, additionalHeaderFields: [:]
+                using: url, callback: .customScheme("zentlet"), preferredBrowserSession: .shared, additionalHeaderFields: [:]
             )
             gmailResult = await model.finishGmailConnect(callback: callback)
         } catch {

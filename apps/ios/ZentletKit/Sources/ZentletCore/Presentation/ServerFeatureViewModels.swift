@@ -40,10 +40,13 @@ public final class InboxViewModel {
         return url
     }
 
-    /// Reads `?gmail=<result>` from the URL the browser returned to.
+    /// The browser returns `?grant=` to redeem with the app's own session, or `?gmail=<result>` when it stopped early.
     public func finishGmailConnect(callback: URL) async -> GmailConnectResult {
-        let value = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "gmail" }?.value
-        let result = value.flatMap(GmailConnectResult.init(rawValue:)) ?? .error
+        let query = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        var result = query.first { $0.name == "gmail" }?.value.flatMap(GmailConnectResult.init(rawValue:)) ?? .error
+        if let grant = query.first(where: { $0.name == "grant" })?.value {
+            await run { result = try await self.dependencies.inbox.completeGmailConnect(grant: grant) }
+        }
         await load()
         return result
     }

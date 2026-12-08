@@ -173,6 +173,8 @@ public protocol InboxRepository: Sendable {
     func createForwardingAddress() async throws -> InboxConnection
     /// Browser URL that starts the Gmail authorization.
     func gmailConnectURL() async throws -> URL
+    /// Links Gmail with the grant the browser handed back; only the account that started the authorization can redeem it.
+    func completeGmailConnect(grant: String) async throws -> GmailConnectResult
     func disconnectGmail() async throws -> InboxConnection
     func addSender(address: String) async throws -> InboxSender
     func removeSender(id: UUID) async throws

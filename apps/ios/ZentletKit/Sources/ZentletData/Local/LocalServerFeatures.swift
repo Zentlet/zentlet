@@ -49,6 +49,7 @@ public struct LocalInboxRepository: InboxRepository {
     public func connection() async throws -> InboxConnection { .unavailable }
     public func createForwardingAddress() async throws -> InboxConnection { throw AppError.notImplemented("Email import") }
     public func gmailConnectURL() async throws -> URL { throw AppError.notImplemented("Gmail") }
+    public func completeGmailConnect(grant: String) async throws -> GmailConnectResult { throw AppError.notImplemented("Gmail") }
     public func disconnectGmail() async throws -> InboxConnection { .unavailable }
     public func addSender(address: String) async throws -> InboxSender { throw AppError.notImplemented("Email import") }
     public func removeSender(id: UUID) async throws { throw AppError.notImplemented("Email import") }

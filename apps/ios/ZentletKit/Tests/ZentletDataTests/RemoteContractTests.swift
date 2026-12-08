@@ -84,6 +84,39 @@ struct RemoteContractTests {
         #expect(billing.price == Decimal(string: "14.9"))
     }
 
+    @Test func gmailConnectOpensTheServerWithATicketFromTheSignedInApp() async throws {
+        let transport = ScriptedTransport([
+            .init(method: "POST", path: "/api/inbox/gmail/connect-ticket", status: 200, body: #"{"ticket":"payload.signature"}"#),
+        ])
+        let inbox = RemoteInboxRepository(
+            client: try await signedInClient(transport),
+            configuration: NetworkConfiguration(baseURL: URL(string: "https://api.example.com")!), session: RemoteSession()
+        )
+
+        let url = try await inbox.gmailConnectURL()
+
+        #expect(url.absoluteString == "https://api.example.com/api/inbox/gmail/connect?ticket=payload.signature")
+        #expect(transport.requests.first?.value(forHTTPHeaderField: "Authorization") == "Bearer access")
+    }
+
+    @Test func gmailGrantIsRedeemedWithTheAppSession() async throws {
+        let transport = ScriptedTransport([
+            .init(method: "POST", path: "/api/inbox/gmail/connect-complete", status: 200, body: #"{"result":"taken"}"#),
+        ])
+        let inbox = RemoteInboxRepository(
+            client: try await signedInClient(transport),
+            configuration: NetworkConfiguration(baseURL: URL(string: "https://api.example.com")!), session: RemoteSession()
+        )
+
+        let result = try await inbox.completeGmailConnect(grant: "payload.signature")
+
+        #expect(result == .taken)
+        let sent = try #require(transport.requests.first)
+        #expect(sent.value(forHTTPHeaderField: "Authorization") == "Bearer access")
+        let body = try #require(try JSONSerialization.jsonObject(with: sent.httpBody ?? Data()) as? [String: String])
+        #expect(body == ["grant": "payload.signature"])
+    }
+
     @Test func receiptKeepsOnlyACategoryThatWasSent() throws {
         let food = ZentletCore.Category(id: categoryId, name: "Food", icon: "🍔", color: "orange", description: nil, createdAt: .now)
         let scan = { (categoryId: String) in

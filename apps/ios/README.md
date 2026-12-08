@@ -26,8 +26,8 @@ Views import `ZentletCore` only. The module boundary is what guarantees ViewMode
 `zentlet/Application/AppConfiguration.swift`:
 
 ```swift
-dataSourceMode: .local   // SwiftData on device (default)
-dataSourceMode: .remote  // REST API at `network.baseURL`
+dataSourceMode: .local   // SwiftData on device
+dataSourceMode: .remote  // REST API at `network.baseURL` (default in Debug and Release)
 ```
 
 `DependencyContainer.make(dataSourceMode:network:)` builds every repository for that mode and returns `AppDependencies` (protocols only). Nothing else changes.
@@ -54,15 +54,15 @@ Money is `Decimal` rounded to cents; days are `CalendarDay` (`YYYY-MM-DD`), rang
 
 ## Remote mode: what the server must provide
 
-The remote repositories follow the current web Route Handlers (`apps/web/src/app/api/**`) field for field. Before switching to `.remote`, the API needs:
+The remote repositories follow `apps/api` field for field. Ids go out in lowercase (`UUID.apiValue`), because the API matches them case-sensitively, and fields a user can clear are sent as `null`. The API needs:
 
 1. **Native auth (done in `apps/api`).** The app signs in with the token flow of `@nestjs/authentication`: `POST /auth/token` (email and password, plus `secondFactor: { code }` when the account has an authenticator), `POST /auth/token/sign-up`, `POST /auth/apple/token`. Each returns a 15-minute access token and a single-use refresh token. `APIClient` keeps both in one Keychain item, sends `Authorization: Bearer`, renews 30 seconds before expiry and once more on a 401 (one refresh at a time, because a reused refresh token signs every device of that sign-in out), and `RemoteAuthRepository` reads the account from `GET /me`. Sign-out calls `POST /auth/token/revoke`; account deletion is `DELETE /me`. The API needs `JWT_SECRET` (at least 32 characters) and the `refresh_token` tables migrated.
    Two-step verification: when the API answers `mfa_required`, `SessionViewModel` keeps the attempt in `pendingSecondFactor` and `SecondFactorView` asks for the authenticator code, then retries the same sign-in with it. Recovery codes are only accepted on the web for now.
-   Sign in with Apple (remote mode only): the button sends Apple's identity token and the raw nonce to `POST /auth/apple/token`, with `x-legal-consent` only when the terms were accepted on the Sign up screen. Before it works, enable the **Sign in with Apple** capability on the `zentlet` target in Xcode (it creates the entitlements file) and set `APPLE_BUNDLE_ID` on the API to the app's bundle identifier.
+   Sign in with Apple (remote mode only): the button sends Apple's identity token and the raw nonce to `POST /auth/apple/token`, with `x-legal-consent` only when the terms were accepted on the Sign up screen. The `zentlet` target already carries the capability (`zentlet/zentlet.entitlements`); set `APPLE_BUNDLE_ID=whisk.zentlet` on the API.
 2. **No captcha for native.** The token routes skip Turnstile and rely on the same per-IP and per-email rate limits as the web routes.
 3. **Legal consent.** Sign-up sends `x-legal-consent: 2026-09-26`. Keep `RemoteAuthRepository.legalVersion` in sync with `LEGAL_VERSION` in `apps/api`, or expose the version from the API.
 4. **Error codes.** Most errors are `{ message }` with human text, which `APIErrorMapping` maps back to codes. The auth routes also send a machine `code` (or `errorCode` from the authentication package), mapped in `APIErrorMapping.authCodes`.
-5. **Base URL.** `AppConfiguration` uses `http://localhost:3001` in Debug and `nil` in Release (remote mode refuses to start without it).
+5. **Base URL.** `AppConfiguration` uses `http://localhost:3001` in Debug. Set the production API URL in its Release branch before building for TestFlight: with `nil`, remote mode refuses to start.
 
 
 ### Contract notes
@@ -96,9 +96,9 @@ The remote repositories follow the current web Route Handlers (`apps/web/src/app
 | Subscription | Free plan | `/api/billing/{me,checkout,sync,cancel}` (existing) |
 | Email invites | Unavailable | `POST /api/list/:id/invites/email` (existing) |
 
-**AI routes.** On the web, suggestion, category generator and receipt scanner are Next.js server actions, which a native client can't call. `RemoteAIRepository` expects REST routes with the same input and output as those actions (see the doc comment there). While the routes return 404, it falls back to the on-device assistant.
+**AI routes.** `RemoteAIRepository` calls `POST /api/ai/category-suggestion`, `/api/ai/category-styles` and `/api/ai/receipt` (multipart). A receipt category is kept only when it is one of the categories sent. On a 404 it falls back to the on-device assistant.
 
-**Gmail.** The flow runs in `ASWebAuthenticationSession` against `/api/inbox/gmail/connect`, and the result is read from `?gmail=` on the `/admin` return URL. The server currently keeps the OAuth state in a cookie and needs a browser session. It must accept the native client's session (for example a short-lived token in the connect URL).
+**Gmail.** The browser sheet has no API session, so the app first gets a two-minute ticket with its token (`POST /api/inbox/gmail/connect-ticket`), then opens `/api/inbox/gmail/connect?ticket=…` in `ASWebAuthenticationSession`. After Google, the server redirects to `zentlet://gmail?grant=<grant>` (or `?gmail=<result>` when it stopped early), which the sheet catches; no Associated Domains are needed. The app redeems the grant with its own token at `POST /api/inbox/gmail/connect-complete`, and the API links Gmail only when that token belongs to the account that asked for the ticket, so a ticket or link sent to someone else cannot link their Gmail to another account.
 
 **Subscriptions and the App Store.** Apple requires In-App Purchase for digital subscriptions sold inside an iOS app (guideline 3.1.1), so linking to Mercado Pago checkout risks App Review rejection. Checkout is behind `AppConfiguration.allowsExternalCheckout` (off). The screen shows plan status and lets users cancel. Options: add StoreKit In-App Purchase, or keep purchases on the web.
 
@@ -107,4 +107,4 @@ The remote repositories follow the current web Route Handlers (`apps/web/src/app
 ## Still open
 
 - Legal pages and cookie consent screens.
-- Associated Domains for invite links and the Gmail return URL.
+- Associated Domains for invite links.
