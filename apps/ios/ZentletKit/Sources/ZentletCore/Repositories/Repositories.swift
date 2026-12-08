@@ -5,12 +5,20 @@ import Foundation
 
 public protocol AuthRepository: Sendable {
     func currentUser() async throws -> User?
-    func signIn(email: String, password: String) async throws -> User
+    /// `secondFactorCode` answers `ErrorCode.mfaRequired` for accounts with an authenticator app.
+    func signIn(email: String, password: String, secondFactorCode: String?) async throws -> User
+    func signInWithApple(_ credential: AppleCredential, secondFactorCode: String?) async throws -> User
     func signUp(_ draft: SignUpDraft) async throws -> User
     func signOut() async throws
     func completeOnboarding() async throws
     /// Hands over owned lists, then deletes the account and everything it owns.
     func deleteAccount(password: String) async throws
+}
+
+extension AuthRepository {
+    public func signIn(email: String, password: String) async throws -> User {
+        try await signIn(email: email, password: password, secondFactorCode: nil)
+    }
 }
 
 public protocol PreferenceRepository: Sendable {

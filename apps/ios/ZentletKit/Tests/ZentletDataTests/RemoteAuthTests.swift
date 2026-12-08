@@ -246,4 +246,37 @@ struct RemoteAuthTests {
             try await device.auth.deleteAccount(password: "secret-pass")
         }
     }
+
+    @Test func appleSignInSendsTheConsentOnlyWhenTheTermsWereAccepted() async throws {
+        let device = Harness([
+            .init(method: "POST", path: "/auth/apple/token", status: 200, body: tokens("1")),
+            .init(method: "GET", path: "/me", status: 200, body: me),
+            .init(method: "POST", path: "/auth/apple/token", status: 200, body: tokens("2")),
+            .init(method: "GET", path: "/me", status: 200, body: me),
+        ])
+        let signUp = AppleCredential(identityToken: "apple-token", rawNonce: "raw-nonce", name: "Ana", acceptedLegalTerms: true)
+
+        _ = try await device.auth.signInWithApple(signUp, secondFactorCode: nil)
+        _ = try await device.auth.signInWithApple(
+            AppleCredential(identityToken: "apple-token", rawNonce: "raw-nonce", name: nil, acceptedLegalTerms: false), secondFactorCode: nil
+        )
+
+        let sent = device.transport.sent("POST", "/auth/apple/token")
+        #expect(sent[0].value(forHTTPHeaderField: "x-legal-consent") == RemoteAuthRepository.legalVersion)
+        #expect(sent[1].value(forHTTPHeaderField: "x-legal-consent") == nil)
+        #expect(body(sent[0])["identityToken"] as? String == "apple-token")
+        #expect(body(sent[0])["nonce"] as? String == "raw-nonce")
+        #expect(body(sent[0])["name"] as? String == "Ana")
+    }
+
+    @Test func unknownAppleIdOnSignInAsksToSignUp() async throws {
+        let device = Harness([
+            .init(method: "POST", path: "/auth/apple/token", status: 403, body: #"{"code":"signup_disabled","message":"signup_disabled"}"#),
+        ])
+        let credential = AppleCredential(identityToken: "apple-token", rawNonce: "raw-nonce", name: nil, acceptedLegalTerms: false)
+
+        await #expect(throws: AppError.validation(ErrorCode.appleAccountNotFound)) {
+            try await device.auth.signInWithApple(credential, secondFactorCode: nil)
+        }
+    }
 }

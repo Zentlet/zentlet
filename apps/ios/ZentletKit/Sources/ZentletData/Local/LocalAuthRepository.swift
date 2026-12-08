@@ -29,7 +29,8 @@ public struct LocalAuthRepository: AuthRepository {
         return user
     }
 
-    public func signIn(email: String, password: String) async throws -> User {
+    /// Local accounts have no authenticator app, so `secondFactorCode` is never needed.
+    public func signIn(email: String, password: String, secondFactorCode: String?) async throws -> User {
         let normalized = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let user = try await store.perform { context -> User in
             let match = try context.fetch(FetchDescriptor<UserEntity>(predicate: #Predicate { $0.email == normalized })).first
@@ -40,6 +41,10 @@ public struct LocalAuthRepository: AuthRepository {
         }
         try session.start(userId: user.id)
         return user
+    }
+
+    public func signInWithApple(_ credential: AppleCredential, secondFactorCode: String?) async throws -> User {
+        throw AppError.notImplemented(String(localized: "Sign in with Apple"))
     }
 
     public func signUp(_ draft: SignUpDraft) async throws -> User {

@@ -19,7 +19,16 @@ public final class SessionViewModel {
         case signedIn(User)
     }
 
+    /// A sign-in the API accepted but that still needs the code of the user's authenticator app.
+    public enum PendingSignIn: Equatable, Sendable {
+        case password(email: String, password: String)
+        case apple(AppleCredential)
+    }
+
     public private(set) var state: State = .restoring
+    public private(set) var pendingSecondFactor: PendingSignIn?
+    /// Accounts live on the API (remote mode) rather than only on this device.
+    public let usesServerAccounts: Bool
     public private(set) var preference = UserPreference()
     public private(set) var isWorking = false
     public var errorMessage: String?
@@ -27,9 +36,10 @@ public final class SessionViewModel {
     private let auth: AuthRepository
     private let preferences: PreferenceRepository
 
-    public init(auth: AuthRepository, preferences: PreferenceRepository) {
+    public init(auth: AuthRepository, preferences: PreferenceRepository, usesServerAccounts: Bool = false) {
         self.auth = auth
         self.preferences = preferences
+        self.usesServerAccounts = usesServerAccounts
     }
 
     public var user: User? {
@@ -51,7 +61,20 @@ public final class SessionViewModel {
     }
 
     public func signIn(email: String, password: String) async {
-        await perform { try await self.auth.signIn(email: email, password: password) }
+        await authenticate(.password(email: email, password: password), secondFactorCode: nil)
+    }
+
+    public func signInWithApple(_ credential: AppleCredential) async {
+        await authenticate(.apple(credential), secondFactorCode: nil)
+    }
+
+    public func submitSecondFactor(code: String) async {
+        guard let pendingSecondFactor else { return }
+        await authenticate(pendingSecondFactor, secondFactorCode: code.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    public func cancelSecondFactor() {
+        pendingSecondFactor = nil
     }
 
     public func signUp(_ draft: SignUpDraft) async {
@@ -85,6 +108,27 @@ public final class SessionViewModel {
     public func updatePreference(_ preference: UserPreference) async {
         do {
             self.preference = try await preferences.update(preference)
+        } catch {
+            errorMessage = UserMessage.from(error)
+        }
+    }
+
+    private func authenticate(_ attempt: PendingSignIn, secondFactorCode: String?) async {
+        isWorking = true
+        errorMessage = nil
+        defer { isWorking = false }
+        do {
+            let user = switch attempt {
+            case .password(let email, let password):
+                try await auth.signIn(email: email, password: password, secondFactorCode: secondFactorCode)
+            case .apple(let credential):
+                try await auth.signInWithApple(credential, secondFactorCode: secondFactorCode)
+            }
+            pendingSecondFactor = nil
+            preference = try await preferences.fetch()
+            state = .signedIn(user)
+        } catch AppError.validation(ErrorCode.mfaRequired, _) {
+            pendingSecondFactor = attempt
         } catch {
             errorMessage = UserMessage.from(error)
         }

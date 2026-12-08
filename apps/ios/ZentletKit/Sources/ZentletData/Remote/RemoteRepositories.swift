@@ -36,14 +36,25 @@ public struct RemoteAuthRepository: AuthRepository {
         }
     }
 
-    public func signIn(email: String, password: String) async throws -> User {
-        try await signIn(email: email, password: password, secondFactorCode: nil)
-    }
-
     public func signIn(email: String, password: String, secondFactorCode: String?) async throws -> User {
         let body = TokenSignInBody(email: email, password: password, secondFactor: secondFactorCode.map { .init(code: $0) })
         var endpoint = try Endpoint.send(.post, "/auth/token", body: body)
         endpoint.requiresAuthentication = false
+        return try await signIn(with: endpoint, secondFactorCode: secondFactorCode)
+    }
+
+    public func signInWithApple(_ credential: AppleCredential, secondFactorCode: String?) async throws -> User {
+        let body = AppleTokenSignInBody(
+            identityToken: credential.identityToken, nonce: credential.rawNonce, name: credential.name,
+            secondFactor: secondFactorCode.map { .init(code: $0) }
+        )
+        var endpoint = try Endpoint.send(.post, "/auth/apple/token", body: body)
+        endpoint.requiresAuthentication = false
+        if credential.acceptedLegalTerms { endpoint.headers[Self.legalConsentHeader] = Self.legalVersion }
+        return try await signIn(with: endpoint, secondFactorCode: secondFactorCode)
+    }
+
+    private func signIn(with endpoint: Endpoint, secondFactorCode: String?) async throws -> User {
         do {
             return try await start(with: try await client.send(endpoint, as: TokenResponseDTO.self))
         } catch AppError.validation(ErrorCode.mfaRequired, _) where secondFactorCode != nil {
@@ -91,14 +102,21 @@ public struct RemoteAuthRepository: AuthRepository {
     }
 }
 
-private struct TokenSignInBody: Encodable {
-    struct SecondFactor: Encodable {
-        let code: String
-    }
+private struct SecondFactorBody: Encodable {
+    let code: String
+}
 
+private struct TokenSignInBody: Encodable {
     let email: String
     let password: String
-    let secondFactor: SecondFactor?
+    let secondFactor: SecondFactorBody?
+}
+
+private struct AppleTokenSignInBody: Encodable {
+    let identityToken: String
+    let nonce: String
+    let name: String?
+    let secondFactor: SecondFactorBody?
 }
 
 public struct RemotePreferenceRepository: PreferenceRepository {

@@ -353,6 +353,28 @@
         }
       }
     },
+    "An account with this email already exists. Sign in with your password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya existe una cuenta con este correo. Inicia sesión con tu contraseña."
+          }
+        }
+      }
+    },
+    "Apple didn't return your account. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple no devolvió tu cuenta. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "Applies": {
       "extractionState": "manual",
       "localizations": {
@@ -2619,6 +2641,17 @@
         }
       }
     },
+    "Sign in with Apple": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión con Apple"
+          }
+        }
+      }
+    },
     "Sign out": {
       "extractionState": "manual",
       "localizations": {
@@ -2938,6 +2971,17 @@
         }
       }
     },
+    "There is no account for this Apple ID yet. Switch to Sign up to create one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay una cuenta para este Apple ID. Ve a Crear cuenta para crear una."
+          }
+        }
+      }
+    },
     "This can't be undone. Enter your password to confirm.": {
       "extractionState": "manual",
       "localizations": {
@@ -3147,6 +3191,17 @@
         }
       }
     },
+    "Two-step verification": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificación en dos pasos"
+          }
+        }
+      }
+    },
     "Type": {
       "extractionState": "manual",
       "localizations": {
@@ -3264,6 +3319,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Código de verificación"
+          }
+        }
+      }
+    },
+    "Verify": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar"
           }
         }
       }
@@ -3451,6 +3517,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviaste demasiados correos de invitación hoy."
+          }
+        }
+      }
+    },
+    "Your Apple ID email is not verified.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El correo de tu Apple ID no está verificado."
           }
         }
       }

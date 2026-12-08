@@ -20,6 +20,9 @@ public enum ErrorCode {
     public static let invalidMfaCode = "invalid_mfa_code"
     public static let signInAgainRequired = "sign_in_again_required"
     public static let tooManyAttempts = "too_many_attempts"
+    public static let appleAccountNotFound = "apple_account_not_found"
+    public static let appleAccountNotLinked = "apple_account_not_linked"
+    public static let appleEmailNotVerified = "apple_email_not_verified"
     public static let emailTaken = "email_taken"
     public static let legalConsentRequired = "LEGAL_CONSENT_REQUIRED"
     public static let nameRequired = "name_required"
@@ -68,6 +71,9 @@ public enum ValidationMessages {
         case ErrorCode.invalidMfaCode: String(localized: "That code is not valid. Try again.")
         case ErrorCode.signInAgainRequired: String(localized: "For your security, sign in again and retry.")
         case ErrorCode.tooManyAttempts: String(localized: "Too many attempts. Wait a minute and try again.")
+        case ErrorCode.appleAccountNotFound: String(localized: "There is no account for this Apple ID yet. Switch to Sign up to create one.")
+        case ErrorCode.appleAccountNotLinked: String(localized: "An account with this email already exists. Sign in with your password.")
+        case ErrorCode.appleEmailNotVerified: String(localized: "Your Apple ID email is not verified.")
         case ErrorCode.emailTaken: String(localized: "An account with this email already exists.")
         case ErrorCode.legalConsentRequired: String(localized: "You must accept the terms to create an account.")
         case ErrorCode.nameRequired: String(localized: "Enter a name.")

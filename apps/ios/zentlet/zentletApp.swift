@@ -16,7 +16,9 @@ struct ZentletApp: App {
             )
             self.dependencies = dependencies
             startupError = nil
-            _session = State(initialValue: SessionViewModel(auth: dependencies.auth, preferences: dependencies.preferences))
+            _session = State(initialValue: SessionViewModel(
+                auth: dependencies.auth, preferences: dependencies.preferences, usesServerAccounts: dependencies.hasServer
+            ))
         } catch {
             dependencies = nil
             startupError = UserMessage.from(error)

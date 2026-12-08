@@ -186,6 +186,9 @@ enum APIErrorMapping {
         "SESSION_EXPIRED": ErrorCode.signInAgainRequired,
         "RATE_LIMITED": ErrorCode.tooManyAttempts,
         "mfa_required": ErrorCode.mfaRequired,
+        "signup_disabled": ErrorCode.appleAccountNotFound,
+        "account_not_linked": ErrorCode.appleAccountNotLinked,
+        "email_not_verified": ErrorCode.appleEmailNotVerified,
     ]
 
     static func error(status: Int, message: String?, code authCode: String? = nil) -> AppError {

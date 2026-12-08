@@ -96,6 +96,22 @@ public struct ListDraft: Hashable, Sendable {
     }
 }
 
+/// What Sign in with Apple hands the app. `rawNonce` is the value whose SHA-256 went into the Apple request.
+/// A new account is only created when the legal terms were accepted on this screen.
+public struct AppleCredential: Hashable, Sendable {
+    public var identityToken: String
+    public var rawNonce: String
+    public var name: String?
+    public var acceptedLegalTerms: Bool
+
+    public init(identityToken: String, rawNonce: String, name: String?, acceptedLegalTerms: Bool) {
+        self.identityToken = identityToken
+        self.rawNonce = rawNonce
+        self.name = name
+        self.acceptedLegalTerms = acceptedLegalTerms
+    }
+}
+
 public struct SignUpDraft: Hashable, Sendable {
     public var name: String
     public var email: String
