@@ -536,8 +536,14 @@ struct ReceiptScanDTO: Decodable {
         let date: String?
         let summary: String
         let description: String
-        let categoryId: UUID?
+        /// Free text from the model: the API does not check it against the categories sent.
+        let categoryId: String?
         let type: TransactionType
+
+        func categoryId(among categories: [ZentletCore.Category]) -> UUID? {
+            guard let id = categoryId.flatMap(UUID.init(uuidString:)) else { return nil }
+            return categories.contains { $0.id == id } ? id : nil
+        }
     }
 
     let ok: Bool

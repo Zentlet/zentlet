@@ -427,7 +427,7 @@ public struct RemoteAIRepository: AIRepository {
         }
         return ReceiptExtraction(
             amount: extraction.amount.map(Money.rounded), currency: extraction.currency, date: extraction.date.flatMap(CalendarDay.init(iso:)),
-            summary: extraction.summary, description: extraction.description, categoryId: extraction.categoryId, type: extraction.type
+            summary: extraction.summary, description: extraction.description, categoryId: extraction.categoryId(among: categories), type: extraction.type
         )
     }
 }

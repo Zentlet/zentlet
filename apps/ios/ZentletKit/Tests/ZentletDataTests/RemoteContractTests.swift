@@ -83,4 +83,20 @@ struct RemoteContractTests {
 
         #expect(billing.price == Decimal(string: "14.9"))
     }
+
+    @Test func receiptKeepsOnlyACategoryThatWasSent() throws {
+        let food = ZentletCore.Category(id: categoryId, name: "Food", icon: "🍔", color: "orange", description: nil, createdAt: .now)
+        let scan = { (categoryId: String) in
+            """
+            {"ok":true,"extraction":{"isReceipt":true,"amount":12.5,"currency":"PEN","date":"2026-12-08","summary":"Lunch",\
+            "description":"Lunch","categoryId":"\(categoryId)","type":"expense"}}
+            """
+        }
+
+        let invented = try JSONCoding.decoder.decode(ReceiptScanDTO.self, from: Data(scan("groceries").utf8))
+        let sent = try JSONCoding.decoder.decode(ReceiptScanDTO.self, from: Data(scan(categoryId.apiValue).utf8))
+
+        #expect(invented.extraction?.categoryId(among: [food]) == nil)
+        #expect(sent.extraction?.categoryId(among: [food]) == categoryId)
+    }
 }
