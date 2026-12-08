@@ -14,6 +14,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
 
 import appConfig from '../../../../config/app/app.config';
@@ -128,6 +129,7 @@ export class BillingController {
   }
 
   @Public()
+  @SkipThrottle()
   @Post('webhooks/:provider')
   @HttpCode(HttpStatus.OK)
   async webhook(

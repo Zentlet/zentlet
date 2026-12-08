@@ -96,7 +96,12 @@ describe('BillingController', () => {
     billingPaymentRepository = new InMemoryBillingPaymentRepository();
     billingEventRepository = new InMemoryBillingEventRepository();
     provider = new FakeBillingProvider();
-    testApp = await buildHttpTestApp({
+    testApp = await buildBillingTestApp();
+  });
+
+  const buildBillingTestApp = (globalThrottleLimitPerMinute?: number) =>
+    buildHttpTestApp({
+      globalThrottleLimitPerMinute,
       controllers: [BillingController],
       providers: [
         SubscriptionLifecycleService,
@@ -117,7 +122,6 @@ describe('BillingController', () => {
         { provide: appConfig.KEY, useValue: { appUrl: APP_URL, nodeEnv: 'test' } },
       ],
     });
-  });
 
   afterEach(async () => {
     await testApp.app.close();
@@ -304,6 +308,23 @@ describe('BillingController', () => {
         headers: { signature: 'ts=1,v1=abc', requestId: 'req-1' },
         query: { dataId: 'pre-1', type: 'subscription_preapproval' },
       });
+    });
+
+    it('is never throttled per IP, so Mercado Pago retries are not answered with 429', async () => {
+      await testApp.app.close();
+      testApp = await buildBillingTestApp(1);
+      provider.parseWebhook.mockReturnValue(ignoredNotification);
+
+      await postWebhook('mercadopago', 'data.id=pre-1&type=subscription_preapproval').expect(200);
+      await postWebhook('mercadopago', 'data.id=pre-1&type=subscription_preapproval').expect(200);
+    });
+
+    it('keeps the per-IP throttle on admin refunds, which only a secret protects', async () => {
+      await testApp.app.close();
+      testApp = await buildBillingTestApp(1);
+
+      await request(server()).post('/api/billing/admin/refunds').send({}).expect(401);
+      await request(server()).post('/api/billing/admin/refunds').send({}).expect(429);
     });
 
     it('falls back to the legacy id and topic query parameters like apps/web', async () => {

@@ -64,6 +64,7 @@ export type InboxHttpTestApp = HttpTestApp & {
 type InboxHttpTestAppOptions = {
   inboundEmailDomain?: string | null;
   secrets?: Record<string, string>;
+  globalThrottleLimitPerMinute?: number;
 };
 
 const testAppConfig: AppConfig = {
@@ -89,6 +90,7 @@ export async function buildInboxHttpTestApp(options: InboxHttpTestAppOptions = {
   const inboundEmailDomain = options.inboundEmailDomain === undefined ? 'in.zentlet.test' : options.inboundEmailDomain;
 
   const testApp = await buildHttpTestApp({
+    globalThrottleLimitPerMinute: options.globalThrottleLimitPerMinute,
     controllers: [InboxWebhooksController, GmailOAuthController, InboxController, GmailWatchCronController],
     providers: [
       EmailIngestionService,

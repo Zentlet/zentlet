@@ -8,7 +8,9 @@ import {
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
 import { AuthenticationModule, type AuthenticationModuleOptions, Public, SignInService } from '@nestjs/authentication';
+import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
+import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 
 import { buildAuthenticationOptions } from '../../modules/auth/authentication-options';
@@ -47,14 +49,36 @@ export type HttpTestApp = {
   signedInAs: (userId: string) => Promise<ReturnType<typeof request.agent>>;
 };
 
-export async function buildHttpTestApp(
-  metadata: Pick<ModuleMetadata, 'imports' | 'controllers' | 'providers'>,
-): Promise<HttpTestApp> {
+export type HttpTestAppMetadata = Pick<ModuleMetadata, 'imports' | 'controllers' | 'providers'> & {
+  globalThrottleLimitPerMinute?: number;
+};
+
+function globalThrottle(limitPerMinute: number | undefined): Pick<ModuleMetadata, 'imports' | 'providers'> {
+  if (limitPerMinute === undefined) {
+    return { imports: [], providers: [] };
+  }
+  return {
+    imports: [ThrottlerModule.forRoot({ throttlers: [{ ttl: seconds(60), limit: limitPerMinute }] })],
+    providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  };
+}
+
+export async function buildHttpTestApp(metadata: HttpTestAppMetadata): Promise<HttpTestApp> {
   const users = new InMemoryUserRepository();
+  const throttle = globalThrottle(metadata.globalThrottleLimitPerMinute);
   const moduleRef = await Test.createTestingModule({
-    imports: [AuthenticationModule.forRoot(sessionOnlyAuthenticationOptions()), ...(metadata.imports ?? [])],
+    imports: [
+      AuthenticationModule.forRoot(sessionOnlyAuthenticationOptions()),
+      ...(throttle.imports ?? []),
+      ...(metadata.imports ?? []),
+    ],
     controllers: [TestOnlySignInController, ...(metadata.controllers ?? [])],
-    providers: [SessionAuth, { provide: UserRepository, useValue: users }, ...(metadata.providers ?? [])],
+    providers: [
+      SessionAuth,
+      { provide: UserRepository, useValue: users },
+      ...(throttle.providers ?? []),
+      ...(metadata.providers ?? []),
+    ],
   }).compile();
 
   const app = moduleRef.createNestApplication({ rawBody: true });

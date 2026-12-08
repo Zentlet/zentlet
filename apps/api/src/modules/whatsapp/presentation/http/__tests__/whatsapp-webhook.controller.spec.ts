@@ -69,11 +69,15 @@ type WebhookTestApp = HttpTestApp & {
   backgroundRunner: DeferredBackgroundRunner;
 };
 
-async function buildWebhookTestApp(configValues: Record<string, string>): Promise<WebhookTestApp> {
+async function buildWebhookTestApp(
+  configValues: Record<string, string>,
+  globalThrottleLimitPerMinute?: number,
+): Promise<WebhookTestApp> {
   const handledMessages = vi.fn<(input: HandleIncomingMessageInput) => Promise<HandleIncomingMessageOutcome>>();
   handledMessages.mockResolvedValue('recorded');
   const backgroundRunner = new DeferredBackgroundRunner();
   const testApp = await buildHttpTestApp({
+    globalThrottleLimitPerMinute,
     controllers: [WhatsappWebhookController],
     providers: [
       ConfiguredWhatsappChannel,
@@ -147,6 +151,14 @@ describe('WhatsappWebhookController', () => {
   });
 
   describe('POST api/whatsapp/webhook (signed inbound messages)', () => {
+    it('is never throttled per IP, so Meta retries are not answered with 429', async () => {
+      testApp = await buildWebhookTestApp(CONFIGURED_WHATSAPP, 1);
+      const rawBody = JSON.stringify(webhookPayload([textMessage('wamid.1', 'lunch 25')]));
+
+      await postWebhook(testApp, rawBody, sign(rawBody)).expect(200);
+      await postWebhook(testApp, rawBody, sign(rawBody)).expect(200);
+    });
+
     it('acknowledges a correctly signed payload first and hands each text message to the use case afterwards', async () => {
       testApp = await buildWebhookTestApp(CONFIGURED_WHATSAPP);
       const rawBody = JSON.stringify(webhookPayload([textMessage('wamid.1', 'lunch 25'), textMessage('wamid.2', 'taxi 10')]));

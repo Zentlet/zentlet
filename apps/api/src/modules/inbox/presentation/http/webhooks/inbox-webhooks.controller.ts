@@ -1,5 +1,6 @@
 import { Public } from '@nestjs/authentication';
 import { Body, Controller, HttpCode, HttpException, Param, Post, UseGuards } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 
 import { Logger } from '../../../../../shared/infrastructure/logger/logger';
 import { ReceiveInboundEmailUseCase } from '../../../application/use-cases/receive-inbound-email/receive-inbound-email.use-case';
@@ -12,6 +13,7 @@ import { InboundEmailSecretGuard } from './inbound-email-secret.guard';
 type InboundEmailResponse = { outcome: Awaited<ReturnType<ReceiveInboundEmailUseCase['execute']>> };
 
 @Public()
+@SkipThrottle()
 @Controller('api/inbox')
 export class InboxWebhooksController {
   constructor(

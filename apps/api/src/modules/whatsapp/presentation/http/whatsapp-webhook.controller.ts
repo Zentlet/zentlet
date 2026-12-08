@@ -12,6 +12,7 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
 import { BackgroundRunner } from '../../../../shared/infrastructure/background/background-runner';
@@ -34,6 +35,7 @@ export type WhatsappWebhookReceiptResponse = {
   received: number;
 };
 
+@SkipThrottle()
 @Controller('api/whatsapp/webhook')
 export class WhatsappWebhookController {
   constructor(

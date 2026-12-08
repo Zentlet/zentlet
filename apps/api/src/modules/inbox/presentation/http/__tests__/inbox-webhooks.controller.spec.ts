@@ -171,4 +171,14 @@ describe('InboxWebhooksController', () => {
       expect(receive).not.toHaveBeenCalled();
     });
   });
+
+  it('never throttles the Gmail push or inbound email webhooks per IP', async () => {
+    await testApp.app.close();
+    testApp = await buildInboxHttpTestApp({ globalThrottleLimitPerMinute: 1 });
+    const server = testApp.app.getHttpServer();
+
+    await request(server).post(PUSH_PATH).send(pushEnvelope('cesar@gmail.com')).expect(401);
+    await request(server).post(PUSH_PATH).send(pushEnvelope('cesar@gmail.com')).expect(401);
+    await request(server).post(POSTMARK_PATH).send(postmarkPayload('x@in.zentlet.test')).expect(401);
+  });
 });
