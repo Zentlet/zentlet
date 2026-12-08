@@ -21,8 +21,6 @@ export class InMemoryNotificationDeliveryRepository extends NotificationDelivery
     super();
   }
 
-  // Test seam: this fake has no join to a notification/user table, so tests
-  // register the notification (and, optionally, its recipient) a delivery resolves to.
   registerNotification(notification: Notification, recipient: NotificationRecipient = DEFAULT_RECIPIENT): void {
     this.notifications.set(notification.id, notification);
     this.recipients.set(notification.id, recipient);

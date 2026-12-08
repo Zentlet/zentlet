@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
+import { RecordingTransactionListNotifier } from '../../../infrastructure/transaction-list/recording-transaction-list-notifier';
 import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
 import { HandOverTransactionListsUseCase } from './hand-over-transaction-lists.use-case';
 
@@ -8,7 +9,8 @@ const OWNER_ID = 'owner-1';
 function build() {
   const lists = new InMemoryTransactionListRepository();
   const members = new InMemoryTransactionListMemberRepository();
-  const useCase = new HandOverTransactionListsUseCase(lists, members);
+  const listNotifier = new RecordingTransactionListNotifier();
+  const useCase = new HandOverTransactionListsUseCase(lists, members, listNotifier);
 
   const seedList = (
     id: string,
@@ -25,7 +27,7 @@ function build() {
       description: null,
     });
 
-  return { lists, members, useCase, seedList };
+  return { lists, members, listNotifier, useCase, seedList };
 }
 
 describe('HandOverTransactionListsUseCase', () => {
@@ -56,6 +58,19 @@ describe('HandOverTransactionListsUseCase', () => {
     expect(await members.find('shared', OWNER_ID)).toBeNull();
   });
 
+  it('tells the new owner that the list is now theirs', async () => {
+    const { members, listNotifier, useCase, seedList } = build();
+    seedList('shared');
+    members.seedMember('shared', OWNER_ID, 'owner');
+    members.seedMember('shared', 'editor-1', 'editor');
+
+    await useCase.execute(OWNER_ID);
+
+    expect(listNotifier.ownershipReceivedNotices).toEqual([
+      { newOwnerId: 'editor-1', notice: { listId: 'shared', listName: 'List shared' } },
+    ]);
+  });
+
   it('hands over to a viewer when there is no editor', async () => {
     const { members, useCase, seedList } = build();
     seedList('shared');
@@ -78,6 +93,16 @@ describe('HandOverTransactionListsUseCase', () => {
 
     expect(output.deletedListIds).toEqual(['alone']);
     expect(await lists.findById('alone')).toBeNull();
+  });
+
+  it('tells nobody when the list is deleted', async () => {
+    const { members, listNotifier, useCase, seedList } = build();
+    seedList('alone');
+    members.seedMember('alone', OWNER_ID, 'owner');
+
+    await useCase.execute(OWNER_ID);
+
+    expect(listNotifier.ownershipReceivedNotices).toEqual([]);
   });
 
   it('leaves the private list for the account deletion to remove', async () => {
@@ -113,5 +138,17 @@ describe('HandOverTransactionListsUseCase', () => {
     const output = await useCase.execute(OWNER_ID);
 
     expect(output).toEqual({ handedOver: [], deletedListIds: [] });
+  });
+
+  it('tells nobody about a list whose ownership already changed', async () => {
+    const { members, listNotifier, useCase, seedList } = build();
+    seedList('shared');
+    members.seedMember('shared', OWNER_ID, 'owner');
+    members.seedMember('shared', 'editor-1', 'editor');
+    members.transferOwnership = async () => 'not_current_owner';
+
+    await useCase.execute(OWNER_ID);
+
+    expect(listNotifier.ownershipReceivedNotices).toEqual([]);
   });
 });

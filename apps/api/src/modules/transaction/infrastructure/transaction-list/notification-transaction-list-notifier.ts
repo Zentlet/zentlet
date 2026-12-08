@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
 import { NotifyUseCase } from '../../../notification/application/use-cases/notify/notify.use-case';
-import { type MemberJoinedNotice, TransactionListNotifier } from '../../domain/transaction-list/transaction-list-notifier';
+import {
+  type MemberJoinedNotice,
+  type OwnershipReceivedNotice,
+  TransactionListNotifier,
+} from '../../domain/transaction-list/transaction-list-notifier';
 
 @Injectable()
 export class NotificationTransactionListNotifier extends TransactionListNotifier {
@@ -15,6 +19,15 @@ export class NotificationTransactionListNotifier extends TransactionListNotifier
       userId: ownerId,
       data: notice,
       dedupeKey: `list.joined:${notice.listId}:${Date.now()}`,
+    });
+  }
+
+  async ownershipReceived(newOwnerId: string, notice: OwnershipReceivedNotice): Promise<void> {
+    await this.notifyUseCase.execute({
+      type: 'list.owned',
+      userId: newOwnerId,
+      data: notice,
+      dedupeKey: `list.owned:${notice.listId}`,
     });
   }
 }

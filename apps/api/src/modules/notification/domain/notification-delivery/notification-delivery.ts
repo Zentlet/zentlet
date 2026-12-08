@@ -18,8 +18,6 @@ export type NotificationRecipient = {
   name: string;
 };
 
-// What a channel needs to send one delivery: the notification content and
-// who to reach. Fetched together so the channel never re-queries the user.
 export type ClaimedDelivery = {
   id: string;
   channel: string;

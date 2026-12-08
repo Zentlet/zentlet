@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { FeatureFlagModule } from '../feature-flag/feature-flag.module';
+import { UserPreferenceModule } from '../user-preference/user-preference.module';
 import { DispatchPendingDeliveriesUseCase } from './application/use-cases/dispatch-pending-deliveries/dispatch-pending-deliveries.use-case';
 import { FindDedupeKeysUseCase } from './application/use-cases/find-dedupe-keys/find-dedupe-keys.use-case';
 import { ListNotificationsUseCase } from './application/use-cases/list-notifications/list-notifications.use-case';
@@ -19,7 +20,7 @@ import { NotificationCronController } from './presentation/http/notification-cro
 import { NotificationController } from './presentation/http/notification.controller';
 
 @Module({
-  imports: [FeatureFlagModule],
+  imports: [FeatureFlagModule, UserPreferenceModule],
   controllers: [NotificationController, NotificationCronController],
   providers: [
     EmailNotificationChannel,

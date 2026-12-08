@@ -73,4 +73,38 @@ describe('NotificationTransactionListNotifier', () => {
 
     expect(await notifications.findLatest('owner-1', 10)).toHaveLength(2);
   });
+
+  it('stores a list.owned notification for the new owner with the list, deduplicated per list', async () => {
+    const { notifier, notifications } = setup();
+
+    await notifier.ownershipReceived('editor-1', { listId: 'list-1', listName: 'Viaje a Cusco' });
+
+    expect(await notifications.findLatest('editor-1', 10)).toMatchObject([
+      {
+        userId: 'editor-1',
+        type: 'list.owned',
+        data: { listId: 'list-1', listName: 'Viaje a Cusco' },
+        dedupeKey: 'list.owned:list-1',
+        readAt: null,
+      },
+    ]);
+  });
+
+  it('sends list.owned through no channel, even when the new owner has email on', async () => {
+    const { notifier, channelFlags, emailChannel } = setup();
+    channelFlags.enable('editor-1', 'email');
+
+    await notifier.ownershipReceived('editor-1', { listId: 'list-1', listName: 'Viaje a Cusco' });
+
+    expect(emailChannel.send).not.toHaveBeenCalled();
+  });
+
+  it('stores list.owned once per list for the same new owner', async () => {
+    const { notifier, notifications } = setup();
+
+    await notifier.ownershipReceived('editor-1', { listId: 'list-1', listName: 'Viaje a Cusco' });
+    await notifier.ownershipReceived('editor-1', { listId: 'list-1', listName: 'Viaje a Cusco' });
+
+    expect(await notifications.findLatest('editor-1', 10)).toHaveLength(1);
+  });
 });

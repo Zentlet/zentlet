@@ -25,7 +25,7 @@ export class DispatchPendingDeliveriesUseCase {
   }
 
   async dispatch(deliveryIds: string[]): Promise<DispatchPendingDeliveriesOutput> {
-    const results = await Promise.all(deliveryIds.map((id) => this.dispatchOne(id)));
+    const results = await Promise.all(deliveryIds.map((id) => this.dispatchKeepingErrorsScopedToDelivery(id)));
 
     return {
       processed: deliveryIds.length,
@@ -35,17 +35,11 @@ export class DispatchPendingDeliveriesUseCase {
     };
   }
 
-  // A delivery's own repository/channel errors must stay scoped to that
-  // delivery: Promise.all over the whole batch means one rejected promise
-  // here would abort every other delivery's result and bubble an unmapped
-  // infra error to the caller. The claimed lease already makes an errored
-  // delivery self-healing (it becomes due again once the lease expires), so
-  // swallowing here is safe — not just "report done" ceremony.
-  private async dispatchOne(id: string): Promise<DispatchResult> {
+  private async dispatchKeepingErrorsScopedToDelivery(id: string): Promise<DispatchResult> {
     try {
       return await this.claimAndSend(id);
-    } catch (error) {
-      this.logger.error({ err: error, deliveryId: id }, 'notification.dispatch_errored');
+    } catch (errorRetriedAfterLeaseExpires) {
+      this.logger.error({ err: errorRetriedAfterLeaseExpires, deliveryId: id }, 'notification.dispatch_errored');
       return 'errored';
     }
   }
@@ -61,11 +55,7 @@ export class DispatchPendingDeliveriesUseCase {
     }
 
     if (!this.channelRegistry.isKnown(delivery.channel)) {
-      // An unknown channel is a configuration defect, not a transient send
-      // failure: surface it loudly and give up immediately, no retry.
-      this.logger.error({ deliveryId: id, channel: delivery.channel }, 'notification.unknown_channel');
-      await this.deliveryRepository.saveOutcome(id, { status: 'failed' });
-      return 'failed';
+      return this.failWithoutRetryOnMisconfiguredChannel(id, delivery.channel);
     }
 
     const isSent = await this.send(delivery);
@@ -77,6 +67,12 @@ export class DispatchPendingDeliveriesUseCase {
     }
     this.logger.warn({ deliveryId: id, channel: delivery.channel, attempts: delivery.attempts }, 'notification.delivery_failed');
     return outcome.status === 'failed' ? 'failed' : 'retried';
+  }
+
+  private async failWithoutRetryOnMisconfiguredChannel(id: string, channel: string): Promise<DispatchResult> {
+    this.logger.error({ deliveryId: id, channel }, 'notification.unknown_channel');
+    await this.deliveryRepository.saveOutcome(id, { status: 'failed' });
+    return 'failed';
   }
 
   private async send(delivery: ClaimedDelivery): Promise<boolean> {
