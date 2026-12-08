@@ -70,4 +70,14 @@ export class PrismaBudgetRepository extends BudgetRepository {
     const row = await this.prisma.budget.findFirst({ where: { userId, listId, categoryId } });
     return row ? toDomain(row) : null;
   }
+
+  async findAllOwnedOldestFirst(userId: string): Promise<Budget[]> {
+    const rows = await this.prisma.budget.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
+    return rows.map(toDomain);
+  }
+
+  async deleteOwned(id: string, userId: string): Promise<'deleted' | 'not_found'> {
+    const { count } = await this.prisma.budget.deleteMany({ where: { id, userId } });
+    return count === 0 ? 'not_found' : 'deleted';
+  }
 }

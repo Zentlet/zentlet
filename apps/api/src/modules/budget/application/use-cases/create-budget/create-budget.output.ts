@@ -3,6 +3,6 @@ import type { BudgetLimit } from '../../../domain/budget-limit/budget-limit';
 
 export type CreateBudgetOutput = {
   budget: Budget;
-  limit: BudgetLimit | null;
+  limits: BudgetLimit[];
   created: boolean;
 };

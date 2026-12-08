@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BudgetIdTakenError, CategoryNotOwnedError, DuplicateBudgetError, TransactionListNotOwnedError } from '../../../domain/budget.errors';
+import { BudgetIdTakenError, CategoryNotOwnedError, DuplicateBudgetError, ListUnavailableForBudgetError } from '../../../domain/budget.errors';
 import { InMemoryBudgetAlertRepository } from '../../../infrastructure/budget-alert/in-memory-budget-alert.repository';
 import { InMemoryBudgetLimitRepository } from '../../../infrastructure/budget-limit/in-memory-budget-limit.repository';
 import { InMemoryBudgetRepository } from '../../../infrastructure/budget/in-memory-budget.repository';
 import { InMemoryCategoryOwnershipAdapter } from '../../../infrastructure/in-memory-category-ownership.adapter';
-import { InMemoryTransactionListOwnershipAdapter } from '../../../infrastructure/in-memory-transaction-list-ownership.adapter';
+import { InMemoryListPlacementAdapter } from '../../../infrastructure/in-memory-list-placement.adapter';
 import { CreateBudgetUseCase } from './create-budget.use-case';
 
 const USER_ID = 'user-1';
@@ -16,16 +16,16 @@ function makeUseCase(ownsCategory = true, ownsList = true) {
   const budgetLimitRepository = new InMemoryBudgetLimitRepository();
   const budgetAlertRepository = new InMemoryBudgetAlertRepository();
   const categoryOwnership = new InMemoryCategoryOwnershipAdapter();
-  const transactionListOwnership = new InMemoryTransactionListOwnershipAdapter();
+  const listPlacement = new InMemoryListPlacementAdapter();
   if (ownsCategory) {
     categoryOwnership.seedOwnedCategory(CATEGORY_ID, USER_ID);
   }
   if (ownsList) {
-    transactionListOwnership.seedOwnedList(LIST_ID, USER_ID);
+    listPlacement.seedAcceptedList(LIST_ID, USER_ID);
   }
 
   return {
-    useCase: new CreateBudgetUseCase(budgetRepository, budgetLimitRepository, budgetAlertRepository, categoryOwnership, transactionListOwnership),
+    useCase: new CreateBudgetUseCase(budgetRepository, budgetLimitRepository, budgetAlertRepository, categoryOwnership, listPlacement),
     budgetRepository,
     budgetLimitRepository,
     budgetAlertRepository,
@@ -60,7 +60,7 @@ describe('CreateBudgetUseCase', () => {
 
     expect(result.created).toBe(true);
     expect(result.budget).toMatchObject({ userId: USER_ID, categoryId: CATEGORY_ID, listId: LIST_ID });
-    expect(result.limit).toMatchObject({ amount: 600, effectiveFrom: new Date('2026-09-01') });
+    expect(result.limits).toEqual([{ budgetId: result.budget.id, amount: 600, effectiveFrom: new Date('2026-09-01') }]);
 
     const alerts = await budgetAlertRepository.findAllByBudgetId(result.budget.id);
     expect(alerts).toEqual([{ id: expect.any(String), budgetId: result.budget.id, kind: 'percent', value: 80 }]);
@@ -75,7 +75,7 @@ describe('CreateBudgetUseCase', () => {
 
     expect(second.created).toBe(false);
     expect(second.budget).toEqual(first.budget);
-    expect(second.limit).toEqual(first.limit);
+    expect(second.limits).toEqual(first.limits);
   });
 
   it('rejects an id that already belongs to another user', async () => {
@@ -93,10 +93,10 @@ describe('CreateBudgetUseCase', () => {
     await expect(useCase.execute(baseInput())).rejects.toThrow(CategoryNotOwnedError);
   });
 
-  it('rejects a transaction list that does not belong to the user', async () => {
+  it('rejects a transaction list that does not accept a budget from the user', async () => {
     const { useCase } = makeUseCase(true, false);
 
-    await expect(useCase.execute(baseInput())).rejects.toThrow(TransactionListNotOwnedError);
+    await expect(useCase.execute(baseInput())).rejects.toThrow(ListUnavailableForBudgetError);
   });
 
   it('rejects a second budget for the same list and category', async () => {

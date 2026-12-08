@@ -8,12 +8,11 @@ import {
   BudgetIdTakenError,
   CategoryNotOwnedError,
   DuplicateBudgetError,
-  TransactionListNotOwnedError,
+  ListUnavailableForBudgetError,
 } from '../../../domain/budget.errors';
 import { CategoryOwnershipPort } from '../../../domain/category-ownership.port';
-import { TransactionListOwnershipPort } from '../../../domain/transaction-list-ownership.port';
+import { ListPlacementPort } from '../../../domain/list-placement.port';
 import { DEFAULT_ALERTS } from '../../rules/alert.rules';
-import { currentLimitOf } from '../../rules/budget-limit.rules';
 import type { CreateBudgetInput } from './create-budget.input';
 import type { CreateBudgetOutput } from './create-budget.output';
 
@@ -24,7 +23,7 @@ export class CreateBudgetUseCase {
     private readonly budgetLimitRepository: BudgetLimitRepository,
     private readonly budgetAlertRepository: BudgetAlertRepository,
     private readonly categoryOwnership: CategoryOwnershipPort,
-    private readonly transactionListOwnership: TransactionListOwnershipPort,
+    private readonly listPlacement: ListPlacementPort,
   ) {}
 
   async execute(input: CreateBudgetInput): Promise<CreateBudgetOutput> {
@@ -46,12 +45,12 @@ export class CreateBudgetUseCase {
       throw new CategoryNotOwnedError(input.categoryId);
     }
 
-    const ownsList = await this.transactionListOwnership.belongsToUser(
+    const acceptsBudget = await this.listPlacement.acceptsBudgetIn(
       input.listId,
       input.userId,
     );
-    if (!ownsList) {
-      throw new TransactionListNotOwnedError(input.listId);
+    if (!acceptsBudget) {
+      throw new ListUnavailableForBudgetError(input.listId);
     }
 
     const now = new Date();
@@ -93,7 +92,7 @@ export class CreateBudgetUseCase {
       DEFAULT_ALERTS,
     );
 
-    return { budget: created, limit, created: true };
+    return { budget: created, limits: [limit], created: true };
   }
 
   private async toOutput(
@@ -103,6 +102,6 @@ export class CreateBudgetUseCase {
     const limits = await this.budgetLimitRepository.findAllByBudgetId(
       budget.id,
     );
-    return { budget, limit: currentLimitOf(limits), created };
+    return { budget, limits, created };
   }
 }

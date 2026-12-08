@@ -20,7 +20,14 @@ export class PrismaBudgetLimitRepository extends BudgetLimitRepository {
   }
 
   async findAllByBudgetId(budgetId: string): Promise<BudgetLimit[]> {
-    const rows = await this.prisma.budgetLimit.findMany({ where: { budgetId }, orderBy: { effectiveFrom: 'asc' } });
+    return this.findAllByBudgetIds([budgetId]);
+  }
+
+  async findAllByBudgetIds(budgetIds: string[]): Promise<BudgetLimit[]> {
+    const rows = await this.prisma.budgetLimit.findMany({
+      where: { budgetId: { in: budgetIds } },
+      orderBy: { effectiveFrom: 'asc' },
+    });
     return rows.map((row) => ({ budgetId: row.budgetId, effectiveFrom: row.effectiveFrom, amount: Number(row.amount) }));
   }
 }

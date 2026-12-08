@@ -41,4 +41,19 @@ export class InMemoryBudgetRepository extends BudgetRepository {
     );
     return found ?? null;
   }
+
+  async findAllOwnedOldestFirst(userId: string): Promise<Budget[]> {
+    return [...this.budgets.values()]
+      .filter((budget) => budget.userId === userId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  async deleteOwned(id: string, userId: string): Promise<'deleted' | 'not_found'> {
+    const budget = await this.findOwned(id, userId);
+    if (!budget) {
+      return 'not_found';
+    }
+    this.budgets.delete(id);
+    return 'deleted';
+  }
 }

@@ -33,12 +33,13 @@ export class SetBudgetLimitUseCase {
       throw new SinglePeriodLimitError(budget.id);
     }
 
-    const limit = await this.budgetLimitRepository.append({
+    await this.budgetLimitRepository.append({
       budgetId: budget.id,
       effectiveFrom: input.effectiveFrom,
       amount: input.amount,
     });
 
-    return { limit };
+    const limits = await this.budgetLimitRepository.findAllByBudgetId(budget.id);
+    return { budget, limits };
   }
 }

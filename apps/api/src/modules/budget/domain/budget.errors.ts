@@ -26,10 +26,10 @@ export class CategoryNotOwnedError extends Error {
   }
 }
 
-export class TransactionListNotOwnedError extends Error {
+export class ListUnavailableForBudgetError extends Error {
   constructor(listId: string) {
-    super(`Transaction list "${listId}" was not found or is not owned by this user`);
-    this.name = 'TransactionListNotOwnedError';
+    super(`Transaction list "${listId}" was not found or does not accept budgets from this user`);
+    this.name = 'ListUnavailableForBudgetError';
   }
 }
 

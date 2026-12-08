@@ -8,6 +8,8 @@ export type CrossedAlert = { kind: 'exceeded' } | { kind: 'alert'; alertId: stri
 
 const PERCENT = 100;
 
+export const MAX_ALERTS = 5;
+
 export const DEFAULT_ALERTS: AlertRule[] = [{ kind: 'percent', value: 80 }];
 
 export function alertThreshold({ kind, value }: AlertRule, limit: number): number {

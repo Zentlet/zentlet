@@ -17,8 +17,12 @@ export class InMemoryBudgetLimitRepository extends BudgetLimitRepository {
   }
 
   async findAllByBudgetId(budgetId: string): Promise<BudgetLimit[]> {
+    return this.findAllByBudgetIds([budgetId]);
+  }
+
+  async findAllByBudgetIds(budgetIds: string[]): Promise<BudgetLimit[]> {
     return [...this.limits.values()]
-      .filter((limit) => limit.budgetId === budgetId)
+      .filter((limit) => budgetIds.includes(limit.budgetId))
       .sort((a, b) => a.effectiveFrom.getTime() - b.effectiveFrom.getTime());
   }
 }

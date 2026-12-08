@@ -11,6 +11,14 @@ export type LimitEntry = { effectiveFrom: string; amount: number };
 const HALF_MONTH_START = 16;
 const DAYS_PER_WEEK = 7;
 
+const SUPPORTED_PERIODS: readonly PeriodRule[] = [
+  { periodUnit: 'week', periodCount: 1 },
+  { periodUnit: 'half_month', periodCount: 1 },
+  { periodUnit: 'month', periodCount: 1 },
+  { periodUnit: 'month', periodCount: 3 },
+  { periodUnit: 'year', periodCount: 1 },
+];
+
 const isoDay = (year: number, monthIndex: number, day: number) =>
   new Date(Date.UTC(year, monthIndex, day)).toISOString().slice(0, 10);
 
@@ -41,6 +49,10 @@ export function periodContaining({ periodUnit, periodCount }: PeriodRule, date: 
     return { from: isoDay(year, first, 1), to: isoDay(year, first + periodCount, 1) };
   }
   return { from: isoDay(year, 0, 1), to: isoDay(year + periodCount, 0, 1) };
+}
+
+export function isSupportedPeriod({ periodUnit, periodCount }: PeriodRule): boolean {
+  return SUPPORTED_PERIODS.some((period) => period.periodUnit === periodUnit && period.periodCount === periodCount);
 }
 
 export function isPeriodStart(rule: PeriodRule, date: string): boolean {

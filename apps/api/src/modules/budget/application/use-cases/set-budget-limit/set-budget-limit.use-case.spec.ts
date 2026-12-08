@@ -37,13 +37,28 @@ describe('SetBudgetLimitUseCase', () => {
     setup = await setupWith(budget());
   });
 
-  it('sets the limit effective from that period start', async () => {
+  it('sets the limit effective from that period start and returns the budget with every limit', async () => {
     const { useCase, budgetLimitRepository } = setup;
+    await budgetLimitRepository.append({ budgetId: 'b1', effectiveFrom: new Date('2026-09-01'), amount: 600 });
 
     const result = await useCase.execute({ userId: USER_ID, budgetId: 'b1', effectiveFrom: new Date('2026-10-01'), amount: 800 });
 
-    expect(result).toEqual({ limit: { budgetId: 'b1', effectiveFrom: new Date('2026-10-01'), amount: 800 } });
-    expect(await budgetLimitRepository.findAllByBudgetId('b1')).toEqual([result.limit]);
+    expect(result).toEqual({
+      budget: budget(),
+      limits: [
+        { budgetId: 'b1', effectiveFrom: new Date('2026-09-01'), amount: 600 },
+        { budgetId: 'b1', effectiveFrom: new Date('2026-10-01'), amount: 800 },
+      ],
+    });
+  });
+
+  it('replaces the amount when a limit already starts on that date', async () => {
+    const { useCase, budgetLimitRepository } = setup;
+    await budgetLimitRepository.append({ budgetId: 'b1', effectiveFrom: new Date('2026-10-01'), amount: 600 });
+
+    const result = await useCase.execute({ userId: USER_ID, budgetId: 'b1', effectiveFrom: new Date('2026-10-01'), amount: 800 });
+
+    expect(result.limits).toEqual([{ budgetId: 'b1', effectiveFrom: new Date('2026-10-01'), amount: 800 }]);
   });
 
   it('throws when the budget does not exist or is not owned by this user', async () => {

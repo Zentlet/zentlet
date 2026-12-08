@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activePeriod, fromISODate, isPeriodStart, limitAt, periodContaining, toISODate } from '../period.rules';
+import { activePeriod, fromISODate, isPeriodStart, isSupportedPeriod, limitAt, periodContaining, toISODate } from '../period.rules';
 
 const weekly = { periodUnit: 'week' as const, periodCount: 1 };
 const biweekly = { periodUnit: 'half_month' as const, periodCount: 1 };
@@ -94,5 +94,16 @@ describe('toISODate / fromISODate', () => {
   it('round-trips a date-only value through UTC midnight', () => {
     const iso = '2026-09-21';
     expect(toISODate(fromISODate(iso))).toBe(iso);
+  });
+});
+
+describe('isSupportedPeriod', () => {
+  it('accepts weekly, biweekly, monthly, quarterly and yearly', () => {
+    expect([weekly, biweekly, monthly, quarterly, yearly].every(isSupportedPeriod)).toBe(true);
+  });
+
+  it('rejects any other unit and count combination', () => {
+    expect(isSupportedPeriod({ periodUnit: 'month', periodCount: 2 })).toBe(false);
+    expect(isSupportedPeriod({ periodUnit: 'week', periodCount: 0 })).toBe(false);
   });
 });
