@@ -22,6 +22,7 @@ function build() {
       name: `List ${id}`,
       icon: '🏠',
       color: '#fff',
+      description: null,
     });
 
   return { lists, members, useCase, seedList };

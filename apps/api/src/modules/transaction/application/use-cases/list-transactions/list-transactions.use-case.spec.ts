@@ -60,7 +60,7 @@ describe('ListTransactionsUseCase', () => {
     const transactionRepository = new InMemoryTransactionRepository();
     const useCase = new ListTransactionsUseCase(transactionRepository);
 
-    await expect(useCase.execute({ userId: USER_ID, cursor: 'not-a-cursor' })).rejects.toThrow(InvalidTransactionCursorError);
+    await expect(useCase.execute({ userId: USER_ID, cursor: 'not-a-cursor', limit: 10 })).rejects.toThrow(InvalidTransactionCursorError);
   });
 
   it('scopes results to the requesting user', async () => {
@@ -68,8 +68,48 @@ describe('ListTransactionsUseCase', () => {
     await seedTransactions(transactionRepository, 2);
     const useCase = new ListTransactionsUseCase(transactionRepository);
 
-    const result = await useCase.execute({ userId: 'someone-else' });
+    const result = await useCase.execute({ userId: 'someone-else', limit: 10 });
 
     expect(result.transactions).toEqual([]);
+  });
+
+  it('treats the before bound as exclusive and from as inclusive', async () => {
+    const transactionRepository = new InMemoryTransactionRepository();
+    await seedTransactions(transactionRepository, 4);
+    const useCase = new ListTransactionsUseCase(transactionRepository);
+
+    const result = await useCase.execute({
+      userId: USER_ID,
+      from: new Date('2024-01-02'),
+      before: new Date('2024-01-04'),
+      limit: 10,
+    });
+
+    expect(result.transactions.map((transaction) => transaction.id)).toEqual(['tx-2', 'tx-1']);
+  });
+
+  it('searches the description case-insensitively', async () => {
+    const transactionRepository = new InMemoryTransactionRepository();
+    const [first, second] = await seedTransactions(transactionRepository, 2);
+    await transactionRepository.update(first?.id ?? '', USER_ID, { description: 'Weekly GROCERIES' });
+    await transactionRepository.update(second?.id ?? '', USER_ID, { description: 'Cinema' });
+    const useCase = new ListTransactionsUseCase(transactionRepository);
+
+    const result = await useCase.execute({ userId: USER_ID, search: 'groceries', limit: 10 });
+
+    expect(result.transactions.map((transaction) => transaction.id)).toEqual(['tx-0']);
+  });
+
+  it('accepts a cursor encoded in the apps/web format', async () => {
+    const transactionRepository = new InMemoryTransactionRepository();
+    await seedTransactions(transactionRepository, 3);
+    const useCase = new ListTransactionsUseCase(transactionRepository);
+    const webCursor = Buffer.from(
+      JSON.stringify({ date: '2024-01-03', createdAt: '2024-01-03T00:00:00.000Z', id: 'tx-2' }),
+    ).toString('base64url');
+
+    const result = await useCase.execute({ userId: USER_ID, cursor: webCursor, limit: 10 });
+
+    expect(result.transactions.map((transaction) => transaction.id)).toEqual(['tx-1', 'tx-0']);
   });
 });

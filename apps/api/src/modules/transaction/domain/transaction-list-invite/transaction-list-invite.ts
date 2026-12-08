@@ -25,3 +25,15 @@ export type StoredTransactionListInvite = TransactionListInvite & {
   acceptedAt: Date | null;
   revokedAt: Date | null;
 };
+
+export type TransactionListInvitePreview = StoredTransactionListInvite & {
+  list: {
+    id: string;
+    name: string;
+    icon: string;
+    color: string;
+    currency: string;
+    ownerName: string;
+    memberCount: number;
+  };
+};

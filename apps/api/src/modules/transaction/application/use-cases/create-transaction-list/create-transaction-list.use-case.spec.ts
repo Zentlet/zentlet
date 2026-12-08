@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TransactionListIdTakenError } from '../../../domain/transaction-list.errors';
+import { InMemoryAccountCurrencyAdapter } from '../../../infrastructure/account-currency/in-memory-account-currency.adapter';
+import { InMemoryTransactionStore } from '../../../infrastructure/in-memory-transaction.store';
 import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
 import { CreateTransactionListUseCase } from './create-transaction-list.use-case';
 
@@ -12,14 +14,20 @@ function baseInput(overrides: Partial<Parameters<CreateTransactionListUseCase['e
     name: 'Trip to Cusco',
     icon: '🏔️',
     color: '#D6E8F7',
-    currency: 'PEN',
+    description: null,
     ...overrides,
   };
 }
 
 function makeUseCase() {
-  const transactionListRepository = new InMemoryTransactionListRepository();
-  return { useCase: new CreateTransactionListUseCase(transactionListRepository), transactionListRepository };
+  const store = new InMemoryTransactionStore();
+  const transactionListRepository = new InMemoryTransactionListRepository(store);
+  const accountCurrency = new InMemoryAccountCurrencyAdapter(store);
+  return {
+    useCase: new CreateTransactionListUseCase(transactionListRepository, accountCurrency),
+    transactionListRepository,
+    accountCurrency,
+  };
 }
 
 describe('CreateTransactionListUseCase', () => {
@@ -35,6 +43,30 @@ describe('CreateTransactionListUseCase', () => {
 
     const membership = await transactionListRepository.findMembership(input.id, USER_ID);
     expect(membership?.role).toBe('owner');
+  });
+
+  it("takes the list currency from the caller's account currency", async () => {
+    const { useCase, accountCurrency } = makeUseCase();
+    accountCurrency.seedAccountCurrency(USER_ID, 'USD');
+
+    const result = await useCase.execute(baseInput());
+
+    expect(result.list.currency).toBe('USD');
+  });
+
+  it('returns a fresh overview for a new list: owner role, one member, zero totals', async () => {
+    const { useCase } = makeUseCase();
+
+    const result = await useCase.execute(baseInput({ description: 'Shared trip' }));
+
+    expect(result.list).toMatchObject({
+      description: 'Shared trip',
+      role: 'owner',
+      memberCount: 1,
+      count: 0,
+      expenseTotal: 0,
+      incomeTotal: 0,
+    });
   });
 
   it('is idempotent: retrying with the same id and user returns the existing list', async () => {

@@ -46,3 +46,24 @@ export class TransactionListOwnerCannotLeaveError extends Error {
     this.name = 'TransactionListOwnerCannotLeaveError';
   }
 }
+
+export class TransactionListCurrencyMismatchError extends Error {
+  constructor(listId: string) {
+    super(`Transaction list "${listId}" uses a currency that differs from the caller's account currency`);
+    this.name = 'TransactionListCurrencyMismatchError';
+  }
+}
+
+export class TransactionListTransactionNotFoundError extends Error {
+  constructor(listId: string) {
+    super(`A requested transaction is not owned by the caller or is not in transaction list "${listId}"`);
+    this.name = 'TransactionListTransactionNotFoundError';
+  }
+}
+
+export class TransactionListInviteEmailFailedError extends Error {
+  constructor(listId: string) {
+    super(`The invite email for transaction list "${listId}" could not be sent`);
+    this.name = 'TransactionListInviteEmailFailedError';
+  }
+}

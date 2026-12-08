@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
+import { TransactionListCurrencyMismatchError, TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
+import { InMemoryAccountCurrencyAdapter } from '../../../infrastructure/account-currency/in-memory-account-currency.adapter';
+import { InMemoryTransactionStore } from '../../../infrastructure/in-memory-transaction.store';
+import { InMemoryTransactionListRepository } from '../../../infrastructure/transaction-list/in-memory-transaction-list.repository';
 import { InMemoryTransactionListInviteRepository } from '../../../infrastructure/transaction-list-invite/in-memory-transaction-list-invite.repository';
 import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
 import { hashInviteToken } from '../../../domain/transaction-list-invite/invite-token';
@@ -11,14 +14,32 @@ const TOKEN = 'plain-text-invite-token';
 const NOW = new Date('2026-01-10T00:00:00Z');
 
 function makeUseCase() {
-  const transactionListMemberRepository = new InMemoryTransactionListMemberRepository();
-  const transactionListInviteRepository = new InMemoryTransactionListInviteRepository(transactionListMemberRepository);
+  const store = new InMemoryTransactionStore();
+  const transactionListMemberRepository = new InMemoryTransactionListMemberRepository(store);
+  const transactionListInviteRepository = new InMemoryTransactionListInviteRepository(transactionListMemberRepository, store);
+  const transactionListRepository = new InMemoryTransactionListRepository(store);
+  const accountCurrency = new InMemoryAccountCurrencyAdapter(store);
 
+  transactionListRepository.seedList({
+    id: LIST_ID,
+    ownerId: OWNER_ID,
+    privateOwnerId: null,
+    currency: 'PEN',
+    name: 'Shared list',
+    icon: '👥',
+    color: '#fff',
+    description: null,
+  });
   transactionListMemberRepository.seedMember(LIST_ID, OWNER_ID, 'owner');
 
-  const useCase = new AcceptTransactionListInviteUseCase(transactionListInviteRepository, transactionListMemberRepository);
+  const useCase = new AcceptTransactionListInviteUseCase(
+    transactionListInviteRepository,
+    transactionListMemberRepository,
+    transactionListRepository,
+    accountCurrency,
+  );
 
-  return { useCase, transactionListMemberRepository, transactionListInviteRepository };
+  return { useCase, transactionListMemberRepository, transactionListInviteRepository, accountCurrency };
 }
 
 function seedInvite(
@@ -99,5 +120,26 @@ describe('AcceptTransactionListInviteUseCase', () => {
     const result = await useCase.execute({ userId: OWNER_ID, token: TOKEN }, NOW);
 
     expect(result).toEqual({ listId: LIST_ID, joined: false });
+  });
+
+  it('rejects an editor invite when the list currency differs from the account currency', async () => {
+    const { useCase, transactionListInviteRepository, transactionListMemberRepository, accountCurrency } = setup;
+    seedInvite(transactionListInviteRepository, hashInviteToken(TOKEN), { role: 'editor' });
+    accountCurrency.seedAccountCurrency('new-member', 'USD');
+
+    await expect(useCase.execute({ userId: 'new-member', token: TOKEN }, NOW)).rejects.toThrow(
+      TransactionListCurrencyMismatchError,
+    );
+    expect(await transactionListMemberRepository.find(LIST_ID, 'new-member')).toBeNull();
+  });
+
+  it('lets a viewer invite through even when the currencies differ', async () => {
+    const { useCase, transactionListInviteRepository, accountCurrency } = setup;
+    seedInvite(transactionListInviteRepository, hashInviteToken(TOKEN), { role: 'viewer' });
+    accountCurrency.seedAccountCurrency('new-member', 'USD');
+
+    const result = await useCase.execute({ userId: 'new-member', token: TOKEN }, NOW);
+
+    expect(result).toEqual({ listId: LIST_ID, joined: true });
   });
 });

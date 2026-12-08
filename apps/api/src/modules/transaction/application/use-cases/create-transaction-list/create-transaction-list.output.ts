@@ -1,6 +1,6 @@
-import type { TransactionList } from '../../../domain/transaction-list/transaction-list';
+import type { TransactionListOverview } from '../../../domain/transaction-list/transaction-list-activity';
 
 export type CreateTransactionListOutput = {
-  list: TransactionList;
+  list: TransactionListOverview;
   created: boolean;
 };

@@ -14,11 +14,6 @@ export class UpdateTransactionUseCase {
   ) {}
 
   async execute(input: UpdateTransactionInput): Promise<UpdateTransactionOutput> {
-    const existing = await this.transactionRepository.findOwned(input.id, input.userId);
-    if (!existing) {
-      throw new TransactionNotFoundError(input.id);
-    }
-
     if (input.patch.amount !== undefined && !(input.patch.amount > 0)) {
       throw new InvalidTransactionAmountError(input.patch.amount);
     }

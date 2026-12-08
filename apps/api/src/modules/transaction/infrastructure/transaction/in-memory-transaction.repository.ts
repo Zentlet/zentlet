@@ -1,7 +1,16 @@
 import { Injectable } from '@nestjs/common';
 
-import type { FeedCursor, Transaction, TransactionFilters, TransactionPatch } from '../../domain/transaction/transaction';
+import type {
+  FeedCursor,
+  Transaction,
+  TransactionFeedFilters,
+  TransactionFilters,
+  TransactionPatch,
+  TransactionSummary,
+  TransactionSummaryFilters,
+} from '../../domain/transaction/transaction';
 import { TransactionRepository } from '../../domain/transaction/transaction.repository';
+import { InMemoryTransactionStore } from '../in-memory-transaction.store';
 
 function matchesFilters(transaction: Transaction, filters: TransactionFilters): boolean {
   if (transaction.userId !== filters.userId) {
@@ -23,6 +32,26 @@ function matchesFilters(transaction: Transaction, filters: TransactionFilters): 
     return false;
   }
   return true;
+}
+
+function isWithinSummaryFilters(transaction: Transaction, filters: TransactionSummaryFilters): boolean {
+  if (transaction.userId !== filters.userId) {
+    return false;
+  }
+  if (filters.listId && transaction.listId !== filters.listId) {
+    return false;
+  }
+  if (filters.from && transaction.transactionDate.getTime() < filters.from.getTime()) {
+    return false;
+  }
+  if (filters.before && transaction.transactionDate.getTime() >= filters.before.getTime()) {
+    return false;
+  }
+  return true;
+}
+
+function containsIgnoringCase(text: string | null, search: string): boolean {
+  return text !== null && text.toLowerCase().includes(search.toLowerCase());
 }
 
 function toCursorTuple(value: FeedCursor): [number, number, string] {
@@ -48,13 +77,15 @@ function isAfterCursor(transaction: Transaction, after: FeedCursor): boolean {
 
 @Injectable()
 export class InMemoryTransactionRepository extends TransactionRepository {
-  private readonly transactions = new Map<string, Transaction>();
+  constructor(private readonly store = new InMemoryTransactionStore()) {
+    super();
+  }
 
   async create(transaction: Transaction): Promise<Transaction | 'id_taken'> {
-    if (this.transactions.has(transaction.id)) {
+    if (this.store.transactions.has(transaction.id)) {
       return 'id_taken';
     }
-    this.transactions.set(transaction.id, transaction);
+    this.store.transactions.set(transaction.id, transaction);
     return transaction;
   }
 
@@ -65,7 +96,7 @@ export class InMemoryTransactionRepository extends TransactionRepository {
     }
 
     const updated: Transaction = { ...existing, ...patch, updatedAt: new Date() };
-    this.transactions.set(id, updated);
+    this.store.transactions.set(id, updated);
     return updated;
   }
 
@@ -74,25 +105,25 @@ export class InMemoryTransactionRepository extends TransactionRepository {
     if (!existing) {
       return false;
     }
-    this.transactions.delete(id);
+    this.store.transactions.delete(id);
     return true;
   }
 
   async findById(id: string): Promise<Transaction | null> {
-    return this.transactions.get(id) ?? null;
+    return this.store.transactions.get(id) ?? null;
   }
 
   async findOwned(id: string, userId: string): Promise<Transaction | null> {
-    const transaction = this.transactions.get(id);
+    const transaction = this.store.transactions.get(id);
     if (!transaction || transaction.userId !== userId) {
       return null;
     }
     return transaction;
   }
 
-  async findFeed(filters: TransactionFilters, after: FeedCursor | null, take: number): Promise<Transaction[]> {
-    const matching = [...this.transactions.values()]
-      .filter((transaction) => matchesFilters(transaction, filters))
+  async findFeed(filters: TransactionFeedFilters, after: FeedCursor | null, take: number): Promise<Transaction[]> {
+    const matching = [...this.store.transactions.values()]
+      .filter((transaction) => this.matchesFeedFilters(transaction, filters))
       .sort((a, b) => compareDesc(a, b));
 
     const page = after ? matching.filter((transaction) => isAfterCursor(transaction, after)) : matching;
@@ -100,9 +131,50 @@ export class InMemoryTransactionRepository extends TransactionRepository {
   }
 
   async summarize(filters: TransactionFilters): Promise<{ total: number }> {
-    const total = [...this.transactions.values()]
+    const total = [...this.store.transactions.values()]
       .filter((transaction) => matchesFilters(transaction, filters))
       .reduce((sum, transaction) => sum + transaction.amount, 0);
     return { total };
+  }
+
+  async summarizeByCategory(filters: TransactionSummaryFilters): Promise<TransactionSummary> {
+    const summary: TransactionSummary = { count: 0, expenseTotal: 0, incomeTotal: 0, byCategory: {} };
+    for (const transaction of this.store.transactions.values()) {
+      if (!isWithinSummaryFilters(transaction, filters)) {
+        continue;
+      }
+      const categoryTotals = summary.byCategory[transaction.categoryId] ?? { expense: 0, income: 0 };
+      summary.byCategory[transaction.categoryId] = categoryTotals;
+      summary.count += 1;
+      if (transaction.type === 'expense') {
+        summary.expenseTotal += transaction.amount;
+        categoryTotals.expense += transaction.amount;
+      } else {
+        summary.incomeTotal += transaction.amount;
+        categoryTotals.income += transaction.amount;
+      }
+    }
+    return summary;
+  }
+
+  async findExistingIds(userId: string, ids: string[]): Promise<string[]> {
+    return ids.filter((id) => this.store.transactions.get(id)?.userId === userId);
+  }
+
+  private matchesFeedFilters(transaction: Transaction, filters: TransactionFeedFilters): boolean {
+    if (!isWithinSummaryFilters(transaction, filters)) {
+      return false;
+    }
+    if (filters.type && transaction.type !== filters.type) {
+      return false;
+    }
+    if (filters.categoryId && transaction.categoryId !== filters.categoryId) {
+      return false;
+    }
+    if (!filters.search) {
+      return true;
+    }
+    const categoryName = this.store.categoryOf(transaction.categoryId).name;
+    return containsIgnoringCase(transaction.description, filters.search) || containsIgnoringCase(categoryName, filters.search);
   }
 }

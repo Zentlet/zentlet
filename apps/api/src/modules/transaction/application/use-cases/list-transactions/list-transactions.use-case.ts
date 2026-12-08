@@ -1,69 +1,46 @@
 import { Injectable } from '@nestjs/common';
 
-import type { FeedCursor, Transaction, TransactionFilters } from '../../../domain/transaction/transaction';
+import { decodeFeedCursor, encodeFeedCursor } from '../../../domain/transaction/feed-cursor';
+import type { FeedCursor } from '../../../domain/transaction/transaction';
 import { TransactionRepository } from '../../../domain/transaction/transaction.repository';
 import { InvalidTransactionCursorError } from '../../../domain/transaction/transaction.errors';
 import type { ListTransactionsInput } from './list-transactions.input';
 import type { ListTransactionsOutput } from './list-transactions.output';
-
-const DEFAULT_LIMIT = 20;
-const MAX_LIMIT = 100;
-
-function encodeCursor(cursor: FeedCursor): string {
-  const payload = { transactionDate: cursor.transactionDate.toISOString(), createdAt: cursor.createdAt.toISOString(), id: cursor.id };
-  return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
-}
-
-function decodeCursor(cursor: string): FeedCursor {
-  try {
-    const payload = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as {
-      transactionDate: string;
-      createdAt: string;
-      id: string;
-    };
-    const transactionDate = new Date(payload.transactionDate);
-    const createdAt = new Date(payload.createdAt);
-    if (Number.isNaN(transactionDate.getTime()) || Number.isNaN(createdAt.getTime()) || !payload.id) {
-      throw new Error('invalid cursor payload');
-    }
-    return { transactionDate, createdAt, id: payload.id };
-  } catch {
-    throw new InvalidTransactionCursorError();
-  }
-}
-
-function toFilters(input: ListTransactionsInput): TransactionFilters {
-  return {
-    userId: input.userId,
-    type: input.type,
-    categoryId: input.categoryId,
-    listId: input.listId,
-    from: input.from,
-    to: input.to,
-  };
-}
 
 @Injectable()
 export class ListTransactionsUseCase {
   constructor(private readonly transactionRepository: TransactionRepository) {}
 
   async execute(input: ListTransactionsInput): Promise<ListTransactionsOutput> {
-    const limit = Math.min(input.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
-    const after = input.cursor ? decodeCursor(input.cursor) : null;
+    const after = this.decodeCursor(input.cursor);
+    const rowsIncludingOneLookahead = await this.transactionRepository.findFeed(
+      {
+        userId: input.userId,
+        type: input.type,
+        categoryId: input.categoryId,
+        listId: input.listId,
+        from: input.from,
+        before: input.before,
+        search: input.search,
+      },
+      after,
+      input.limit + 1,
+    );
 
-    const transactions = await this.transactionRepository.findFeed(toFilters(input), after, limit);
-
-    return { transactions, nextCursor: this.nextCursor(transactions, limit) };
+    const transactions = rowsIncludingOneLookahead.slice(0, input.limit);
+    const lastTransaction = transactions[transactions.length - 1];
+    const hasNextPage = rowsIncludingOneLookahead.length > input.limit && lastTransaction !== undefined;
+    return { transactions, nextCursor: hasNextPage ? encodeFeedCursor(lastTransaction) : null };
   }
 
-  private nextCursor(transactions: Transaction[], limit: number): string | null {
-    if (transactions.length < limit) {
+  private decodeCursor(cursor: string | undefined): FeedCursor | null {
+    if (!cursor) {
       return null;
     }
-    const last = transactions[transactions.length - 1];
-    if (!last) {
-      return null;
+    const decoded = decodeFeedCursor(cursor);
+    if (!decoded) {
+      throw new InvalidTransactionCursorError();
     }
-    return encodeCursor({ transactionDate: last.transactionDate, createdAt: last.createdAt, id: last.id });
+    return decoded;
   }
 }

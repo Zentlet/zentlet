@@ -6,6 +6,7 @@ import type {
   NewTransactionListInvite,
   StoredTransactionListInvite,
   TransactionListInvite,
+  TransactionListInvitePreview,
 } from '../../domain/transaction-list-invite/transaction-list-invite';
 import { TransactionListInviteRepository } from '../../domain/transaction-list-invite/transaction-list-invite.repository';
 
@@ -40,6 +41,34 @@ export class PrismaTransactionListInviteRepository extends TransactionListInvite
     }
 
     return { ...toDomain(row), acceptedAt: row.acceptedAt, revokedAt: row.revokedAt };
+  }
+
+  async findPreviewByTokenHash(tokenHash: string): Promise<TransactionListInvitePreview | null> {
+    const row = await this.prisma.transactionListInvite.findUnique({
+      where: { tokenHash },
+      include: {
+        list: { include: { owner: { select: { name: true } }, _count: { select: { members: true } } } },
+      },
+    });
+    if (!row) {
+      return null;
+    }
+
+    const { list } = row;
+    return {
+      ...toDomain(row),
+      acceptedAt: row.acceptedAt,
+      revokedAt: row.revokedAt,
+      list: {
+        id: list.id,
+        name: list.name,
+        icon: list.icon,
+        color: list.color,
+        currency: list.currency,
+        ownerName: list.owner.name,
+        memberCount: list._count.members,
+      },
+    };
   }
 
   async findActive(listId: string, now: Date): Promise<TransactionListInvite[]> {

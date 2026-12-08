@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
-import { TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
+import { AccountCurrencyPort } from '../../../domain/account-currency.port';
+import { TransactionListCurrencyMismatchError, TransactionListInviteInvalidError } from '../../../domain/transaction-list.errors';
+import { TransactionListRepository } from '../../../domain/transaction-list/transaction-list.repository';
 import { hashInviteToken } from '../../../domain/transaction-list-invite/invite-token';
 import { isInviteUsable } from '../../../domain/transaction-list-invite/transaction-list-invite.policy';
 import { TransactionListInviteRepository } from '../../../domain/transaction-list-invite/transaction-list-invite.repository';
@@ -13,6 +15,8 @@ export class AcceptTransactionListInviteUseCase {
   constructor(
     private readonly transactionListInviteRepository: TransactionListInviteRepository,
     private readonly transactionListMemberRepository: TransactionListMemberRepository,
+    private readonly transactionListRepository: TransactionListRepository,
+    private readonly accountCurrency: AccountCurrencyPort,
   ) {}
 
   async execute(input: AcceptTransactionListInviteInput, now = new Date()): Promise<AcceptTransactionListInviteOutput> {
@@ -29,6 +33,9 @@ export class AcceptTransactionListInviteUseCase {
     if (!isInviteUsable(invite, now)) {
       throw new TransactionListInviteInvalidError();
     }
+    if (invite.role === 'editor') {
+      await this.ensureSameCurrencyAsAccount(invite.listId, input.userId);
+    }
 
     const accepted = await this.transactionListInviteRepository.accept(invite.id, input.userId, now);
     if (accepted === 'not_usable') {
@@ -36,5 +43,12 @@ export class AcceptTransactionListInviteUseCase {
     }
 
     return { listId: invite.listId, joined: true };
+  }
+
+  private async ensureSameCurrencyAsAccount(listId: string, userId: string): Promise<void> {
+    const list = await this.transactionListRepository.findById(listId);
+    if (list && list.currency !== (await this.accountCurrency.currencyOf(userId))) {
+      throw new TransactionListCurrencyMismatchError(listId);
+    }
   }
 }

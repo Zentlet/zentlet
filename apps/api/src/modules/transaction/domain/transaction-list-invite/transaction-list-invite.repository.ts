@@ -1,9 +1,16 @@
-import type { NewTransactionListInvite, StoredTransactionListInvite, TransactionListInvite } from './transaction-list-invite';
+import type {
+  NewTransactionListInvite,
+  StoredTransactionListInvite,
+  TransactionListInvite,
+  TransactionListInvitePreview,
+} from './transaction-list-invite';
 
 export abstract class TransactionListInviteRepository {
   abstract create(invite: NewTransactionListInvite): Promise<TransactionListInvite>;
 
   abstract findByTokenHash(tokenHash: string): Promise<StoredTransactionListInvite | null>;
+
+  abstract findPreviewByTokenHash(tokenHash: string): Promise<TransactionListInvitePreview | null>;
 
   abstract findActive(listId: string, now: Date): Promise<TransactionListInvite[]>;
 

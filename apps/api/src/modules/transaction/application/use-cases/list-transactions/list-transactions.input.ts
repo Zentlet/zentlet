@@ -6,7 +6,8 @@ export type ListTransactionsInput = {
   categoryId?: string;
   listId?: string;
   from?: Date;
-  to?: Date;
+  before?: Date;
+  search?: string;
   cursor?: string;
-  limit?: number;
+  limit: number;
 };

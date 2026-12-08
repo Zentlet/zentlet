@@ -8,6 +8,7 @@ export type TransactionList = {
   name: string;
   icon: string;
   color: string;
+  description: string | null;
 };
 
 export type NewTransactionList = {
@@ -16,8 +17,11 @@ export type NewTransactionList = {
   name: string;
   icon: string;
   color: string;
+  description: string | null;
   currency: string;
 };
+
+export type TransactionListChanges = Partial<Pick<TransactionList, 'name' | 'icon' | 'color' | 'description'>>;
 
 export type ListMembership = {
   role: TransactionListRole;

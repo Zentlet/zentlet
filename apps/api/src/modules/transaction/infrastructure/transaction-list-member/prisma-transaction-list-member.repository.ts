@@ -5,6 +5,7 @@ import { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.s
 import type { TransactionListRole } from '../../domain/transaction-list/transaction-list';
 import type { TransactionListMember } from '../../domain/transaction-list-member/transaction-list-member';
 import { TransactionListMemberRepository } from '../../domain/transaction-list-member/transaction-list-member.repository';
+import { ensureAuthorsHavePrivateLists, moveTransactionsToPrivateLists } from '../transaction-list/prisma-private-list';
 
 function toDomain(row: TransactionListMemberRow): TransactionListMember {
   return {
@@ -53,10 +54,15 @@ export class PrismaTransactionListMemberRepository extends TransactionListMember
   }
 
   async remove(listId: string, userId: string): Promise<void> {
-    await this.prisma.transactionListMember.deleteMany({ where: { listId, userId } });
+    await ensureAuthorsHavePrivateLists(this.prisma, { listId, userId });
+    await this.prisma.$transaction(async (tx) => {
+      await moveTransactionsToPrivateLists(tx, { listId, userId });
+      await tx.transactionListMember.deleteMany({ where: { listId, userId } });
+    });
   }
 
   async removeAsOwner(listId: string, actingOwnerId: string, memberId: string): Promise<'removed' | 'not_owner'> {
+    await ensureAuthorsHavePrivateLists(this.prisma, { listId, userId: memberId });
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.transactionList.updateMany({
         where: { id: listId, ownerId: actingOwnerId },
@@ -65,6 +71,7 @@ export class PrismaTransactionListMemberRepository extends TransactionListMember
       if (count === 0) {
         return 'not_owner';
       }
+      await moveTransactionsToPrivateLists(tx, { listId, userId: memberId });
       await tx.transactionListMember.deleteMany({ where: { listId, userId: memberId } });
       return 'removed';
     });

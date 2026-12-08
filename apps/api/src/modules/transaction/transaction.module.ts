@@ -1,5 +1,17 @@
 import { Module } from '@nestjs/common';
 
+import { AssignTransactionListEntriesUseCase } from './application/use-cases/assign-transaction-list-entries/assign-transaction-list-entries.use-case';
+import { DeleteTransactionListUseCase } from './application/use-cases/delete-transaction-list/delete-transaction-list.use-case';
+import { EmailTransactionListInviteUseCase } from './application/use-cases/email-transaction-list-invite/email-transaction-list-invite.use-case';
+import { GetTransactionListUseCase } from './application/use-cases/get-transaction-list/get-transaction-list.use-case';
+import { GetTransactionUseCase } from './application/use-cases/get-transaction/get-transaction.use-case';
+import { ListTransactionListEntriesUseCase } from './application/use-cases/list-transaction-list-entries/list-transaction-list-entries.use-case';
+import { ListTransactionListInvitesUseCase } from './application/use-cases/list-transaction-list-invites/list-transaction-list-invites.use-case';
+import { ListTransactionListsUseCase } from './application/use-cases/list-transaction-lists/list-transaction-lists.use-case';
+import { PreviewTransactionListInviteUseCase } from './application/use-cases/preview-transaction-list-invite/preview-transaction-list-invite.use-case';
+import { RemoveTransactionListEntryUseCase } from './application/use-cases/remove-transaction-list-entry/remove-transaction-list-entry.use-case';
+import { SummarizeTransactionsByCategoryUseCase } from './application/use-cases/summarize-transactions-by-category/summarize-transactions-by-category.use-case';
+import { UpdateTransactionListUseCase } from './application/use-cases/update-transaction-list/update-transaction-list.use-case';
 import { AcceptTransactionListInviteUseCase } from './application/use-cases/accept-transaction-list-invite/accept-transaction-list-invite.use-case';
 import { CreateTransactionListUseCase } from './application/use-cases/create-transaction-list/create-transaction-list.use-case';
 import { CreateTransactionUseCase } from './application/use-cases/create-transaction/create-transaction.use-case';
@@ -15,19 +27,49 @@ import { SummarizeTransactionsUseCase } from './application/use-cases/summarize-
 import { TransferTransactionListOwnershipUseCase } from './application/use-cases/transfer-transaction-list-ownership/transfer-transaction-list-ownership.use-case';
 import { UpdateTransactionListMemberRoleUseCase } from './application/use-cases/update-transaction-list-member-role/update-transaction-list-member-role.use-case';
 import { UpdateTransactionUseCase } from './application/use-cases/update-transaction/update-transaction.use-case';
+import { AccountCurrencyPort } from './domain/account-currency.port';
 import { CategoryOwnershipPort } from './domain/category-ownership.port';
+import { TransactionListInviteMailer } from './domain/transaction-list-invite/transaction-list-invite-mailer';
 import { TransactionListInviteRepository } from './domain/transaction-list-invite/transaction-list-invite.repository';
 import { TransactionListMemberRepository } from './domain/transaction-list-member/transaction-list-member.repository';
 import { TransactionListRepository } from './domain/transaction-list/transaction-list.repository';
 import { TransactionRepository } from './domain/transaction/transaction.repository';
+import { PrismaAccountCurrencyAdapter } from './infrastructure/account-currency/prisma-account-currency.adapter';
 import { PrismaCategoryOwnershipAdapter } from './infrastructure/prisma-category-ownership.adapter';
+import { EmailTransactionListInviteMailer } from './infrastructure/transaction-list-invite/email-transaction-list-invite.mailer';
 import { PrismaTransactionListInviteRepository } from './infrastructure/transaction-list-invite/prisma-transaction-list-invite.repository';
 import { PrismaTransactionListMemberRepository } from './infrastructure/transaction-list-member/prisma-transaction-list-member.repository';
 import { PrismaTransactionListRepository } from './infrastructure/transaction-list/prisma-transaction-list.repository';
 import { PrismaTransactionRepository } from './infrastructure/transaction/prisma-transaction.repository';
+import { TransactionListEntryController } from './presentation/http/transaction-list-entry.controller';
+import { TransactionListInviteTokenController } from './presentation/http/transaction-list-invite-token.controller';
+import { TransactionListInviteController } from './presentation/http/transaction-list-invite.controller';
+import { TransactionListMemberController } from './presentation/http/transaction-list-member.controller';
+import { TransactionListController } from './presentation/http/transaction-list.controller';
+import { TransactionController } from './presentation/http/transaction.controller';
 
 @Module({
+  controllers: [
+    TransactionController,
+    TransactionListController,
+    TransactionListEntryController,
+    TransactionListInviteController,
+    TransactionListMemberController,
+    TransactionListInviteTokenController,
+  ],
   providers: [
+    GetTransactionUseCase,
+    SummarizeTransactionsByCategoryUseCase,
+    ListTransactionListsUseCase,
+    GetTransactionListUseCase,
+    UpdateTransactionListUseCase,
+    DeleteTransactionListUseCase,
+    ListTransactionListEntriesUseCase,
+    AssignTransactionListEntriesUseCase,
+    RemoveTransactionListEntryUseCase,
+    ListTransactionListInvitesUseCase,
+    EmailTransactionListInviteUseCase,
+    PreviewTransactionListInviteUseCase,
     CreateTransactionUseCase,
     UpdateTransactionUseCase,
     DeleteTransactionUseCase,
@@ -48,6 +90,8 @@ import { PrismaTransactionRepository } from './infrastructure/transaction/prisma
     { provide: TransactionListMemberRepository, useClass: PrismaTransactionListMemberRepository },
     { provide: TransactionListInviteRepository, useClass: PrismaTransactionListInviteRepository },
     { provide: CategoryOwnershipPort, useClass: PrismaCategoryOwnershipAdapter },
+    { provide: AccountCurrencyPort, useClass: PrismaAccountCurrencyAdapter },
+    { provide: TransactionListInviteMailer, useClass: EmailTransactionListInviteMailer },
   ],
   exports: [
     CreateTransactionUseCase,

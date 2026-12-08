@@ -6,6 +6,7 @@ import {
   TransactionListOwnerCannotLeaveError,
 } from '../../../domain/transaction-list.errors';
 import { InMemoryTransactionListMemberRepository } from '../../../infrastructure/transaction-list-member/in-memory-transaction-list-member.repository';
+import { buildInMemoryTransactionWorld } from '../../../testing/in-memory-transaction-world';
 import { RemoveTransactionListMemberUseCase } from './remove-transaction-list-member.use-case';
 
 const OWNER_ID = 'owner-1';
@@ -80,5 +81,45 @@ describe('RemoveTransactionListMemberUseCase', () => {
     await expect(
       useCase.execute({ userId: OWNER_ID, listId: LIST_ID, memberId: 'viewer-1' }),
     ).rejects.toThrow(TransactionListForbiddenError);
+  });
+
+  describe("returning the removed member's entries to their private list", () => {
+    function setupWorld() {
+      const world = buildInMemoryTransactionWorld();
+      const list = world.seedSharedList({ ownerId: OWNER_ID, members: [['editor-1', 'editor'], ['viewer-1', 'viewer']] });
+      return { world, list, useCase: new RemoveTransactionListMemberUseCase(world.members) };
+    }
+
+    it("moves only the removed member's entries when the owner removes them", async () => {
+      const { world, list, useCase } = setupWorld();
+      const editorsEntry = world.seedTransaction({ userId: 'editor-1', listId: list.id });
+      const ownersEntry = world.seedTransaction({ userId: OWNER_ID, listId: list.id });
+
+      await useCase.execute({ userId: OWNER_ID, listId: list.id, memberId: 'editor-1' });
+
+      const editorsPrivateList = await world.lists.findPrivateList('editor-1');
+      expect((await world.transactions.findById(editorsEntry.id))?.listId).toBe(editorsPrivateList?.id);
+      expect((await world.transactions.findById(ownersEntry.id))?.listId).toBe(list.id);
+    });
+
+    it("moves the leaving member's entries when they leave on their own", async () => {
+      const { world, list, useCase } = setupWorld();
+      const viewersEntry = world.seedTransaction({ userId: 'viewer-1', listId: list.id });
+
+      await useCase.execute({ userId: 'viewer-1', listId: list.id, memberId: 'viewer-1' });
+
+      const viewersPrivateList = await world.lists.findPrivateList('viewer-1');
+      expect((await world.transactions.findById(viewersEntry.id))?.listId).toBe(viewersPrivateList?.id);
+    });
+
+    it('moves nothing when the removal is refused', async () => {
+      const { world, list, useCase } = setupWorld();
+      const editorsEntry = world.seedTransaction({ userId: 'editor-1', listId: list.id });
+
+      await expect(useCase.execute({ userId: 'viewer-1', listId: list.id, memberId: 'editor-1' })).rejects.toThrow(
+        TransactionListForbiddenError,
+      );
+      expect((await world.transactions.findById(editorsEntry.id))?.listId).toBe(list.id);
+    });
   });
 });

@@ -1,4 +1,12 @@
-import type { FeedCursor, Transaction, TransactionFilters, TransactionPatch } from './transaction';
+import type {
+  FeedCursor,
+  Transaction,
+  TransactionFeedFilters,
+  TransactionFilters,
+  TransactionPatch,
+  TransactionSummary,
+  TransactionSummaryFilters,
+} from './transaction';
 
 export abstract class TransactionRepository {
   abstract create(transaction: Transaction): Promise<Transaction | 'id_taken'>;
@@ -11,7 +19,11 @@ export abstract class TransactionRepository {
 
   abstract findOwned(id: string, userId: string): Promise<Transaction | null>;
 
-  abstract findFeed(filters: TransactionFilters, after: FeedCursor | null, take: number): Promise<Transaction[]>;
+  abstract findFeed(filters: TransactionFeedFilters, after: FeedCursor | null, take: number): Promise<Transaction[]>;
 
   abstract summarize(filters: TransactionFilters): Promise<{ total: number }>;
+
+  abstract summarizeByCategory(filters: TransactionSummaryFilters): Promise<TransactionSummary>;
+
+  abstract findExistingIds(userId: string, ids: string[]): Promise<string[]>;
 }

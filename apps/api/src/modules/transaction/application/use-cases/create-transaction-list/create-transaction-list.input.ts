@@ -4,5 +4,5 @@ export type CreateTransactionListInput = {
   name: string;
   icon: string;
   color: string;
-  currency: string;
+  description: string | null;
 };

@@ -27,6 +27,7 @@ function makeUseCase() {
     name: 'Shared list',
     icon: '👥',
     color: '#fff',
+    description: null,
   };
   transactionListRepository.seedList(list);
   transactionListMemberRepository.seedMember(LIST_ID, OWNER_ID, 'owner');
@@ -84,6 +85,7 @@ describe('InviteToTransactionListUseCase', () => {
       name: 'Private list',
       icon: '🔒',
       color: '#E2E8F0',
+      description: null,
     };
     transactionListRepository.seedList(privateList);
     transactionListMemberRepository.seedMember('private-list', OWNER_ID, 'owner');

@@ -5,9 +5,11 @@ import type {
   NewTransactionListInvite,
   StoredTransactionListInvite,
   TransactionListInvite,
+  TransactionListInvitePreview,
 } from '../../domain/transaction-list-invite/transaction-list-invite';
 import { TransactionListInviteRepository } from '../../domain/transaction-list-invite/transaction-list-invite.repository';
 import { isInviteUsable } from '../../domain/transaction-list-invite/transaction-list-invite.policy';
+import { InMemoryTransactionStore } from '../in-memory-transaction.store';
 
 type StoredRow = StoredTransactionListInvite & { tokenHash: string };
 
@@ -18,7 +20,10 @@ export class InMemoryTransactionListInviteRepository extends TransactionListInvi
   // Takes the member repository directly so accepting an invite creates the
   // membership in the same step, mirroring the single DB transaction Prisma's
   // `accept()` runs across both tables in production.
-  constructor(private readonly memberRepository: TransactionListMemberRepository) {
+  constructor(
+    private readonly memberRepository: TransactionListMemberRepository,
+    private readonly store = new InMemoryTransactionStore(),
+  ) {
     super();
   }
 
@@ -46,6 +51,27 @@ export class InMemoryTransactionListInviteRepository extends TransactionListInvi
 
     const { tokenHash: _tokenHash, ...stored } = row;
     return stored;
+  }
+
+  async findPreviewByTokenHash(tokenHash: string): Promise<TransactionListInvitePreview | null> {
+    const invite = await this.findByTokenHash(tokenHash);
+    const list = invite ? this.store.lists.get(invite.listId) : undefined;
+    if (!invite || !list) {
+      return null;
+    }
+
+    return {
+      ...invite,
+      list: {
+        id: list.id,
+        name: list.name,
+        icon: list.icon,
+        color: list.color,
+        currency: list.currency,
+        ownerName: this.store.profileOf(list.ownerId).name,
+        memberCount: this.store.members.filter((member) => member.listId === list.id).length,
+      },
+    };
   }
 
   async findActive(listId: string, now: Date): Promise<TransactionListInvite[]> {

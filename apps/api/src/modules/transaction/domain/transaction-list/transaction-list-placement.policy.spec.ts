@@ -12,6 +12,7 @@ const privateList: TransactionList = {
   name: 'Private',
   icon: '🔒',
   color: '#000',
+  description: null,
 };
 
 function membership(overrides: Partial<ListMembership['list']> & { role?: ListMembership['role'] } = {}): ListMembership {

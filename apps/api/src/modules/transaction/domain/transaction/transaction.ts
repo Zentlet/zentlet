@@ -16,7 +16,7 @@ export type Transaction = {
 };
 
 export type TransactionPatch = Partial<
-  Pick<Transaction, 'description' | 'reference' | 'amount' | 'categoryId' | 'transactionDate'>
+  Pick<Transaction, 'type' | 'description' | 'reference' | 'amount' | 'categoryId' | 'transactionDate'>
 >;
 
 export type TransactionFilters = {
@@ -26,6 +26,35 @@ export type TransactionFilters = {
   listId?: string;
   from?: Date;
   to?: Date;
+};
+
+export type TransactionFeedFilters = {
+  userId: string;
+  type?: TransactionType;
+  categoryId?: string;
+  listId?: string;
+  from?: Date;
+  before?: Date;
+  search?: string;
+};
+
+export type TransactionSummaryFilters = {
+  userId: string;
+  listId?: string;
+  from?: Date;
+  before?: Date;
+};
+
+export type TransactionTypeTotals = {
+  expense: number;
+  income: number;
+};
+
+export type TransactionSummary = {
+  count: number;
+  expenseTotal: number;
+  incomeTotal: number;
+  byCategory: Record<string, TransactionTypeTotals>;
 };
 
 export type FeedCursor = {
